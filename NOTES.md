@@ -62,8 +62,9 @@ differently from the plan, or still need doing:
   (private). Each machine commits and pushes its own `machines/<host>/`.
 - **decided** (2026-12-15): per-machine choices live in
   `machines/<host>/settings.nix` (optional), not in `flake.nix`.
-  `bootstrap.sh <host> --kernel lts|latest|zen` writes the default kernel
-  there. First real install (rmlaptop) worked; Limine's firmware entry was
+  `bootstrap.sh` asks for them (machine name, default kernel so far) and
+  writes them there; every future per-machine choice becomes a question
+  (rule in AGENTS.md). First real install (rmlaptop) worked; Limine's firmware entry was
   created but placed last in BootOrder, behind old Fedora/Windows entries:
   fixed by hand with `efibootmgr -o`. **todo**: if this repeats on other
   machines, install Limine at the fallback path (efiInstallAsRemovable).

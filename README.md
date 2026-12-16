@@ -30,25 +30,24 @@ Secure Boot off).
 1. Install NixOS with the **graphical installer**, any partitioning (ext4,
    swap, encryption all fine). Create the user **`rmovs`** with my real
    password: the config keeps it. Choosing "No desktop" saves time.
-2. On the new system, get this repo and run the bootstrap script with the
-   name the machine should have:
+2. On the new system, get this repo and run the bootstrap script:
    ```sh
    # The repo is private: log in to GitHub (follow the prompts), then clone.
    nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#gh nixpkgs#git
    gh auth login
    gh repo clone RubenMovsesyan/NixConfig ~/Projects/NixConfig
-   ~/Projects/NixConfig/bootstrap.sh <hostname> [--kernel lts|latest|zen]
+   ~/Projects/NixConfig/bootstrap.sh
    sudo reboot
    ```
-   `bootstrap.sh` records the machine's generated files in
-   `machines/<hostname>/` (which makes it a machine of this config), writes
-   the default kernel to `machines/<hostname>/settings.nix` if `--kernel` is
-   given (default: lts), and builds the config as the next boot.
-4. Limine replaces the installer's boot loader. If the old system still
+   `bootstrap.sh` asks for the machine's name and its per-machine choices
+   (default kernel, ...), records its generated files and the answers in
+   `machines/<name>/` (which makes it a machine of this config), and builds
+   the config as the next boot.
+3. Limine replaces the installer's boot loader. If the old system still
    boots, the firmware tries other entries first: `sudo efibootmgr` (from
    `nix shell nixpkgs#efibootmgr`) shows them; put Limine's number first
    with `sudo efibootmgr -o <limine>,<the others...>`.
-5. After the reboot: commit `machines/<hostname>/` and `git push`.
+4. After the reboot: commit `machines/<hostname>/` and `git push`.
 
 ### By hand from the minimal ISO
 

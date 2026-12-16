@@ -1,48 +1,105 @@
 #!/usr/bin/env bash
 # Switch a freshly installed NixOS machine to this configuration.
 #
-#   ./bootstrap.sh <hostname> [--kernel lts|latest|zen]
+#   ./bootstrap.sh
 #
 # Run it from the repo, on the new machine, after a normal NixOS install
-# (graphical installer, user `rmovs`). It:
-#   1. records the machine's generated files in machines/<hostname>/:
+# (graphical installer, user `rmovs`). It asks a few questions, then:
+#   1. records the machine's generated files in machines/<name>/:
 #      the installer's hardware-configuration.nix (disks) and a nixos-facter
 #      hardware report (drivers, NVIDIA, ...)
-#   2. with --kernel: sets this machine's default boot kernel in
-#      machines/<hostname>/settings.nix (the others stay in the boot menu)
+#   2. writes the answers to machines/<name>/settings.nix (this machine's
+#      own `my.*` choices)
 #   3. builds this config as the next boot (Limine, Hyprland, everything)
 # Then reboot. Safe to run again: it keeps files that already exist, and
-# --kernel on a later run changes the default.
+# asks before replacing settings.nix.
+#
+# Adding a per-machine choice: add a question in the QUESTIONS section below
+# (ask_choice / ask_yes_no) that appends its `my.*` line to `settings`.
 set -euo pipefail
 
-usage() {
-  echo "usage: ./bootstrap.sh <hostname> [--kernel lts|latest|zen]" >&2
-  echo "   e.g. ./bootstrap.sh rmlaptop --kernel zen" >&2
-  exit 1
+cd "$(dirname "$0")"
+
+# ---------------------------------------------------------------- helpers
+# ask <prompt> <default>: prints the answer (the default on empty input).
+ask() {
+  local answer
+  read -r -p "$1 [$2]: " answer
+  echo "${answer:-$2}"
 }
 
-host=""
-kernel=""
-while [ $# -gt 0 ]; do
-  case "$1" in
-    --kernel) [ $# -ge 2 ] || usage; kernel="$2"; shift 2 ;;
-    -*) usage ;;
-    *) [ -z "$host" ] || usage; host="$1"; shift ;;
-  esac
-done
-[ -n "$host" ] || usage
-case "$kernel" in
-  "" | lts | latest | zen) ;;
-  *) echo "unknown kernel '$kernel': choose lts, latest or zen" >&2; exit 1 ;;
-esac
+# ask_choice <prompt> <default> <choice>...: asks until the answer is one of
+# the choices.
+ask_choice() {
+  local prompt="$1" default="$2" answer
+  shift 2
+  while true; do
+    answer=$(ask "$prompt ($*)" "$default")
+    for choice in "$@"; do
+      if [ "$answer" = "$choice" ]; then echo "$answer"; return; fi
+    done
+    echo "  choose one of: $*" >&2
+  done
+}
 
-cd "$(dirname "$0")"
+# ask_yes_no <prompt> <y|n>: prints true or false.
+ask_yes_no() {
+  local answer
+  while true; do
+    answer=$(ask "$1 (y/n)" "$2")
+    case "$answer" in
+      y | Y | yes) echo true; return ;;
+      n | N | no) echo false; return ;;
+    esac
+  done
+}
+
+# ------------------------------------------------------------ machine name
+current=$(hostname)
+# The installer's default name says nothing about the machine: no default.
+[ "$current" = "nixos" ] && current=""
+existing=$(find machines -mindepth 1 -maxdepth 1 -type d -printf '%f ' 2>/dev/null)
+[ -n "$existing" ] && echo "Machines already in this repo: $existing"
+while true; do
+  host=$(ask "Machine name (lowercase letters, digits, -)" "$current")
+  [[ "$host" =~ ^[a-z0-9][a-z0-9-]*$ ]] && [ "$host" != "vm" ] && break
+  echo "  not a valid name (and 'vm' is taken by the test VM)" >&2
+done
+
 dir="machines/$host"
+settings_file="$dir/settings.nix"
 # Flakes are still "experimental" on a fresh install: switch them on per command.
 nix=(nix --extra-experimental-features 'nix-command flakes')
-
 mkdir -p "$dir"
 
+# --------------------------------------------------------------- QUESTIONS
+# Each question adds `my.*` lines to `settings`, written to settings.nix.
+# Defaults match the modules' defaults.
+ask_questions=true
+if [ -e "$settings_file" ]; then
+  echo "$settings_file already exists:"
+  sed 's/^/  /' "$settings_file"
+  [ "$(ask_yes_no "Keep it" y)" = true ] && ask_questions=false
+fi
+
+if [ "$ask_questions" = true ]; then
+  settings=()
+
+  # Kernel: the default boot entry; the other two stay in the boot menu.
+  kernel=$(ask_choice "Default kernel" lts lts latest zen)
+  settings+=("my.kernel.default = \"$kernel\";")
+
+  {
+    echo "# This machine's own choices, written by bootstrap.sh. Edit freely;"
+    echo "# every my.* option is declared in modules/ (see AGENTS.md)."
+    echo "{"
+    for line in "${settings[@]}"; do echo "  $line"; done
+    echo "}"
+  } > "$settings_file"
+  echo "wrote $settings_file"
+fi
+
+# ---------------------------------------------------- generated hardware files
 if [ ! -e "$dir/hardware-configuration.nix" ]; then
   if [ -e /etc/nixos/hardware-configuration.nix ]; then
     cp /etc/nixos/hardware-configuration.nix "$dir/"
@@ -60,25 +117,7 @@ if [ ! -s "$dir/facter.json" ]; then
   mv "$dir/facter.json.tmp" "$dir/facter.json"
 fi
 
-if [ -n "$kernel" ]; then
-  settings="$dir/settings.nix"
-  if [ ! -e "$settings" ]; then
-    cat > "$settings" <<EOF
-# This machine's own choices (my.* options; see modules/ for all of them).
-{
-  my.kernel.default = "$kernel";
-}
-EOF
-  elif grep -q 'my\.kernel\.default' "$settings"; then
-    sed -i "s/my\.kernel\.default = \"[a-z]*\";/my.kernel.default = \"$kernel\";/" "$settings"
-  else
-    echo "$settings has no kernel choice yet: add this line inside its { }" >&2
-    echo "  my.kernel.default = \"$kernel\";" >&2
-    exit 1
-  fi
-  echo "default kernel: $kernel"
-fi
-
+# ------------------------------------------------------------------- build
 # A flake only sees files git knows about.
 "${nix[@]}" shell nixpkgs#git -c git add "$dir"
 
