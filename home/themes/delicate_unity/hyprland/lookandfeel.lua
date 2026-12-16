@@ -1,7 +1,6 @@
 local home = os.getenv("HOME")
 
 font   = "CaskaydiaCove Nerd Font Mono"
-bg_dir = home .. "/.local/share/dotfiles/themes/delicate_unity/backgrounds"
 
 hl.config({
     general = {

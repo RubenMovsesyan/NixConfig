@@ -21,16 +21,8 @@ hl.window_rule({
 })
 
 hl.window_rule({
-    name   = "floating_tui_ghostty",
-    match  = { class = "com.mitchellh.ghostty", title = "floating-tui-.*" },
-    float  = true,
-    center = true,
-    size   = "1080 800",
-})
-
-hl.window_rule({
     name  = "zen_pip",
-    match = { class = "zen", title = "Picture-in-Picture" },
+    match = { class = "zen.*", title = "Picture-in-Picture" }, -- zen or zen-beta
     float = true,
     pin   = true,
 })

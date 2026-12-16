@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 [[ "$OSTYPE" == darwin* ]] && { echo "emoji-picker.sh: not supported on macOS" >&2; exit 1; }
 # Opens the walker emoji picker, then types the selected emoji into the focused window.
 # Walker copies the emoji to clipboard; we then type it via wtype.

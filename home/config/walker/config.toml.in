@@ -51,6 +51,11 @@ dmenu = [
   { action = "select", default = true, bind = "Return" },
 ]
 
+clipboard = [
+  { action = "copy", default = true, bind = "Return", after = "Close" },
+  { action = "remove", bind = "ctrl d" },
+]
+
 symbols = [
   { action = "run_cmd", label = "type", default = true, bind = "Return", after = "Close" },
   { action = "copy", label = "copy", bind = "ctrl c" },

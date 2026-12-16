@@ -60,7 +60,7 @@
     "tooltip-format-disconnected": "Disconnected",
     "interval": 3,
     "spacing": 1,
-    "on-click": "launch-tui.sh impala"
+    "on-click": "launch-tui.sh nmtui"
   },
   "battery": {
     "format": "{capacity}% {icon}",

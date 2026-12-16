@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Restart waybar whenever a monitor is added/removed.
 # Waybar (single bar config, no "output") can leave a stale duplicate bar on the
 # primary display after a monitor unplug/replug; restarting recreates the bars cleanly.

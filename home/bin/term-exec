@@ -1,10 +1,6 @@
-#!/bin/zsh
-[[ "$OSTYPE" == darwin* ]] && { echo "term-exec: not supported on macOS" >&2; exit 1; }
-# Launch a floating terminal window with a specific class and command.
+#!/usr/bin/env zsh
+# Launch a terminal window (foot) with a specific class and command.
 # Usage: term-exec --class CLASS -e CMD [ARGS...]
-# Reads the current terminal from ~/.config/switch-term.
-
-CURRENT_TERM=$(cat "$HOME/.config/switch-term" 2>/dev/null || echo foot)
 
 CLASS=""
 while [[ $# -gt 0 ]]; do
@@ -14,11 +10,5 @@ while [[ $# -gt 0 ]]; do
         *) shift ;;
     esac
 done
-CMD=("$@")
 
-case "$CURRENT_TERM" in
-    foot)      setsid foot --app-id "$CLASS" -- "${CMD[@]}" &>/dev/null & ;;
-    alacritty) setsid alacritty --class "$CLASS" -e "${CMD[@]}" &>/dev/null & ;;
-    ghostty)   setsid ghostty --title="$CLASS" -e "${CMD[@]}" &>/dev/null & ;;
-    kitty)     setsid kitty --class "$CLASS" -e "${CMD[@]}" &>/dev/null & ;;
-esac
+setsid foot --app-id "$CLASS" -- "$@" &>/dev/null &

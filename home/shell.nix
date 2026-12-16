@@ -76,5 +76,17 @@
     fd
     ripgrep
     jq
+
+    # Used by the shell functions in home/config/zsh/fns
+    ffmpeg # video transcoding
+    imagemagick # image conversion (magick)
+    parted # format-drive
+
+    # yazi: file previews (shown as images in foot) and menu actions
+    ffmpegthumbnailer # video thumbnails
+    poppler-utils # PDF previews
+    _7zz # archive previews and extraction (7-Zip)
+    mediainfo # "Show media info"
+    exiftool # "Show EXIF"
   ];
 }

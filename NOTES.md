@@ -25,18 +25,19 @@ differently from the plan, or still need doing:
   `/etc/nix/nix.conf` (or make my user a trusted user), or every codex update
   compiles there.
 - Themes are in `home/themes` **without wallpapers** (64 MB): Nix copies the
-  whole repo on every build. **open**: where wallpapers live (a separate
-  folder/repo, or fetched by Nix).
+  whole repo on every build. **decided** (2026-12-15): no wallpaper setup for
+  now (random-bg.sh, awww and the themes' bg_dir removed); wallpapers come
+  with Stylix later.
 - Theme switching is a rebuild for now (`my.theme`); the runtime `theme.sh`
   switcher is gone (it rewrote files that are read-only now).
 - Dropped scripts: `dotfiles-sync.sh` (no auto-commit), `package-menu*`
   (Arch), `theme.sh`/`theme-walker`, `switch-term*` (foot only).
 - Wi-Fi TUI: `nmtui` instead of impala (impala needs iwd, we use
-  NetworkManager). **open**: NetworkManager with the iwd backend + impala.
+  NetworkManager), in the binding and the waybar click. **decided**: no
+  impala; system controls (Wi-Fi, Bluetooth, audio) move to Quickshell later.
 - `zsh-bat` isn't in nixpkgs: replaced by an alias (`cat` = bat).
-- Zen's command is `zen-beta`. **todo**: check its window class in the VM
-  (`hyprctl clients`); the picture-in-picture rule in
-  `home/config/hypr/windows.lua` matches class `zen`.
+- Zen's command is `zen-beta`; the picture-in-picture rule matches class
+  `zen.*` (zen or zen-beta).
 - VM tested 2026-12-15: boots with no failed services; Hyprland, waybar
   (dune theme) and foot start on tty1; repo share writable; `dotfiles`
   edit/revert works; claude/codex/herdr/zen present; no global compilers.
@@ -68,6 +69,17 @@ differently from the plan, or still need doing:
   created but placed last in BootOrder, behind old Fedora/Windows entries:
   fixed by hand with `efibootmgr -o`. **todo**: if this repeats on other
   machines, install Limine at the fallback path (efiInstallAsRemovable).
+- **decided** (2026-12-15), after the first laptop test: the copied
+  scripts failed because of `#!/bin/bash` / `#!/bin/zsh` (NixOS only has
+  /bin/sh): now `#!/usr/bin/env ...`. Dead bindings to removed scripts
+  (theme-walker, package-menu-walker, switch-term-walker) removed.
+  Added for the configs: wtype + elephant symbols/unicode config (walker
+  types emojis), libqalculate (walker calculator), psmisc (nightlight),
+  chromium + file (webapp-create), ffmpeg/imagemagick/parted (zsh fns),
+  yazi previews (ffmpegthumbnailer, poppler, 7-Zip, mediainfo, exiftool).
+  Clipboard history: walker's clipboard provider on Super+Ctrl+V (cliphist
+  stays installed, unused). Cursor: Adwaita instead of Hyprland's default.
+  **later**: configure hypridle/hyprlock (installed, not started).
 - **later**: fully hands-off installs from the desktop with nixos-anywhere +
   disko (wipes and partitions the target over SSH; no installer clicks).
 

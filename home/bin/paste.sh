@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 [[ "$OSTYPE" == darwin* ]] && { echo "paste.sh: not supported on macOS" >&2; exit 1; }
 # Paste from clipboard into the focused window, handling terminals correctly.
 TERMINALS="Alacritty|kitty|ghostty|foot|floating-tui-"

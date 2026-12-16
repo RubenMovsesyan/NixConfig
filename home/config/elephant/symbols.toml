@@ -1,0 +1,3 @@
+# elephant's symbols provider (walker's emoji/symbols picker).
+# Its "type" action runs this; elephant's default only copies.
+command = "wtype %VALUE%"

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 [[ "$OSTYPE" == darwin* ]] && { echo "clipboard.sh: not supported on macOS" >&2; exit 1; }
 # Universal clipboard — detects terminals and sends CTRL+SHIFT instead of CTRL
 TERMINALS="Alacritty|kitty|ghostty|foot"

@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/usr/bin/env zsh
 [[ "$OSTYPE" == darwin* ]] && { echo "webapp-create: not supported on macOS" >&2; exit 1; }
 
 APPS_DIR="$HOME/.local/share/applications"

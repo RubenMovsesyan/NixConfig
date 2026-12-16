@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/usr/bin/env zsh
 [[ "$OSTYPE" == darwin* ]] && { echo "power-menu-walker: not supported on macOS" >&2; exit 1; }
 
 SELECTION=$(printf '%s\n' "Shutdown" "Restart" "Logout" \

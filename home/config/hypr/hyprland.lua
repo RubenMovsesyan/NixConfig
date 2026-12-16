@@ -3,21 +3,9 @@
 
 terminal = "foot"  -- global used by bindings modules
 
--- ASUS VG34V: this laptop (hostname lt14-rmovs002) can't drive 165Hz, so cap
--- it at 60 here. Any other machine (e.g. the desktop) defaults to 165Hz.
-local asus_hz = io.popen("hostname"):read("*l") == "lt14-rmovs002" and 60 or 165
-
-local function is_ubuntu()
-    local f = io.open("/etc/os-release", "r")
-    if not f then return false end
-    local content = f:read("*all")
-    f:close()
-    return string.find(content, "Ubuntu") ~= nil
-end
-
 hl.monitor({
     output   = "desc:ASUSTek COMPUTER INC ASUS VG34V <serial>",
-    mode     = "3440x1440@" .. asus_hz,
+    mode     = "3440x1440@165",
     position = "auto",
     scale    = 1,
 })
@@ -52,12 +40,6 @@ hl.monitor({
     position = "auto",
     scale    = 1,
 })
-
--- if is_ubuntu() then
---     os.execute("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=Hyprland")
---     os.execute("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=Hyprland")
---     os.execute("systemctl --user restart xdg-desktop-portal")
--- end
 
 require("envs")
 require("autostart")

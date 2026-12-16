@@ -13,7 +13,8 @@ let
 in
 {
   # `//` merges attribute sets (the right side wins on duplicates).
-  xdg.configFile = linkEach "hypr" // linkEach "waybar" // linkEach "swayosd" // {
+  xdg.configFile = linkEach "hypr" // linkEach "waybar" // linkEach "swayosd"
+    // linkEach "elephant" // {
     "foot/foot.ini".source = live "config/foot/foot.ini";
   };
 
@@ -30,17 +31,32 @@ in
     libnotify # notify-send
     swayosd # volume/brightness popups
     walker # launcher and menus
-    elephant # walker's backend
-    awww # wallpaper
+    elephant # walker's backend; also records clipboard history
+    wtype # types text into windows (walker's emoji/symbol "type")
+    libqalculate # qalc, for walker's calculator
     hyprshot # screenshots
     hyprsunset # night light
     hypridle # idle / screen off
     wl-clipboard
-    cliphist # clipboard history
+    cliphist # clipboard history (unused for now: walker's clipboard does it)
     playerctl # media keys
+    psmisc # killall (nightlight.sh)
+    chromium # web apps (webapp-create)
+    file # webapp-create checks downloaded icons
     wiremix # audio TUI
     bluetui # Bluetooth TUI
     # Wi-Fi TUI: nmtui, part of NetworkManager
     # lock screen: hyprlock, from modules/desktop/default.nix
   ];
+
+  # Mouse cursor: Adwaita, the usual Linux default arrow, instead of
+  # Hyprland's built-in one. Sets XCURSOR_THEME/XCURSOR_SIZE, which Hyprland
+  # and apps read. (gtk.enable stays off: the theme provides GTK's
+  # settings.ini, home/theme.nix.)
+  home.pointerCursor = {
+    package = pkgs.adwaita-icon-theme;
+    name = "Adwaita";
+    size = 24;
+    x11.enable = true;
+  };
 }

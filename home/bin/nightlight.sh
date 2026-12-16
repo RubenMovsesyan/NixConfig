@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 [[ "$OSTYPE" == darwin* ]] && { echo "nightlight.sh: not supported on macOS" >&2; exit 1; }
 # Toggle night light via hyprsunset
 

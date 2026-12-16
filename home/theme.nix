@@ -44,9 +44,6 @@ in
         (builtins.readFile ./config/walker/config.toml.in);
     };
 
-    # Themes (and later their wallpapers) for random-bg.sh, and the theme name.
-    xdg.dataFile."dotfiles/themes".source = live "themes";
-    xdg.dataFile."dotfiles/current_theme".text = theme;
 
     # Dark or light for GTK4/libadwaita apps, from the theme's gtk settings.
     dconf.settings."org/gnome/desktop/interface".color-scheme =
