@@ -59,7 +59,7 @@ Variants {
                 Layout.leftMargin: 7.5
                 Layout.rightMargin: 7.5
             }
-            BatteryIcon { Layout.leftMargin: 7.5; Layout.rightMargin: 7.5 }
+            PowerIcon { Layout.leftMargin: 7.5; Layout.rightMargin: 7.5 }
         }
     }
 }

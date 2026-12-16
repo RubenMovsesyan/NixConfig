@@ -45,7 +45,6 @@ in
     libqalculate # qalc, for walker's calculator
     hyprshot # screenshots
     hyprsunset # night light
-    hypridle # idle / screen off
     wl-clipboard
     cliphist # clipboard history (unused for now: walker's clipboard does it)
     playerctl # media keys

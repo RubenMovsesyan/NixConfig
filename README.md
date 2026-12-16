@@ -26,6 +26,13 @@ captive portal). And simulated Bluetooth: virtual controllers "Test Headset"
 and "Test Mouse" (one of the three becomes the VM's own Bluetooth, so one of
 them doesn't show up as a device). For the audio widget it has a sound card
 (speaker + mic, playing into nothing) and a second output, "Test Speakers".
+For the power widget, a fake battery and chargers (the kernel's
+`test_power`): change them with e.g.
+`echo 15 | sudo tee /sys/module/test_power/parameters/battery_capacity`
+(also `ac_online`, `usb_online`: on/off, `battery_status`: charging /
+discharging). Quickshell started from the serial console can't change the
+power profile (it isn't in the desktop session): start it from Hyprland
+(`hyprctl dispatch 'hl.dsp.exec_cmd("qs")'`).
 The shared folder doesn't pass file-change events, and the VM may keep old
 copies of the files: after editing on the host, run
 `sudo sh -c 'sync; echo 3 > /proc/sys/vm/drop_caches'; qs kill; qs -d` in

@@ -55,7 +55,9 @@ in
       options = [ "trans=virtio" "version=9p2000.L" "msize=1048576" "cache=loose" "nofail" ];
     };
     # 9p: the shared repo folder; mac80211_hwsim: simulated Wi-Fi (below).
-    boot.kernelModules = [ "9p" "9pnet_virtio" "mac80211_hwsim" ];
+    # test_power: a fake battery + charger (test_battery, test_ac) for the
+    # power widget; change it in /sys/module/test_power/parameters/.
+    boot.kernelModules = [ "9p" "9pnet_virtio" "mac80211_hwsim" "test_power" ];
     home-manager.users.rmovs.my.dotfiles.repo = "/mnt/nixconfig";
 
     # Simulated Wi-Fi, to test the bar's network widget without hardware.

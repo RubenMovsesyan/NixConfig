@@ -32,16 +32,41 @@ in
 
     # Charge limit: a one-shot service at boot that writes the limit into
     # every battery that supports it. On a desktop there are no matching
-    # files, so it does nothing.
+    # files, so it does nothing. The limit chosen in the bar's power popup
+    # wins: Quickshell saves it in /var/lib/battery-charge-limit/limit.
     systemd.services.battery-charge-limit = lib.mkIf (cfg.chargeLimit != null) {
-      description = "Set battery charge limit to ${toString cfg.chargeLimit}%";
+      description = "Set battery charge limit";
       wantedBy = [ "multi-user.target" ];
       serviceConfig.Type = "oneshot";
       script = ''
+        limit=${toString cfg.chargeLimit}
+        saved=/var/lib/battery-charge-limit/limit
+        [ -s $saved ] && limit=$(cat $saved)
         for f in /sys/class/power_supply/BAT*/charge_control_end_threshold; do
-          [ -e "$f" ] && echo ${toString cfg.chargeLimit} > "$f" || true
+          [ -e "$f" ] && echo $limit > "$f" || true
         done
       '';
     };
+
+    # Let the power popup change the limit without a password: the limit
+    # files (in /sys, recreated every boot) become writable by the wheel
+    # group (admins) whenever a battery appears. udev runs RUN+= programs
+    # for each matching device; %p is its path under /sys.
+    services.udev.extraRules =
+      let
+        allow = pkgs.writeShellScript "battery-limit-writable" ''
+          for f in "$1"/charge_control_start_threshold "$1"/charge_control_end_threshold; do
+            [ -e "$f" ] && ${pkgs.coreutils}/bin/chgrp wheel "$f" && ${pkgs.coreutils}/bin/chmod g+w "$f"
+          done
+          exit 0
+        '';
+      in
+      ''
+        SUBSYSTEM=="power_supply", KERNEL=="BAT*", RUN+="${allow} /sys%p"
+      '';
+
+    # Where the popup saves its choice (writable by wheel). systemd-tmpfiles
+    # creates it at boot: d = directory, mode, owner, group.
+    systemd.tmpfiles.rules = [ "d /var/lib/battery-charge-limit 0775 root wheel -" ];
   };
 }

@@ -79,7 +79,8 @@ differently from the plan, or still need doing:
   yazi previews (ffmpegthumbnailer, poppler, 7-Zip, mediainfo, exiftool).
   Clipboard history: walker's clipboard provider on Super+Ctrl+V (cliphist
   stays installed, unused). Cursor: Adwaita instead of Hyprland's default.
-  **later**: configure hypridle/hyprlock (installed, not started).
+  **later**: hyprlock / our own lock screen (hyprlock installed, not
+  started). Idle is Quickshell's (see Power widget); hypridle removed.
 - **decided** (2026-12-15): direnv is silent; our own one-line message
   (`home/config/zsh/direnv`, live) shows the project and its devShell's
   packages on load/reload, and a dim line on leaving. Errors still show.
@@ -436,6 +437,42 @@ Quickshell.Bluetooth (BlueZ) does it all except pairing codes.
   test on the laptop.
 - **later**: (10) pairing-code helper for keyboards/phones (a background
   agent that shows the code in a notification / popup).
+
+### Power widget (built 2026-12-16: all 13, tested in the VM; laptop next)
+Click the battery icon (a power icon on machines without a battery: the
+desktop) for a popup. `home/config/quickshell/power/`.
+- **bar icon**: (1) hover card: %, charging or not, time to full/empty,
+  power draw, profile; (2) warm below 20%, red below 10%, a mark when power
+  saver or keep-awake is on.
+- **popup**: (3) power profile: Saver / Balanced / Performance, with the
+  reason when performance is held back; (4) battery details: time left,
+  draw, health, cycles, capacity vs design; (5) charge limit 60/80/100 and
+  "charge to 100% once" (goes back to the limit afterwards); (6) screen
+  brightness and keyboard backlight; (7) keep awake; (8) idle settings
+  (dim, lock, screen off, suspend; separate on battery / plugged in);
+  (9) session buttons: lock, suspend, hibernate, log out, restart, shut
+  down (confirm the last three); (10) automatic power saver on battery /
+  below a %; (11) low-battery notifications at 20% and 10%; (12) battery
+  graph (UPower's own history); (13) other devices' batteries.
+- **decided**:
+  - desktop: a power icon instead, same popup without the battery parts.
+  - lock screen later: the Lock button and "lock after" idle setting are
+    there but do nothing yet.
+  - the charge limit chosen in the popup sticks across reboots
+    (`my.laptop.chargeLimit` is only the default at boot until then).
+  - idle handled by Quickshell (its idle monitors), not hypridle.
+  - hibernate: resume from the machine's swap partition (detected).
+- **notes from building**: Quickshell 0.3.2's idle monitors stay off if
+  switched on while being created and keep their first timeout, so Power.qml
+  switches them on a second after start and off/on again when a time
+  changes. A QML property can't be called `onBattery` (on + capital = a
+  signal handler). VM-tested: profiles, automatic saver, low-battery
+  notifications, screen off + wake, keep awake, idle times, confirmation.
+  Laptop-only: charge limit, history graph, brightness, keyboard light,
+  performance, hibernate.
+- **revisit (ideas later)**: lid closed with an external monitor (don't
+  suspend?), what happens at critical battery (5% action). Nothing changed
+  for these yet.
 
 ### Previous dotfiles (github.com/RubenMovsesyan/dotfiles)
 

@@ -185,7 +185,7 @@ Singleton {
     // The volume/brightness keys call these, so the OSD shows and the
     // boost limit is respected. Try one: `qs ipc call audio up`.
 
-    signal osd(string kind)    // "volume", "mic", "brightness": show the OSD
+    signal osd(string kind)    // "volume", "mic": show the OSD (brightness: Power)
 
     IpcHandler {
         target: "audio"
@@ -193,31 +193,5 @@ Singleton {
         function down(): void { audio.changeVolume(audio.sink, -0.05); audio.osd("volume"); }
         function mute(): void { audio.toggleMute(audio.sink); audio.osd("volume"); }
         function micMute(): void { audio.toggleMute(audio.source); audio.osd("mic"); }
-    }
-
-    // ---- Brightness (laptop screens: brightnessctl) ----
-
-    property real brightness: -1     // 0..1, -1 = no backlight / unknown
-    IpcHandler {
-        target: "brightness"
-        function up(): void { audio.setBrightness("5%+"); }
-        function down(): void { audio.setBrightness("5%-"); }
-    }
-    function setBrightness(change) {
-        brightnessctl.command = ["brightnessctl", "-m", "set", change];
-        brightnessctl.running = true;
-    }
-    Process {
-        id: brightnessctl
-        stdout: StdioCollector {
-            // -m: machine-readable, e.g. "intel_backlight,backlight,512,40%,1280"
-            onStreamFinished: {
-                const m = text.trim().split(",");
-                if (m.length >= 4) {
-                    audio.brightness = parseInt(m[3]) / 100;
-                    audio.osd("brightness");
-                }
-            }
-        }
     }
 }

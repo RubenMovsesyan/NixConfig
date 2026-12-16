@@ -12,6 +12,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import qs
 import qs.audio
+import qs.power
 import qs.ui
 
 Scope {
@@ -36,6 +37,10 @@ Scope {
         function onOsd(k) { osd.show(k); }
     }
     Connections {
+        target: Power
+        function onOsd(k) { osd.show(k); }
+    }
+    Connections {
         target: Audio.sink?.audio ?? null
         function onVolumeChanged() { if (osd.ready && Audio.viewers === 0) osd.show("volume"); }
         function onMutedChanged() { if (osd.ready && Audio.viewers === 0) osd.show("volume"); }
@@ -46,7 +51,7 @@ Scope {
         : Audio.volumeIcon(Audio.sink)
     readonly property bool isMuted: kind === "mic" ? Audio.muted(Audio.source)
         : kind === "volume" ? Audio.muted(Audio.sink) : false
-    readonly property real value: kind === "brightness" ? Math.max(0, Audio.brightness)
+    readonly property real value: kind === "brightness" ? Math.max(0, Power.brightness)
         : kind === "mic" ? Audio.volume(Audio.source)
         : Audio.volume(Audio.sink)
     readonly property real to: kind === "volume" ? Audio.maxVolume : 1

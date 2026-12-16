@@ -27,6 +27,16 @@ in
   # Swap in compressed RAM (on top of any swap partition the installer made).
   zramSwap.enable = true;
 
+  # Hibernate: the memory is saved to the swap partition (not zram, which is
+  # in memory itself), and at boot the kernel looks there to resume. Without
+  # this setting it wouldn't know where to look, and a hibernated machine
+  # would just boot fresh. The partition comes from the installer's
+  # hardware-configuration.nix (swapDevices); with none, nothing is set.
+  # `lib.findFirst cond default list`: the first element matching cond.
+  boot.resumeDevice =
+    let swap = lib.findFirst (d: d.randomEncryption.enable == false) null config.swapDevices;
+    in lib.mkIf (swap != null) swap.device;
+
   # Weekly SSD trim.
   services.fstrim.enable = true;
 
