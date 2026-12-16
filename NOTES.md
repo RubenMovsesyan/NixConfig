@@ -489,6 +489,8 @@ replaces:
   - **later**: alternatives to the official client: Vesktop (better Wayland
     screen sharing, with audio), or a native Discord client if one is out by
     then (check at build time).
+- **later**: default configs for apps, starting with Zen (settings,
+  extensions, ...), so a new machine starts with them already set up.
 - **later**: password manager, none for now. Considered: Bitwarden
   (recommended: open source, everywhere, SSH keys), 1Password, KeePassXC.
 - **later**: everything else.
