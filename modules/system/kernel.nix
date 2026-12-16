@@ -48,5 +48,9 @@ in
       # Look, timeout and menu layout: to settle when we work on the UI.
     };
     boot.loader.efi.canTouchEfiVariables = true;
+    # Where the EFI partition is mounted: /boot (current installers, the
+    # label convention) or /boot/efi (some older/other installers).
+    boot.loader.efi.efiSysMountPoint =
+      if config.fileSystems ? "/boot/efi" then "/boot/efi" else "/boot";
   };
 }

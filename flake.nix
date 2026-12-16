@@ -79,7 +79,18 @@
       # extraModules is where a machine sets its own `my.*` options, e.g.
       #   mkHost "rmdesk" [ { my.kernel.default = "zen"; } ]
       # (a module can be written inline, as a plain attribute set).
-      mkHost = hostName: extraModules: nixpkgs.lib.nixosSystem {
+      mkHost = hostName: extraModules:
+        let
+          # The installer's hardware file, copied in after a normal install
+          # (machines/README.md). It knows this machine's disks; without it,
+          # the disks are found by label.
+          installerHardware = ./machines + "/${hostName}/hardware-configuration.nix";
+          disks =
+            if builtins.pathExists installerHardware
+            then installerHardware
+            else ./modules/system/disks-by-label.nix;
+        in
+        nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         # Extra arguments handed to every module, next to pkgs, config, lib.
         # `inherit inputs;` is short for `inputs = inputs;`.
@@ -88,6 +99,7 @@
         # lists every module.
         modules = [
           ./modules
+          disks
           { networking.hostName = hostName; }
         ] ++ extraModules; # ++ joins two lists
       };

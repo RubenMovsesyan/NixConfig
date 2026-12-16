@@ -14,6 +14,8 @@ README.md                    commands: VM testing, installing, updating
 
 modules/                     NixOS (system-wide). default.nix lists them all.
   system/                    nix, locale, users, home-manager, hardware,
+                             disks-by-label (disks when a machine has no
+                             installer hardware file),
                              kernel (+ Limine), nvidia, laptop, peripherals,
                              networking, security
   desktop/                   Hyprland, portals, audio, fonts, everyday apps
@@ -29,7 +31,8 @@ home/                        Home Manager (my user). default.nix lists them all.
   bin/                       my scripts, linked live into ~/.local/bin
   dotfiles.sh                the `dotfiles` command (edit/save/revert)
 
-facter/<host>.json           generated hardware report per machine
+machines/<host>/             generated per-machine files: the installer's
+                             hardware-configuration.nix (disks) and facter.json
 templates/{cpp,python,rust}  project environment templates (nix flake init -t)
 ```
 
@@ -37,15 +40,17 @@ templates/{cpp,python,rust}  project environment templates (nix flake init -t)
 
 - **One configuration for every machine.** `mkHost` in `flake.nix` gives every
   machine the same modules; machines differ only by hostname, their generated
-  hardware report (`facter/<host>.json`) and the `my.*` options set for them
-  in `flake.nix`.
+  files in `machines/<host>/` and the `my.*` options set for them in
+  `flake.nix`.
 - **Our own options live under `my.*`**, declared in the module that uses them
   (`my.kernel.default`, `my.ssh.enable`, `my.laptop.chargeLimit`,
   `my.nvidia.enable`, `my.gaming.*`, `my.creative.*`, `my.virtualisation.*`;
   in Home Manager: `my.theme`, `my.dotfiles.repo`). Toggles go there, not in
   comments.
-- **Hardware is generic.** Disks are found by label (`nixos`, `boot`); drivers
-  come from the installer's driver set plus the facter report. Things that
+- **Hardware is generic.** Disks come from the installer's generated
+  `machines/<host>/hardware-configuration.nix` when it exists (normal
+  install, then switch), otherwise by label (`nixos`, `boot`); mkHost picks
+  one. Drivers come from the installer's driver set plus the facter report. Things that
   depend on hardware detect it (NVIDIA from the report; laptop services check
   for a battery at runtime) instead of being set per machine.
 - **Where a package comes from decides which file it goes in:**

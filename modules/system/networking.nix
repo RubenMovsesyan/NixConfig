@@ -10,6 +10,11 @@
 
   config = {
     networking.networkmanager.enable = true;
+    # NetworkManager does DHCP itself. Installer hardware files (and NixOS's
+    # default) also turn on the separate dhcpcd client, which would fight
+    # NetworkManager over the same interfaces; a plain value beats their
+    # lib.mkDefault.
+    networking.useDHCP = false;
     networking.firewall.enable = true;
 
     # Tailscale. First time on each machine: `sudo tailscale up`.
