@@ -9,5 +9,6 @@ SELECTION=$(printf '%s\n' "Shutdown" "Restart" "Logout" \
 case "$SELECTION" in
     "Shutdown") systemctl poweroff ;;
     "Restart")  systemctl reboot ;;
-    "Logout")   hyprctl dispatch exit 0 ;;
+    # Hyprland with a Lua config: `hyprctl dispatch` takes a Lua dispatcher.
+    "Logout")   hyprctl dispatch 'hl.dsp.exit()' ;;
 esac

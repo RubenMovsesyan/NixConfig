@@ -88,6 +88,9 @@ differently from the plan, or still need doing:
   home.pointerCursor.enable set explicitly; herdr follows our newer
   rust-overlay input (its pinned one used the deprecated stdenv.isLinux).
   **todo**: drop that rust-overlay input once herdr updates its lock.
+- Hyprland 0.57 with a Lua config: `hyprctl dispatch` takes a Lua dispatcher
+  (`hyprctl dispatch 'hl.dsp.exit()'`), not the old `dispatch exit`. Fixed
+  in power-menu-walker (logout) and launch-tui.sh (focus).
 - **later**: fully hands-off installs from the desktop with nixos-anywhere +
   disko (wipes and partitions the target over SSH; no installer clicks).
 

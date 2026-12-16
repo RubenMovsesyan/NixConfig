@@ -12,7 +12,8 @@ existing=$(hyprctl clients -j | jq -r --arg c "$app_class" \
   '.[] | select(.class == $c) | .address' | head -n1)
 
 if [ -n "$existing" ]; then
-    hyprctl dispatch focuswindow "address:$existing"
+    # Hyprland with a Lua config: `hyprctl dispatch` takes a Lua dispatcher.
+    hyprctl dispatch "hl.dsp.focus({ window = \"address:$existing\" })"
 else
     term-exec --class "$app_class" -e "$cmd" "$@"
 fi
