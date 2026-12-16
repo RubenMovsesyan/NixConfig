@@ -364,6 +364,12 @@ JavaScript for logic. Reloads on save.
 - **learned**: notifications skip while the popup is open (mako's popup
   landed on top of it). The VM's NixOS module turns wpa_supplicant off
   (`mkVMOverride`); vm.nix overrides with priority 9.
+- **changed after first look** (2026-12-16): networks moved to the bottom
+  of the popup in a fixed-height box (6 rows, scrolls), so networks coming
+  and going don't move anything else; rows kept between updates
+  (ScriptModel) and sorted current > saved > signal bars > name, so they
+  don't jump around. Tooltip redone as a card with icons (BarIcon's
+  `tooltipItem`).
 - **plan as built**:
 
 A dropdown under the bar's network icon (network only for now; may become a

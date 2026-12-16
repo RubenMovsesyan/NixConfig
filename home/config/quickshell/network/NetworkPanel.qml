@@ -218,54 +218,6 @@ PanelWindow {
                     color: Theme.warm
                 }
 
-                ListView {
-                    id: list
-                    visible: Net.wifiEnabled && Net.wifiDevice !== null && !Net.hotspotOn
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: Math.min(contentHeight, 220)
-                    clip: true
-                    spacing: 2
-                    boundsBehavior: Flickable.StopAtBounds
-                    model: Net.networks
-                    delegate: NetworkRow {}
-                }
-                Label {
-                    visible: list.visible && Net.networks.length === 0
-                    text: "Scanning…"
-                    opacity: 0.6
-                }
-
-                // -- Hidden network --
-                Expander {
-                    id: hiddenExpander
-                    visible: list.visible
-                    title: "Hidden network…"
-                }
-                ColumnLayout {
-                    visible: hiddenExpander.expanded && hiddenExpander.visible
-                    Layout.fillWidth: true
-                    Layout.leftMargin: 14
-                    spacing: 6
-                    Field { id: hiddenSsid; Layout.fillWidth: true; placeholder: "Network name" }
-                    Field {
-                        id: hiddenPassword
-                        Layout.fillWidth: true
-                        placeholder: "Password (empty if open)"
-                        password: true
-                        onAccepted: joinHidden.clicked()
-                    }
-                    PillButton {
-                        id: joinHidden
-                        text: "Join"
-                        highlighted: true
-                        enabled: hiddenSsid.text !== ""
-                        onClicked: {
-                            Net.joinHidden(hiddenSsid.text, hiddenPassword.text);
-                            hiddenSsid.text = hiddenPassword.text = "";
-                            hiddenExpander.expanded = false;
-                        }
-                    }
-                }
 
                 // -- Hotspot --
                 RowLayout {
@@ -391,6 +343,69 @@ PanelWindow {
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: panel.copy(peer.modelData.ip)
                             }
+                        }
+                    }
+                }
+
+                // -- Networks: last, in a box of fixed height, so networks
+                // coming and going never move anything else --
+                Heading {
+                    visible: networksBox.visible
+                    text: "Networks"
+                }
+                Item {
+                    id: networksBox
+                    visible: Net.wifiEnabled && Net.wifiDevice !== null && !Net.hotspotOn
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 6 * 28    // room for six networks; scrolls past that
+
+                    ListView {
+                        id: list
+                        anchors.fill: parent
+                        clip: true
+                        spacing: 2
+                        boundsBehavior: Flickable.StopAtBounds
+                        // ScriptModel compares each new list with the last one and
+                        // keeps the rows that are still there (with their state, like
+                        // a half-typed password) instead of rebuilding them all.
+                        model: ScriptModel { values: Net.networks }
+                        delegate: NetworkRow {}
+                    }
+                    Label {
+                        anchors.centerIn: parent
+                        visible: Net.networks.length === 0
+                        text: "Scanning…"
+                        opacity: 0.6
+                    }
+                }
+                // -- Hidden network --
+                Expander {
+                    id: hiddenExpander
+                    visible: networksBox.visible
+                    title: "Hidden network…"
+                }
+                ColumnLayout {
+                    visible: hiddenExpander.expanded && hiddenExpander.visible
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 14
+                    spacing: 6
+                    Field { id: hiddenSsid; Layout.fillWidth: true; placeholder: "Network name" }
+                    Field {
+                        id: hiddenPassword
+                        Layout.fillWidth: true
+                        placeholder: "Password (empty if open)"
+                        password: true
+                        onAccepted: joinHidden.clicked()
+                    }
+                    PillButton {
+                        id: joinHidden
+                        text: "Join"
+                        highlighted: true
+                        enabled: hiddenSsid.text !== ""
+                        onClicked: {
+                            Net.joinHidden(hiddenSsid.text, hiddenPassword.text);
+                            hiddenSsid.text = hiddenPassword.text = "";
+                            hiddenExpander.expanded = false;
                         }
                     }
                 }

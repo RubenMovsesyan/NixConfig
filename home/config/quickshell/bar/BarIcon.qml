@@ -1,7 +1,8 @@
 // One icon on the bar: a Nerd Font glyph that runs `command` when clicked.
 // The status icons (Bluetooth, network, volume, battery) are BarIcons with
-// their `text` bound to the state they show. Set `tooltip` to show it while
-// the mouse is over the icon.
+// their `text` bound to the state they show. Set `tooltip` (plain text) or
+// `tooltipItem` (a layout of your own) to show it while the mouse is over
+// the icon.
 
 import QtQuick
 import QtQuick.Layouts
@@ -13,6 +14,7 @@ Text {
 
     property string command: ""   // shell command run on left click
     property string tooltip: ""   // shown on hover (empty: no tooltip)
+    property Component tooltipItem: null   // or this, instead of the text
     property bool showTooltip: true   // e.g. hidden while a popup is open
     readonly property bool hovered: mouse.containsMouse
     signal clicked()              // left click (after `command`, if any)
@@ -41,10 +43,11 @@ Text {
     // The tooltip: a small window just below the bar, centered on the icon.
     // (A PopupWindow is placed relative to an item of another window.)
     PopupWindow {
-        visible: icon.tooltip !== "" && icon.showTooltip && hoverDelay.done
+        visible: (icon.tooltip !== "" || icon.tooltipItem !== null) && icon.showTooltip && hoverDelay.done
         color: "transparent"
-        implicitWidth: tip.implicitWidth + 16
-        implicitHeight: tip.implicitHeight + 10
+        implicitWidth: tip.implicitWidth + 2 * tipPadding
+        implicitHeight: tip.implicitHeight + 2 * tipPadding
+        readonly property int tipPadding: icon.tooltipItem ? 12 : 6
 
         anchor.item: icon
         anchor.rect.x: icon.width / 2
@@ -57,19 +60,25 @@ Text {
 
         Rectangle {
             anchors.fill: parent
-            radius: 6
+            radius: 8
             color: Theme.background
             border.color: Theme.surface
             border.width: 1
 
-            Text {
+            Loader {
                 id: tip
                 anchors.centerIn: parent
-                text: icon.tooltip
-                font.family: Theme.font
-                font.pixelSize: Theme.fontSize
-                color: Theme.foreground
-                lineHeight: 1.15
+                sourceComponent: icon.tooltipItem ?? plainTip
+            }
+            Component {
+                id: plainTip
+                Text {
+                    text: icon.tooltip
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+                    color: Theme.foreground
+                    lineHeight: 1.15
+                }
             }
         }
     }

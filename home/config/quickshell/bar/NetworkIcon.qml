@@ -4,6 +4,7 @@
 // speed. Click: the network popup (network/NetworkPanel.qml).
 
 import QtQuick
+import QtQuick.Layouts
 import qs
 import qs.network
 
@@ -38,15 +39,74 @@ BarIcon {
         anchors.topMargin: 3
     }
 
-    tooltip: {
-        const lines = [];
-        if (Net.connectionName === "") lines.push(Net.busy ? "Connecting…" : "Not connected");
-        else if (Net.wifiUp) lines.push(`${Net.connectionName}  ${Math.round(Net.strength(Net.wifiNetwork) * 100)}%`);
-        else lines.push(Net.connectionName);
-        if (Net.internetText !== "" && Net.connectionName !== "") lines.push(Net.internetText);
-        if (Net.ip !== "") lines.push("IP " + Net.ip);
-        if (Net.iface !== "") lines.push(`󰇚 ${Net.formatRate(Net.downRate)}  󰕒 ${Net.formatRate(Net.upRate)}`);
-        return lines.join("\n");
+    // Hover card: big icon + name + kind of connection, then a row per
+    // detail with its own icon. Speeds are padded to a fixed width (the
+    // font is monospaced) so the card doesn't change size every second.
+    tooltipItem: Component {
+        ColumnLayout {
+            spacing: 8
+
+            RowLayout {
+                spacing: 12
+                Label {
+                    text: icon.text
+                    font.pixelSize: Theme.fontSize + 10
+                    color: Theme.accent
+                }
+                ColumnLayout {
+                    spacing: 1
+                    Label {
+                        text: Net.connectionName !== "" ? Net.connectionName
+                            : Net.busy ? "Connecting…" : "Not connected"
+                        font.bold: true
+                        font.pixelSize: Theme.fontSize + 1
+                    }
+                    Label {
+                        visible: text !== ""
+                        opacity: 0.6
+                        text: Net.wiredUp ? `Ethernet (${Net.iface})` + (Net.wiredDevice.linkSpeed > 0 ? ` · ${Net.wiredDevice.linkSpeed} Mb/s` : "")
+                            : Net.hotspotOn ? "Sharing a hotspot"
+                            : Net.wifiUp ? `Wi-Fi · ${Math.round(Net.strength(Net.wifiNetwork) * 100)}% signal`
+                            : ""
+                    }
+                }
+            }
+
+            Rectangle {
+                visible: details.visible
+                Layout.fillWidth: true
+                Layout.preferredHeight: 1
+                color: Theme.surface
+            }
+
+            GridLayout {
+                id: details
+                visible: Net.iface !== ""
+                columns: 2
+                columnSpacing: 10
+                rowSpacing: 5
+
+                Label {
+                    visible: Net.internetText !== ""
+                    text: Net.portal ? "󰒄" : Net.noInternet ? "󰖪" : "󰖟"
+                    color: Net.portal || Net.noInternet ? Theme.warm : Theme.accent
+                }
+                Label {
+                    visible: Net.internetText !== ""
+                    text: Net.internetText
+                    color: Net.portal || Net.noInternet ? Theme.warm : Theme.foreground
+                }
+
+                Label { visible: Net.ip !== ""; text: "󰩟"; color: Theme.accent }
+                Label { visible: Net.ip !== ""; text: Net.ip }
+
+                Label { text: "󰇚"; color: Theme.accent }
+                Label { text: Net.formatRate(Net.downRate).padEnd(10) }
+
+                Label { text: "󰕒"; color: Theme.accent }
+                Label { text: Net.formatRate(Net.upRate).padEnd(10) }
+            }
+        }
     }
     showTooltip: !panel.open
 

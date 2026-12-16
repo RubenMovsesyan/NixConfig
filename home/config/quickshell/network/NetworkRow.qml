@@ -156,6 +156,12 @@ ColumnLayout {
         }
     }
 
-    // Opening a password row puts the cursor in the box.
-    onExpandedChanged: if (expanded && needsPassword) password.focusInput()
+    required property int index
+
+    // Opening a row scrolls the list so all of it shows, and puts the
+    // cursor in the password box if there is one.
+    onExpandedChanged: if (expanded) {
+        Qt.callLater(() => row.ListView.view?.positionViewAtIndex(row.index, ListView.Contain));
+        if (needsPassword) password.focusInput();
+    }
 }

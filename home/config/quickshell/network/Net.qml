@@ -67,9 +67,7 @@ Singleton {
         return s > 1 ? s / 100 : s;
     }
     readonly property var signalIcons: ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"]
-    function signalIcon(network) {
-        return signalIcons[Math.min(signalIcons.length - 1, Math.floor(strength(network) * signalIcons.length))];
-    }
+    function signalIcon(network) { return signalIcons[bars(network)]; }
 
     function secured(network) {
         return network.security !== WifiSecurityType.Open && network.security !== WifiSecurityType.Owe;
@@ -81,10 +79,15 @@ Singleton {
                 WifiSecurityType.Leap, WifiSecurityType.DynamicWep].includes(network.security);
     }
 
-    // Visible networks: the current one first, then by signal strength.
+    // Visible networks: the current one first, then saved ones, then by
+    // signal. Signal counts in steps (the icon's bars), not exact values,
+    // which wobble all the time: rows only move when a bar changes. Same
+    // bars: alphabetical.
+    function bars(network) { return Math.min(signalIcons.length - 1, Math.floor(strength(network) * signalIcons.length)); }
     readonly property var networks: (wifiDevice?.networks.values ?? [])
         .filter(n => n.name !== "")
-        .sort((a, b) => (b.connected - a.connected) || (strength(b) - strength(a)))
+        .sort((a, b) => (b.connected - a.connected) || (b.known - a.known)
+                        || (bars(b) - bars(a)) || a.name.localeCompare(b.name))
 
     // Why the last attempt to join each network failed, by network name.
     property var failures: ({})
