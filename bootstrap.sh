@@ -1,22 +1,40 @@
 #!/usr/bin/env bash
 # Switch a freshly installed NixOS machine to this configuration.
 #
-#   ./bootstrap.sh <hostname>
+#   ./bootstrap.sh <hostname> [--kernel lts|latest|zen]
 #
 # Run it from the repo, on the new machine, after a normal NixOS install
 # (graphical installer, user `rmovs`). It:
 #   1. records the machine's generated files in machines/<hostname>/:
 #      the installer's hardware-configuration.nix (disks) and a nixos-facter
 #      hardware report (drivers, NVIDIA, ...)
-#   2. builds this config as the next boot (Limine, Hyprland, everything)
-# Then reboot. Safe to run again: it keeps files that already exist.
+#   2. with --kernel: sets this machine's default boot kernel in
+#      machines/<hostname>/settings.nix (the others stay in the boot menu)
+#   3. builds this config as the next boot (Limine, Hyprland, everything)
+# Then reboot. Safe to run again: it keeps files that already exist, and
+# --kernel on a later run changes the default.
 set -euo pipefail
 
-host="${1:-}"
-if [ -z "$host" ]; then
-  echo "usage: ./bootstrap.sh <hostname>   (e.g. rmlaptop)" >&2
+usage() {
+  echo "usage: ./bootstrap.sh <hostname> [--kernel lts|latest|zen]" >&2
+  echo "   e.g. ./bootstrap.sh rmlaptop --kernel zen" >&2
   exit 1
-fi
+}
+
+host=""
+kernel=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --kernel) [ $# -ge 2 ] || usage; kernel="$2"; shift 2 ;;
+    -*) usage ;;
+    *) [ -z "$host" ] || usage; host="$1"; shift ;;
+  esac
+done
+[ -n "$host" ] || usage
+case "$kernel" in
+  "" | lts | latest | zen) ;;
+  *) echo "unknown kernel '$kernel': choose lts, latest or zen" >&2; exit 1 ;;
+esac
 
 cd "$(dirname "$0")"
 dir="machines/$host"
@@ -40,6 +58,25 @@ if [ ! -s "$dir/facter.json" ]; then
   # shellcheck disable=SC2024
   sudo "${nix[@]}" run nixpkgs#nixos-facter > "$dir/facter.json.tmp"
   mv "$dir/facter.json.tmp" "$dir/facter.json"
+fi
+
+if [ -n "$kernel" ]; then
+  settings="$dir/settings.nix"
+  if [ ! -e "$settings" ]; then
+    cat > "$settings" <<EOF
+# This machine's own choices (my.* options; see modules/ for all of them).
+{
+  my.kernel.default = "$kernel";
+}
+EOF
+  elif grep -q 'my\.kernel\.default' "$settings"; then
+    sed -i "s/my\.kernel\.default = \"[a-z]*\";/my.kernel.default = \"$kernel\";/" "$settings"
+  else
+    echo "$settings has no kernel choice yet: add this line inside its { }" >&2
+    echo "  my.kernel.default = \"$kernel\";" >&2
+    exit 1
+  fi
+  echo "default kernel: $kernel"
 fi
 
 # A flake only sees files git knows about.

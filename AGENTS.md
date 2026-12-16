@@ -43,7 +43,8 @@ templates/{cpp,python,rust}  project environment templates (nix flake init -t)
   machine (no hand-written list), plus `vm` for testing. `mkHost` in
   `flake.nix` gives every machine the same modules; machines differ only by hostname, their generated
   files in `machines/<host>/` and, only if needed, `my.*` options in
-  `machineSettings` in `flake.nix`.
+  `machines/<host>/settings.nix` (`bootstrap.sh --kernel` writes the kernel
+  choice there).
 - **Our own options live under `my.*`**, declared in the module that uses them
   (`my.kernel.default`, `my.ssh.enable`, `my.laptop.chargeLimit`,
   `my.nvidia.enable`, `my.gaming.*`, `my.creative.*`, `my.virtualisation.*`;

@@ -37,15 +37,18 @@ Secure Boot off).
    nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#gh nixpkgs#git
    gh auth login
    gh repo clone RubenMovsesyan/NixConfig ~/Projects/NixConfig
-   ~/Projects/NixConfig/bootstrap.sh <hostname>
+   ~/Projects/NixConfig/bootstrap.sh <hostname> [--kernel lts|latest|zen]
    sudo reboot
    ```
    `bootstrap.sh` records the machine's generated files in
-   `machines/<hostname>/` (which makes it a machine of this config) and
-   builds the config as the next boot. Limine replaces the installer's boot
-   loader; if the old menu still shows up, pick "Limine" once in the
-   firmware's boot menu.
-3. After the reboot: commit `machines/<hostname>/` and `git push`.
+   `machines/<hostname>/` (which makes it a machine of this config), writes
+   the default kernel to `machines/<hostname>/settings.nix` if `--kernel` is
+   given (default: lts), and builds the config as the next boot.
+4. Limine replaces the installer's boot loader. If the old system still
+   boots, the firmware tries other entries first: `sudo efibootmgr` (from
+   `nix shell nixpkgs#efibootmgr`) shows them; put Limine's number first
+   with `sudo efibootmgr -o <limine>,<the others...>`.
+5. After the reboot: commit `machines/<hostname>/` and `git push`.
 
 ### By hand from the minimal ISO
 

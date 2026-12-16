@@ -72,23 +72,27 @@
   outputs = inputs@{ self, nixpkgs, ... }:
     # let ... in: define local names, usable in the expression after `in`.
     let
-      # mkHost is a function of TWO arguments, written as a function that
-      # returns a function: `hostName: extraModules: ...`.
-      #
-      # Every machine gets the same modules; only the hostname differs.
-      # extraModules is where a machine sets its own `my.*` options (see
-      # machineSettings below; a module can be written inline, as a plain
-      # attribute set).
-      mkHost = hostName: extraModules:
+      # mkHost builds one machine from its name. Every machine gets the same
+      # modules; what differs comes from its folder, machines/<hostName>/.
+      mkHost = hostName:
         let
+          dir = ./machines + "/${hostName}";
           # The installer's hardware file, copied in after a normal install
           # (machines/README.md). It knows this machine's disks; without it,
           # the disks are found by label.
-          installerHardware = ./machines + "/${hostName}/hardware-configuration.nix";
+          installerHardware = dir + "/hardware-configuration.nix";
           disks =
             if builtins.pathExists installerHardware
             then installerHardware
             else ./modules/system/disks-by-label.nix;
+
+          # This machine's own `my.*` choices, if it has any, e.g.
+          #   { my.kernel.default = "zen"; my.creative.enable = true; }
+          # A module can be a file holding just an attribute set like that.
+          # bootstrap.sh --kernel writes it; edit it by hand for the rest.
+          settings = dir + "/settings.nix";
+          # lib.optional: [ x ] if the condition holds, else [ ].
+          machineSettings = nixpkgs.lib.optional (builtins.pathExists settings) settings;
         in
         nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
@@ -101,7 +105,7 @@
           ./modules
           disks
           { networking.hostName = hostName; }
-        ] ++ extraModules; # ++ joins two lists
+        ] ++ machineSettings; # ++ joins two lists
       };
 
       lib = nixpkgs.lib;
@@ -112,16 +116,13 @@
       machineNames = builtins.attrNames
         (lib.filterAttrs (name: type: type == "directory") (builtins.readDir ./machines));
 
-      # Per-machine settings, only for machines that need any, e.g.
-      #   rmdesk = [ { my.kernel.default = "zen"; my.creative.enable = true; } ];
-      machineSettings = { };
     in
     {
       # One configuration per machine, plus `vm` for testing (no hardware
       # files: disks by label, which the VM replaces with its own anyway).
       # lib.genAttrs: [ "a" "b" ] -> { a = f "a"; b = f "b"; }
       nixosConfigurations = lib.genAttrs (machineNames ++ [ "vm" ])
-        (name: mkHost name (machineSettings.${name} or [ ]));
+        mkHost;
 
       # Starting points for project environments:
       #   nix flake init -t ~/Projects/NixConfig#cpp

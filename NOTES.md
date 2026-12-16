@@ -60,6 +60,13 @@ differently from the plan, or still need doing:
   1 GB (seen on the laptop).
 - **decided** (2026-12-15): the repo lives at github.com/RubenMovsesyan/NixConfig
   (private). Each machine commits and pushes its own `machines/<host>/`.
+- **decided** (2026-12-15): per-machine choices live in
+  `machines/<host>/settings.nix` (optional), not in `flake.nix`.
+  `bootstrap.sh <host> --kernel lts|latest|zen` writes the default kernel
+  there. First real install (rmlaptop) worked; Limine's firmware entry was
+  created but placed last in BootOrder, behind old Fedora/Windows entries:
+  fixed by hand with `efibootmgr -o`. **todo**: if this repeats on other
+  machines, install Limine at the fallback path (efiInstallAsRemovable).
 - **later**: fully hands-off installs from the desktop with nixos-anywhere +
   disko (wipes and partitions the target over SSH; no installer clicks).
 
