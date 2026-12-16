@@ -399,6 +399,35 @@ combined Wi-Fi/Bluetooth/audio panel later). Quickshell.Networking
   access points: one WPA2, one open, with DHCP), so the widget can be tried
   without hardware.
 
+### Bluetooth widget (decided 2026-12-16: features 1-8)
+
+Same shape as the network widget, with its lessons: steady order, the list
+that changes (new devices) last in a fixed-height box, rows kept between
+updates, hover card with icons, no notifications while the popup is open.
+Quickshell.Bluetooth (BlueZ) does it all except pairing codes.
+
+- **bar icon**: (1) hover card: on/off + each connected device with type
+  icon and battery; (2) off/on/connected, pulse while connecting/pairing,
+  warning mark when a device's battery is low.
+- **popup**: (3) on/off switch, "blocked" note (airplane mode / key);
+  (4)+(5) my devices (paired), steady order by name, connected ones
+  highlighted with battery; one click connects/disconnects; menu: forget,
+  auto-connect (trusted), rename; (6) "visible to other devices" switch,
+  turns itself off after a few minutes; (7) new devices, last, fixed box:
+  a Search button (scanning disturbs Bluetooth audio, so not automatic;
+  stops by itself after 30 s); click = pair + trust + connect;
+  "pairing…"/"pairing failed" (devices that need a code: bluetoothctl);
+  unnamed devices hidden behind "show all".
+- **extras**: (8) notifications: connected / disconnected / low battery
+  (below 15%) / pairing failed.
+- **system**: BlueZ `Experimental = true` (headset battery levels).
+- **VM testing**: no real Bluetooth in a VM. BlueZ's virtual controllers
+  (`btvirt`, built for the VM only) give two adapters that see each other:
+  tests search, pair, connect, forget, not audio or battery. Real devices:
+  test on the laptop.
+- **later**: (10) pairing-code helper for keyboards/phones (a background
+  agent that shows the code in a notification / popup).
+
 ### Previous dotfiles (github.com/RubenMovsesyan/dotfiles)
 
 chezmoi-based, for macOS/Arch/Ubuntu/Fedora. What carries over, and what Nix
@@ -437,6 +466,8 @@ replaces:
 
 ### Audio
 - **decided**: PipeWire with Bluetooth audio.
+- **audio widget (later)**: include "use as sound output" for Bluetooth
+  headphones/speakers (moved here from the Bluetooth widget plan).
 - **later**: music production (low-latency audio). Configure when needed.
 
 ### Everyday apps

@@ -5,6 +5,9 @@
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = true;
+    # Written to /etc/bluetooth/main.conf. Experimental: lets headphones
+    # report their battery level (shown by the bar's Bluetooth widget).
+    settings.General.Experimental = true;
   };
 
   # Printing (CUPS), plus discovery of network printers and scanners (Avahi).
