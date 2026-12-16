@@ -15,18 +15,17 @@ ColumnLayout {
 
     required property var modelData
     required property int index
-    // While a row is being removed its device is briefly null: use a
-    // harmless stand-in then, instead of errors from every binding.
-    readonly property var device: modelData ?? ({ name: "", address: "", paired: false,
-        connected: false, pairing: false, trusted: false, icon: "", batteryAvailable: false,
-        state: BluetoothDeviceState.Disconnected })
+    // While a row is being removed its device may already be gone (it then
+    // reads as null), and bindings can still run: so every read below has a
+    // default, e.g. (device?.connected ?? false), instead of throwing.
+    readonly property var device: modelData
     property bool expanded: false
 
-    readonly property string failure: Bt.failures[device.address] ?? ""
+    readonly property string failure: Bt.failures[(device?.address ?? "")] ?? ""
     readonly property int battery: Bt.battery(device)
-    readonly property string status: device.pairing ? "pairing…"
-        : device.state === BluetoothDeviceState.Connecting ? "connecting…"
-        : device.state === BluetoothDeviceState.Disconnecting ? "disconnecting…"
+    readonly property string status: (device?.pairing ?? false) ? "pairing…"
+        : (device?.state ?? -1) === BluetoothDeviceState.Connecting ? "connecting…"
+        : (device?.state ?? -1) === BluetoothDeviceState.Disconnecting ? "disconnecting…"
         : ""
 
     spacing: 4
@@ -34,7 +33,7 @@ ColumnLayout {
     Layout.fillWidth: true            // when in a column instead of a list
 
     onExpandedChanged: if (expanded) {
-        renameField.text = device.name;
+        renameField.text = (device?.name ?? "");
         Qt.callLater(() => row.ListView.view?.positionViewAtIndex(row.index, ListView.Contain));
     }
 
@@ -66,14 +65,14 @@ ColumnLayout {
 
             Label {
                 text: Bt.typeIcon(row.device)
-                color: row.device.connected ? Theme.accent : Theme.foreground
+                color: (row.device?.connected ?? false) ? Theme.accent : Theme.foreground
                 Layout.preferredWidth: 14
             }
             Label {
                 Layout.fillWidth: true
-                text: row.device.name
-                color: row.device.connected ? Theme.accent : Theme.foreground
-                font.bold: row.device.connected
+                text: (row.device?.name ?? "")
+                color: (row.device?.connected ?? false) ? Theme.accent : Theme.foreground
+                font.bold: (row.device?.connected ?? false)
             }
             Label {
                 visible: row.status !== ""
@@ -92,7 +91,7 @@ ColumnLayout {
                 opacity: row.battery < Bt.lowBattery ? 1 : 0.7
             }
             Label {
-                visible: row.device.paired
+                visible: (row.device?.paired ?? false)
                 text: row.expanded ? "󰅃" : "󰅀"
                 MouseArea {
                     anchors.fill: parent
@@ -115,7 +114,7 @@ ColumnLayout {
 
     // The menu of a paired device
     ColumnLayout {
-        visible: row.expanded && row.device.paired
+        visible: row.expanded && (row.device?.paired ?? false)
         Layout.fillWidth: true
         Layout.leftMargin: 28
         Layout.rightMargin: 6
@@ -126,7 +125,7 @@ ColumnLayout {
             Layout.fillWidth: true
             Label { text: "Connect automatically"; Layout.fillWidth: true; opacity: 0.8 }
             Toggle {
-                checked: row.device.trusted
+                checked: (row.device?.trusted ?? false)
                 onToggled: on => Bt.setTrusted(row.device, on)
             }
         }
@@ -142,16 +141,16 @@ ColumnLayout {
             PillButton {
                 id: saveName
                 text: "Rename"
-                enabled: renameField.text !== "" && renameField.text !== row.device.name
+                enabled: renameField.text !== "" && renameField.text !== (row.device?.name ?? "")
                 onClicked: Bt.rename(row.device, renameField.text)
             }
         }
         RowLayout {
             spacing: 6
             PillButton {
-                text: row.device.connected ? "Disconnect" : "Connect"
-                highlighted: !row.device.connected
-                onClicked: row.device.connected ? Bt.disconnect(row.device) : Bt.connect(row.device)
+                text: (row.device?.connected ?? false) ? "Disconnect" : "Connect"
+                highlighted: !(row.device?.connected ?? false)
+                onClicked: (row.device?.connected ?? false) ? Bt.disconnect(row.device) : Bt.connect(row.device)
             }
             PillButton {
                 text: "Forget"

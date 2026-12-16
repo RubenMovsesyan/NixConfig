@@ -35,7 +35,11 @@ echo "==> Building $host"
 out=$(nix build --no-link --print-out-paths ".#nixosConfigurations.$host.config.system.build.toplevel")
 
 echo "==> Copying to $addr"
-nix copy --to "ssh-ng://$addr" "$out"
+# Packages built here have no signature (a machine only trusts what it built
+# itself or what a cache signed), and nix copy asks the target to check
+# signatures. --no-check-sigs skips that; the target allows it only because
+# it trusts our user (nix.settings.trusted-users in modules/system/nix.nix).
+nix copy --no-check-sigs --to "ssh-ng://$addr" "$out"
 
 echo "==> Updating $addr:~/Projects/NixConfig"
 [ -z "$(git status --porcelain --untracked-files=no)" ] ||
