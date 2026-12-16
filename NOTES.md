@@ -157,8 +157,70 @@ Status: **decided** = build it; **open** = still to settle.
 
 ## Desktop
 
-- **open**: Hyprland + Quickshell, replacing what Omarchy sets up on the Arch
-  machine today (bar, launcher, themes, keybindings, ...). Scope to settle.
+- **decided**: Hyprland + Quickshell, looking and behaving close to Omarchy,
+  building on my previous dotfiles (see below). Everything else in the desktop
+  session is in, to be revisited when we build: lock screen, idle/screen-off,
+  notifications, OSD, screenshots, clipboard, wallpaper, launcher,
+  xdg-desktop-portal, polkit agent.
+- **decided**: text login, no graphical login manager. **open**: which one:
+  - plain console login, zsh starts Hyprland on tty1 (simplest, Omarchy-like)
+  - greetd + tuigreet: text greeter with session choice (Hyprland, or a plain
+    zsh fallback), remembers the last user and session
+  - ly: text login manager with more visual style (animations)
+  - our own greeter for greetd: a script, or later a Quickshell greeter that
+    matches the desktop. greetd makes the greeter swappable, so we can start
+    with tuigreet and replace it later.
+- **later**: how Hyprland starts (uwsm, which runs it as a systemd session).
+
+### Previous dotfiles (github.com/RubenMovsesyan/dotfiles)
+
+chezmoi-based, for macOS/Arch/Ubuntu/Fedora. What carries over, and what Nix
+replaces:
+
+- **reuse as plain files** (linked live, so edits need no rebuild):
+  - Hyprland config in Lua (needs Hyprland >= 0.55; stable has 0.57.2), split
+    into modules: envs, autostart, lookandfeel, workspaces, input, windows,
+    bindings (tiling, clipboard, media, quicklaunch). Monitor rules match by
+    monitor description, so they already work on any machine.
+  - neovim (LazyVim), tmux, yazi, btop, alacritty, ghostty, starship.
+- **reuse, but revisit against Quickshell**: waybar (bar), mako
+  (notifications), swayosd (volume/brightness popups), walker + elephant
+  (launcher and menus), awww/swww + random-bg (wallpaper), the walker menus
+  (power, theme, terminal switcher, emoji, symbols).
+- **TUI helpers in quick-launch bindings**: btop, wiremix (audio), bluetui
+  (Bluetooth), impala (Wi-Fi), hyprshot (screenshots), nightlight.
+- **zsh**: config split into envs / aliases / functions (compression, drives,
+  transcoding) / shell / inputrc. Keep the files; drop the per-OS branches.
+  Plugins (syntax highlighting, zsh-bat) come from Home Manager instead of
+  oh-my-zsh. zoxide replaces `cd` (`--cmd cd`), `y` = yazi with cd-on-exit.
+- **replaced by Nix**: the package install script and bootstrap, oh-my-zsh,
+  nvm and pyenv (project environments do that now), the OS detection.
+- **open**: `package-menu` (an Arch package picker: drop, or redo for Nix?),
+  `webapp-create`/`webapp-remove`, the hourly `dotfiles-sync` auto-commit
+  timer (keep for this repo?).
+- Not needed on NixOS: i3 and aerospace configs, doom emacs (unless I want it).
+
+### Theming
+- **point of interest, revisit later**: Stylix (one colour scheme applied to
+  every app) vs my own theme system: four themes (delicate_unity, dune,
+  space_gray, yosemite), each with files for alacritty, ghostty, btop, gtk,
+  hyprland, mako, starship, swayosd, walker, waybar, yazi and wallpapers,
+  switched at runtime by `theme.sh`. I don't switch often.
+
+### Audio
+- **decided**: PipeWire with Bluetooth audio.
+- **later**: music production (low-latency audio). Configure when needed.
+
+### Everyday apps
+- **decided**: allow unfree packages (`nixpkgs.config.allowUnfree`): needed for
+  NVIDIA, CUDA, Discord and Spotify.
+- **decided**: Zen browser, always the latest release. It isn't in nixpkgs, so
+  it comes from a community flake (`modules/flake-packages.nix`); pick the
+  flake at build time (e.g. `0xc000022070/zen-browser-flake`).
+- **decided**: Discord and Spotify. **open**: official Discord client, or
+  Vesktop (an alternative client with better Wayland screen sharing).
+- **open**: password manager.
+- **later**: everything else.
 
 ## Project environments
 
