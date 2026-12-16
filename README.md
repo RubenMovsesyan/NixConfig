@@ -32,6 +32,8 @@ folder; delete it to start from a clean disk.
 
 Requires a UEFI machine. Partition so that `modules/hardware.nix` finds the disks:
 
+Make the EFI partition at least 2 GB (each generation keeps several kernels in it).
+
 ```sh
 mkfs.fat -F 32 -n boot /dev/<efi-partition>
 mkfs.ext4 -L nixos /dev/<root-partition>
