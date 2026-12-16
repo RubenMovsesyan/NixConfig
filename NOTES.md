@@ -349,6 +349,35 @@ JavaScript for logic. Reloads on save.
   `services/`, `Ui/`, `plugins/`; ~150 QML files). Worth reading for structure
   and patterns; ours is written from scratch.
 
+### Network widget (building 2026-12-16: all 14, then trim after testing)
+
+A dropdown under the bar's network icon (network only for now; may become a
+combined Wi-Fi/Bluetooth/audio panel later). Quickshell.Networking
+(NetworkManager) does most of it; the rest via nmcli, sysfs, tailscale.
+
+- **bar icon**: (1) tooltip: network, signal %, IP, up/down speed;
+  (2) animated while connecting, warning mark when there's no internet or a
+  captive portal.
+- **popup**: (3) Wi-Fi on/off (shows hardware block); (4) networks sorted by
+  signal, current first, lock on secured, mark on saved; scans only while
+  open; (5) one click for saved/open networks, inline password for new
+  secured ones; (6) failure reasons (wrong password, timeout...);
+  (7) disconnect / forget; (8) wired: link speed; (9) captive portal:
+  "open login page"; (10) details: IP, gateway, DNS, click to copy.
+- **extras**: (11) Tailscale: on/off, state, devices with click-to-copy IPs
+  (`services.tailscale.extraSetFlags = --operator=rmovs` so my user can
+  toggle it); (12) join hidden network, hotspot (nmcli); (13) airplane mode
+  (Wi-Fi + Bluetooth off); (14) notifications on connect / disconnect /
+  captive portal (notify-send for now).
+- **needs**: NetworkManager's connectivity check switched on (it asks
+  nmcheck.gnome.org every few minutes; that's how "portal"/"no internet" is
+  known). Keyboard focus for the password field: the popup is a layer-shell
+  window with keyboard focus on demand + HyprlandFocusGrab (click outside
+  closes it, Escape too).
+- **VM testing**: simulated Wi-Fi in the VM (mac80211_hwsim radios + hostapd
+  access points: one WPA2, one open, with DHCP), so the widget can be tried
+  without hardware.
+
 ### Previous dotfiles (github.com/RubenMovsesyan/dotfiles)
 
 chezmoi-based, for macOS/Arch/Ubuntu/Fedora. What carries over, and what Nix
