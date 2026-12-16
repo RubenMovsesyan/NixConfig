@@ -1,0 +1,56 @@
+# Our own messages for project environments (direnv). direnv's own output is
+# switched off in home/dev.nix (errors still show). This file is linked live:
+# edit it and open a new shell to see the change.
+#
+# After every command, compare direnv's state with the last one we saw:
+#   DIRENV_DIR   the folder whose .envrc is loaded ("-/path"), unset outside
+#   DIRENV_DIFF  changes when the environment is reloaded (flake.nix edited)
+#   nativeBuildInputs / buildInputs
+#                the packages a flake's devShell lists (mkShell's `packages`)
+
+typeset -g _env_last_dir="" _env_last_diff=""
+
+# Colors and symbol. %F{n} is a terminal color (0-15, or a 256-color number).
+typeset -g ENV_ICON=$'\uf313'    # Nix snowflake (Nerd Font glyph U+F313)
+typeset -g ENV_COLOR="blue"      # icon and project name
+typeset -g ENV_DIM="8"           # versions and "left" message
+
+# "jq 1.8.2 · ripgrep 15.2.0" from the devShell's package store paths.
+_env_tools() {
+  local p name tools=()
+  for p in ${=nativeBuildInputs} ${=buildInputs}; do
+    name=${p:t}                       # /nix/store/<hash>-jq-1.8.2-bin -> <hash>-jq-1.8.2-bin
+    name=${name#*-}                   # drop the hash
+    name=${name%-(bin|dev|out|lib)}   # drop the output name
+    name=${name//\%/%%}               # % is special to print -P
+    # name = the parts before the first one that starts with a digit
+    if [[ $name =~ '^([^0-9][^-]*(-[^0-9][^-]*)*)-([0-9].*)$' ]]; then
+      tools+=("${match[1]%-wrapper} %F{$ENV_DIM}$match[3]%f")
+    else
+      tools+=("$name")
+    fi
+  done
+  (( ${#tools} )) && print -rn -- "${(j: · :)tools}"
+}
+
+_env_notice() {
+  local dir="${DIRENV_DIR#-}"
+  [[ "$dir" == "$_env_last_dir" && "$DIRENV_DIFF" == "$_env_last_diff" ]] && return
+
+  if [[ -z "$dir" ]]; then
+    print -P "%F{$ENV_DIM}$ENV_ICON left ${_env_last_dir:t}%f"
+  else
+    local what="" tools
+    [[ "$dir" == "$_env_last_dir" ]] && what=" %F{$ENV_DIM}reloaded%f"
+    tools=$(_env_tools)
+    print -P "%F{$ENV_COLOR}$ENV_ICON %B${dir:t}%b%f$what${tools:+  $tools}"
+  fi
+
+  _env_last_dir="$dir"
+  _env_last_diff="$DIRENV_DIFF"
+}
+
+# precmd: runs before each prompt. Registered after direnv's own hook
+# (home/dev.nix loads this file last), so it sees the new state.
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd _env_notice

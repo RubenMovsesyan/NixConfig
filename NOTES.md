@@ -80,6 +80,9 @@ differently from the plan, or still need doing:
   Clipboard history: walker's clipboard provider on Super+Ctrl+V (cliphist
   stays installed, unused). Cursor: Adwaita instead of Hyprland's default.
   **later**: configure hypridle/hyprlock (installed, not started).
+- **decided** (2026-12-15): direnv is silent; our own one-line message
+  (`home/config/zsh/direnv`, live) shows the project and its devShell's
+  packages on load/reload, and a dim line on leaving. Errors still show.
 - **later**: fully hands-off installs from the desktop with nixos-anywhere +
   disko (wipes and partitions the target over SSH; no installer clicks).
 

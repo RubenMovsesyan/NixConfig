@@ -9,7 +9,14 @@
   programs.direnv = {
     enable = true;
     nix-direnv.enable = true;
+    # No "direnv: loading ... export +AR +AS ..." lines: our own one-line
+    # message replaces them (home/config/zsh/direnv). Errors still show.
+    silent = true;
+    config.global.hide_env_diff = true;
   };
+  # lib.mkAfter: put this at the END of .zshrc, after direnv's hook, so our
+  # message sees the environment direnv just loaded.
+  programs.zsh.initContent = lib.mkAfter "source ~/.config/zsh/direnv";
 
   # Neovim with LazyVim. LazyVim installs its own plugins and Mason its
   # language servers (they run thanks to nix-ld). Home Manager's
