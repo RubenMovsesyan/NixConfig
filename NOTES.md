@@ -400,7 +400,7 @@ combined Wi-Fi/Bluetooth/audio panel later). Quickshell.Networking
   access points: one WPA2, one open, with DHCP), so the widget can be tried
   without hardware.
 
-### Bluetooth widget (built 2026-12-16: features 1-8, test on the laptop)
+### Bluetooth widget (built 2026-12-16: features 1-8; pairing works on the laptop)
 
 - **status**: built in `home/config/quickshell/bluetooth/` (Bt.qml = state +
   actions, BluetoothPanel.qml, BtRow.qml) + `bar/BluetoothIcon.qml`. The
@@ -438,7 +438,7 @@ Quickshell.Bluetooth (BlueZ) does it all except pairing codes.
 - **later**: (10) pairing-code helper for keyboards/phones (a background
   agent that shows the code in a notification / popup).
 
-### Power widget (built 2026-12-16: all 13, tested in the VM; laptop next)
+### Power widget (built 2026-12-16: all 13, tested in the VM; on the laptop)
 Click the battery icon (a power icon on machines without a battery: the
 desktop) for a popup. `home/config/quickshell/power/`.
 - **bar icon**: (1) hover card: %, charging or not, time to full/empty,
@@ -468,8 +468,10 @@ desktop) for a popup. `home/config/quickshell/power/`.
   changes. A QML property can't be called `onBattery` (on + capital = a
   signal handler). VM-tested: profiles, automatic saver, low-battery
   notifications, screen off + wake, keep awake, idle times, confirmation.
-  Laptop-only: charge limit, history graph, brightness, keyboard light,
-  performance, hibernate.
+  On the laptop (over SSH): charge limit writable for wheel, UPower history
+  there, brightness keys through Power. Still to try by hand: the popup
+  itself, keyboard light, performance, dimming, hibernate (needs a reboot
+  first, for the resume device).
 - **revisit (ideas later)**: lid closed with an external monitor (don't
   suspend?), what happens at critical battery (5% action). Nothing changed
   for these yet.
