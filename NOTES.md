@@ -471,7 +471,7 @@ replaces:
 - **point of interest, revisit later**: Stylix (one colour scheme applied to
   every app) vs my own theme system: four themes (delicate_unity, dune,
   space_gray, yosemite), each with files for alacritty, ghostty, btop, gtk,
-  hyprland, mako, starship, swayosd, walker, waybar, yazi and wallpapers,
+  hyprland, mako, starship, walker, waybar, yazi and wallpapers,
   switched at runtime by `theme.sh`. I don't switch often.
 
 ### Audio
@@ -506,26 +506,14 @@ replaces:
     mpv playing tones as apps/players): all of the above except 4's level
     (the VM mic is silent), 5 and brightness (no Bluetooth audio or
     backlight there). Those are for the laptop.
-- **plugboard and EQ (open, 2026-12-16)**: fine control over routing (which
-  inputs/apps go to which outputs, like a patchbay, that works whatever is
-  plugged in) and an equalizer. Options:
-  - **existing apps**: qpwgraph (patchbay: draw connections; saves
-    "patchbays" and can re-apply them whenever the devices show up again)
-    or Helvum (simpler, no saving). EasyEffects for EQ and other effects on
-    outputs/mics, with presets that load per device automatically.
-  - **PipeWire itself, written in Nix**: virtual devices (a "Music" and a
-    "Voice" output, a combined output, a mic with noise removal) and a
-    parametric EQ (PipeWire's filter-chain; it can load AutoEQ headphone
-    profiles) declared in `services.pipewire.extraConfig`, plus WirePlumber
-    rules (which device is preferred, where an app goes). Reproducible on
-    every machine, but edited as config, not live.
-  - **our own in Quickshell**: possible but large. Quickshell can read
-    links but not make them (we'd call `pw-link`), and an EQ editor needs
-    a curve UI plus `pw-cli` to set filter parameters.
-  - Leaning: the fixed setup (virtual devices, EQ filters) in Nix,
-    qpwgraph for live patching, EasyEffects only if a live EQ editor is
-    wanted; in the audio popup later, small bits on top (pick an EQ preset,
-    choose the virtual device). Decide before building.
+- **plugboard and EQ (decided 2026-12-16: our own app, built later)**:
+  fine control over routing (which inputs/apps go to which outputs, like a
+  patchbay, set up easily whatever is plugged in) and an equalizer. We make
+  our own instead of using qpwgraph / Helvum / EasyEffects: see "Our own
+  apps" below. What it can build on, in PipeWire itself: links (`pw-link`,
+  or libpipewire directly), virtual devices, filter-chain for a parametric
+  EQ (it can load AutoEQ headphone profiles), WirePlumber rules for where
+  things go by default.
 - **later**: music production (low-latency audio). Configure when needed.
 
 ### Everyday apps
@@ -601,6 +589,21 @@ replaces:
   one shared by several projects.
 - **open**: project services (databases etc.) without Docker, e.g. devenv.
 - **open**: secrets for projects (a git-ignored `.env` loaded by direnv?).
+
+## Our own apps (later, decided 2026-12-16)
+
+A part of this repo for apps we write ourselves, for my specific needs in
+this system (not general-purpose software).
+- **where**: its own folder (e.g. `apps/<name>/`), each app packaged by the
+  flake and installed like any other package.
+- **UI**: still to decide. Maybe Quickshell for the UI only (popups that fit
+  the bar), with the app's own logic in a real program behind it; maybe a
+  normal window app.
+- **first app: audio plugboard + EQ** (see Audio): route inputs, apps and
+  outputs like a patchbay, with saved setups that apply whatever is plugged
+  in; a parametric EQ per device. Built on PipeWire directly.
+- **open**: language(s), how an app talks to its Quickshell UI (IPC, D-Bus,
+  a socket), how apps are tested in the VM.
 
 ## Testing on real hardware (decided 2026-12-16)
 
