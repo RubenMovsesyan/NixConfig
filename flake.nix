@@ -13,13 +13,55 @@
     # The stable base: everything comes from here unless said otherwise.
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
-    # Rolling release, for the few packages listed in modules/unstable.nix.
+    # Rolling release, for the few packages listed in
+    # modules/packages/unstable.nix.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-    # Projects that ship their own flake go here; their packages are used in
-    # modules/flake-packages.nix. Make each one reuse our nixpkgs, e.g.:
-    #   someapp.url = "github:someone/someapp";
-    #   someapp.inputs.nixpkgs.follows = "nixpkgs";
+    # Dotfiles and user programs (see home/). Same release as nixpkgs.
+    home-manager.url = "github:nix-community/home-manager/release-26.11";
+    home-manager.inputs.nixpkgs.follows = "nixpkgs";
+
+    # Encrypted secrets stored in this repo (modules/system/security.nix).
+    sops-nix.url = "github:Mic92/sops-nix";
+    sops-nix.inputs.nixpkgs.follows = "nixpkgs";
+
+    # ---- Projects' own flakes, used in modules/packages/flake-packages.nix --
+    # `follows = "nixpkgs"` makes a flake reuse our nixpkgs instead of
+    # downloading its own. But a flake's binary cache was built with ITS
+    # nixpkgs, so following ours means cache misses and local compiling.
+    # Rule: follow ours, unless the flake has a binary cache.
+
+    # Zen browser (not in nixpkgs). Repackages Zen's release binaries.
+    zen-browser.url = "github:0xc000022070/zen-browser-flake";
+    zen-browser.inputs.nixpkgs.follows = "nixpkgs";
+
+    # Claude Code, checked for new releases hourly. Has a binary cache.
+    claude-code.url = "github:sadjow/claude-code-nix";
+
+    # Many AI coding tools; we use its codex. Has a binary cache.
+    llm-agents.url = "github:numtide/llm-agents.nix";
+
+    # herdr, from the project itself. Compiles locally (Rust, small).
+    herdr.url = "github:herdrdev/herdr";
+    herdr.inputs.nixpkgs.follows = "nixpkgs";
+  };
+
+  # Binary caches to use when BUILDING this flake from a machine that isn't
+  # set up with them yet (e.g. the NixOS installer): Nix asks once whether to
+  # trust them (or pass --accept-flake-config). Only admins ("trusted users")
+  # are asked; installed machines get the caches from
+  # modules/packages/flake-packages.nix and modules/system/nvidia.nix.
+  nixConfig = {
+    extra-substituters = [
+      "https://claude-code.cachix.org"
+      "https://cache.numtide.com"
+      "https://cache.nixos-cuda.org"
+    ];
+    extra-trusted-public-keys = [
+      "claude-code.cachix.org-1:YeXf2aNu7UTX8Vwrze0za1WEDS+4DuI2kVeWEE4fsRk="
+      "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
+      "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
+    ];
   };
 
   # outputs is a FUNCTION. `{ self, nixpkgs, ... }:` means: "take one
@@ -32,26 +74,20 @@
     let
       # mkHost is a function of TWO arguments, written as a function that
       # returns a function: `hostName: extraModules: ...`.
-      # Call it like `mkHost "rmlaptop" [ ]`.
       #
       # Every machine gets the same modules; only the hostname differs.
-      # extraModules is the escape hatch for hardware that cannot be
-      # generic (e.g. an NVIDIA GPU). Leave it empty when you can.
+      # extraModules is where a machine sets its own `my.*` options, e.g.
+      #   mkHost "rmdesk" [ { my.kernel.default = "zen"; } ]
+      # (a module can be written inline, as a plain attribute set).
       mkHost = hostName: extraModules: nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         # Extra arguments handed to every module, next to pkgs, config, lib.
         # `inherit inputs;` is short for `inputs = inputs;`.
         specialArgs = { inherit inputs; };
-        # modules: a list (square brackets, items separated by spaces, NOT
-        # commas). Paths like ./modules/common.nix are their own type in
-        # Nix, not strings: they are relative to this file.
+        # A path to a folder means its default.nix: ./modules/default.nix
+        # lists every module.
         modules = [
-          ./modules/common.nix
-          ./modules/hardware.nix
-          ./modules/unstable.nix
-          ./modules/flake-packages.nix
-          ./modules/vm.nix
-          # A module can also be written inline, as a plain attribute set.
+          ./modules
           { networking.hostName = hostName; }
         ] ++ extraModules; # ++ joins two lists
       };
@@ -60,6 +96,17 @@
       # One entry per machine. Each can also be built as a test VM.
       nixosConfigurations = {
         rmlaptop = mkHost "rmlaptop" [ ];
+      };
+
+      # Starting points for project environments:
+      #   nix flake init -t ~/Projects/NixConfig#cpp
+      # writes flake.nix, .envrc and .gitignore into the current folder; then
+      # `direnv allow`. Projects can also write their own flake.nix, or point
+      # their .envrc at any other flake's devShell (`use flake <ref>#<name>`).
+      templates = {
+        cpp = { path = ./templates/cpp; description = "C++23 with clang"; };
+        python = { path = ./templates/python; description = "Python with uv"; };
+        rust = { path = ./templates/rust; description = "Rust (stable, nixpkgs)"; };
       };
     };
 }

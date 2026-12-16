@@ -1,11 +1,13 @@
 # Packages that come from a project's own flake instead of nixpkgs, for
-# fast-moving software where nixpkgs lags behind.
+# software that isn't in nixpkgs or where nixpkgs lags behind.
 #
 # Adding one takes three steps:
-#   1. flake.nix: add the input (with `inputs.nixpkgs.follows = "nixpkgs"`)
+#   1. flake.nix: add the input (follow our nixpkgs unless it has a cache)
 #   2. here: add its package to the list below
 #   3. here: add its binary cache, if it has one, so we download instead of
 #      compiling
+#
+# Update one with `nix flake update <input>`, all with `nix flake update`.
 { inputs, pkgs, ... }:
 
 let
@@ -15,15 +17,20 @@ let
 in
 {
   environment.systemPackages = [
-    # inputs.someapp.packages.${system}.default
+    inputs.zen-browser.packages.${system}.default
+    inputs.claude-code.packages.${system}.claude-code
+    inputs.llm-agents.packages.${system}.codex
+    inputs.herdr.packages.${system}.herdr
   ];
 
   # Binary caches of those projects. `extra-` adds to the official
   # cache.nixos.org instead of replacing it.
   nix.settings.extra-substituters = [
-    # "https://someapp.cachix.org"
+    "https://claude-code.cachix.org" # claude-code
+    "https://cache.numtide.com" # llm-agents (codex)
   ];
   nix.settings.extra-trusted-public-keys = [
-    # "someapp.cachix.org-1:..."
+    "claude-code.cachix.org-1:YeXf2aNu7UTX8Vwrze0za1WEDS+4DuI2kVeWEE4fsRk="
+    "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
   ];
 }

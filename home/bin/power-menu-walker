@@ -1,0 +1,13 @@
+#!/bin/zsh
+[[ "$OSTYPE" == darwin* ]] && { echo "power-menu-walker: not supported on macOS" >&2; exit 1; }
+
+SELECTION=$(printf '%s\n' "Shutdown" "Restart" "Logout" \
+    | walker --dmenu -p "Power" -e)
+
+[[ -z "$SELECTION" ]] && exit 0
+
+case "$SELECTION" in
+    "Shutdown") systemctl poweroff ;;
+    "Restart")  systemctl reboot ;;
+    "Logout")   hyprctl dispatch exit 0 ;;
+esac

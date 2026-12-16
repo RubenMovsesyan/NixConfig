@@ -1,0 +1,81 @@
+#!/bin/zsh
+[[ "$OSTYPE" == darwin* ]] && { echo "webapp-remove: not supported on macOS" >&2; exit 1; }
+
+APPS_DIR="$HOME/.local/share/applications"
+INSTANCES_DIR="$HOME/.config/ChromiumInstances"
+ICONS_DIR="$HOME/.local/share/icons/webapps"
+
+if command -v fzf &>/dev/null; then
+    FZF_CMD=fzf
+elif [[ -f "$HOME/.fzf/bin/fzf" ]]; then
+    FZF_CMD="$HOME/.fzf/bin/fzf"
+else
+    echo "Error: fzf not found"
+    read "?Press Enter to close..."
+    exit 1
+fi
+
+# Build list of web apps from desktop files that use our ChromiumInstances dir
+WEBAPPS=()
+for desktop in "$APPS_DIR"/*.desktop; do
+    [[ -f "$desktop" ]] || continue
+    if grep -q "ChromiumInstances" "$desktop" 2>/dev/null; then
+        name=$(grep '^Name=' "$desktop" | cut -d= -f2-)
+        WEBAPPS+=("$name")
+    fi
+done
+
+if [[ ${#WEBAPPS[@]} -eq 0 ]]; then
+    echo "No web apps found."
+    read "?Press Enter to close..."
+    exit 0
+fi
+
+SELECTION=$(printf '%s\n' "${WEBAPPS[@]}" \
+    | $FZF_CMD --height=100% --layout=reverse --border --prompt="  Remove web app > ")
+
+[[ -z "$SELECTION" ]] && exit 0
+
+# Find the matching desktop file
+DESKTOP_FILE=""
+APP_ID=""
+for desktop in "$APPS_DIR"/*.desktop; do
+    [[ -f "$desktop" ]] || continue
+    name=$(grep '^Name=' "$desktop" | cut -d= -f2-)
+    if [[ "$name" == "$SELECTION" ]] && grep -q "ChromiumInstances" "$desktop"; then
+        DESKTOP_FILE="$desktop"
+        APP_ID=$(basename "$desktop" .desktop)
+        break
+    fi
+done
+
+if [[ -z "$DESKTOP_FILE" ]]; then
+    echo "Error: could not find desktop file for '$SELECTION'"
+    read "?Press Enter to close..."
+    exit 1
+fi
+
+echo "=== Remove Web App ==="
+echo ""
+echo "App:     $SELECTION"
+echo "Desktop: $DESKTOP_FILE"
+[[ -d "$INSTANCES_DIR/$APP_ID" ]] && echo "Profile: $INSTANCES_DIR/$APP_ID (will be deleted)"
+[[ -f "$ICONS_DIR/$APP_ID.png" ]] && echo "Icon:    $ICONS_DIR/$APP_ID.png (will be deleted)"
+echo ""
+print -n "Confirm removal? [y/N] "
+read CONFIRM
+
+if [[ "${CONFIRM:l}" != "y" ]]; then
+    echo "Cancelled."
+    read "?Press Enter to close..."
+    exit 0
+fi
+
+rm -f "$DESKTOP_FILE"
+rm -rf "$INSTANCES_DIR/$APP_ID"
+rm -f "$ICONS_DIR/$APP_ID.png"
+
+echo ""
+echo "Removed '$SELECTION'."
+
+read "?Press Enter to close..."

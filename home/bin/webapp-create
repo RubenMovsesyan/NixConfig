@@ -1,0 +1,66 @@
+#!/bin/zsh
+[[ "$OSTYPE" == darwin* ]] && { echo "webapp-create: not supported on macOS" >&2; exit 1; }
+
+APPS_DIR="$HOME/.local/share/applications"
+INSTANCES_DIR="$HOME/.config/ChromiumInstances"
+ICONS_DIR="$HOME/.local/share/icons/webapps"
+
+mkdir -p "$APPS_DIR" "$INSTANCES_DIR" "$ICONS_DIR"
+
+echo "=== Add Web App ==="
+echo ""
+
+print -n "App name: "
+read APP_NAME
+[[ -z "$APP_NAME" ]] && exit 0
+
+print -n "URL (e.g. https://example.com): "
+read APP_URL
+[[ -z "$APP_URL" ]] && exit 0
+
+# Sanitize name for use in file/directory names
+APP_ID="${APP_NAME// /-}"
+APP_ID="${APP_ID//[^a-zA-Z0-9_-]/}"
+
+INSTANCE_DIR="$INSTANCES_DIR/$APP_ID"
+ICON_PATH="$ICONS_DIR/$APP_ID.png"
+DESKTOP_FILE="$APPS_DIR/$APP_ID.desktop"
+
+mkdir -p "$INSTANCE_DIR"
+
+# Try to fetch favicon via Google's favicon service
+DOMAIN=$(echo "$APP_URL" | sed 's|https\?://||' | cut -d/ -f1)
+echo ""
+echo "Fetching icon for $DOMAIN..."
+if curl -sfL "https://www.google.com/s2/favicons?domain=${DOMAIN}&sz=128" -o "$ICON_PATH"; then
+    # Verify it's a real image (not an error page)
+    if ! file "$ICON_PATH" | grep -qiE 'png|jpeg|gif|webp|image'; then
+        rm -f "$ICON_PATH"
+        ICON_PATH="chromium"
+    fi
+else
+    ICON_PATH="chromium"
+fi
+
+# Write the .desktop file
+cat > "$DESKTOP_FILE" <<EOF
+[Desktop Entry]
+Version=1.0
+Name=$APP_NAME
+Comment=Web app: $APP_URL
+Exec=chromium --user-data-dir=$INSTANCE_DIR --app=$APP_URL
+Terminal=false
+Type=Application
+Icon=$ICON_PATH
+StartupNotify=true
+StartupWMClass=$APP_ID
+EOF
+
+echo ""
+echo "Created: $DESKTOP_FILE"
+echo "Profile: $INSTANCE_DIR"
+[[ "$ICON_PATH" != "chromium" ]] && echo "Icon:    $ICON_PATH"
+echo ""
+echo "You can now launch '$APP_NAME' from your app launcher."
+
+read "?Press Enter to close..."

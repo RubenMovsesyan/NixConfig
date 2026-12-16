@@ -1,0 +1,129 @@
+# Text     = "#ad8b51"  # Golden amber    — primary accent, mode indicators
+# Bg       = "#0e0b0b"  # Near black      — dark background, hovered fg
+# Surface  = "#3a3028"  # Dark brown      — borders, separators
+# Muted    = "#bd9088"  # Dark rose       — secondary text, default files
+# Subtle   = "#a87c76"  # Darker rose     — tertiary text (pick/which rest)
+# Warm     = "#c9a464"  # Light gold      — config files, find keyword
+# Purple   = "#955d87"  # Muted purple    — archives, find position
+# Green    = "#7a8c42"  # Olive green     — scripts, copied markers
+# Red      = "#8c4242"  # Muted red       — media files, errors, cut markers
+# DarkRed  = "#b83c3c"  # Light red       — selected markers, select mode
+# Mauve    = "#7a4a6e"  # Muted mauve     — unset mode
+# Teal     = "#4a8c7a"  # Muted teal      — images, info notifications
+# Blue     = "#5d87a8"  # Steel blue      — markdown, python, typescript
+# Rust     = "#b05555"  # Rust red        — Rust source files
+# Rose     = "#a07070"  # Rosy tan        — directories
+
+[mgr]
+cwd = { fg = "#ad8b51" }
+
+hovered         = { fg = "#0e0b0b", bg = "#b83c3c" }
+preview_hovered = { underline = true }
+
+find_keyword  = { fg = "#c9a464", bold = true, italic = true, underline = true }
+find_position = { fg = "#955d87", bold = true }
+
+marker_copied   = { fg = "#7a8c42", bg = "#7a8c42" }
+marker_cut      = { fg = "#8c4242", bg = "#8c4242" }
+marker_marked   = { fg = "#ad8b51", bg = "#ad8b51" }
+marker_selected = { fg = "#b83c3c", bg = "#b83c3c" }
+
+count_copied   = { fg = "#0e0b0b", bg = "#7a8c42" }
+count_cut      = { fg = "#0e0b0b", bg = "#8c4242" }
+count_selected = { fg = "#0e0b0b", bg = "#b83c3c" }
+
+border_symbol = "│"
+border_style  = { fg = "#3a3028" }
+
+syntect_theme = ""
+
+[tabs]
+active    = { fg = "#0e0b0b", bg = "#bd9088" }
+inactive  = { fg = "#bd9088", bg = "#0e0b0b" }
+
+[mode]
+normal_main = { fg = "#0e0b0b", bg = "#bd9088", bold = true }
+select_main = { fg = "#0e0b0b", bg = "#b83c3c", bold = true }
+unset_main  = { fg = "#0e0b0b", bg = "#7a4a6e", bold = true }
+
+[status]
+overall   = { fg = "#bd9088", bg = "#0e0b0b" }
+
+perm_type = { fg = "#b83c3c" }
+perm_read = { fg = "#ad8b51" }
+perm_write = { fg = "#8c4242" }
+perm_exec = { fg = "#7a8c42" }
+perm_sep  = { fg = "#3a3028" }
+
+progress_label  = { bold = true }
+progress_normal = { fg = "#b83c3c", bg = "#0e0b0b" }
+progress_error  = { fg = "#8c4242", bg = "#0e0b0b" }
+
+[input]
+border   = { fg = "#ad8b51" }
+title    = { fg = "#ad8b51" }
+value    = { fg = "#bd9088" }
+selected = { reversed = true }
+
+[cmp]
+border   = { fg = "#ad8b51" }
+active   = { fg = "#0e0b0b", bg = "#ad8b51" }
+inactive = { fg = "#bd9088" }
+
+[pick]
+border   = { fg = "#ad8b51" }
+active   = { fg = "#ad8b51", bold = true }
+inactive = { fg = "#a87c76" }
+
+[which]
+mask            = { bg = "#0e0b0b" }
+cand            = { fg = "#ad8b51" }
+rest            = { fg = "#a87c76" }
+desc            = { fg = "#bd9088" }
+separator       = "  "
+separator_style = { fg = "#3a3028" }
+
+[notify]
+title_info  = { fg = "#4a8c7a" }
+title_warn  = { fg = "#ad8b51" }
+title_error = { fg = "#8c4242" }
+icon_info  = ""
+icon_warn  = ""
+icon_error = ""
+
+[spot]
+border = { fg = "#ad8b51" }
+title  = { fg = "#ad8b51" }
+
+[help]
+on      = { fg = "#ad8b51" }
+run     = { fg = "#4a8c7a" }
+hovered = { bg = "#3a3028", bold = true }
+footer  = { fg = "#0e0b0b", bg = "#ad8b51" }
+
+[filetype]
+rules = [
+    { mime = "inode/directory",             fg = "#a07070" },
+    { mime = "image/*",                     fg = "#4a8c7a" },
+    { mime = "video/*",                     fg = "#8c4242" },
+    { mime = "audio/*",                     fg = "#8c4242" },
+    { mime = "application/zip",             fg = "#955d87" },
+    { mime = "application/gzip",            fg = "#955d87" },
+    { mime = "application/x-tar",           fg = "#955d87" },
+    { mime = "application/x-bzip",          fg = "#955d87" },
+    { mime = "application/x-bzip2",         fg = "#955d87" },
+    { mime = "application/x-7z-compressed", fg = "#955d87" },
+    { mime = "application/x-rar",           fg = "#955d87" },
+    { mime = "application/xz",              fg = "#955d87" },
+    { url = "*.md",   fg = "#5d87a8" },
+    { url = "*.toml", fg = "#c9a464" },
+    { url = "*.yaml", fg = "#c9a464" },
+    { url = "*.yml",  fg = "#c9a464" },
+    { url = "*.json", fg = "#c9a464" },
+    { url = "*.sh",   fg = "#7a8c42" },
+    { url = "*.rs",   fg = "#b05555" },
+    { url = "*.py",   fg = "#5d87a8" },
+    { url = "*.js",   fg = "#c9a464" },
+    { url = "*.ts",   fg = "#5d87a8" },
+    { url = "*",      fg = "#bd9088" },
+]

@@ -1,0 +1,29 @@
+[font]
+normal = { family = "CaskaydiaCove Nerd Font Mono", style = "Regular" }
+bold   = { family = "CaskaydiaCove Nerd Font Mono", style = "Bold" }
+italic = { family = "CaskaydiaCove Nerd Font Mono", style = "Italic" }
+size   = 12
+
+[colors.primary]
+background = "#0e0b0b"
+foreground = "#d4c5a9"
+
+[colors.normal]
+black   = "#1a1614"
+red     = "#8C4242"
+green   = "#7a8c42"
+yellow  = "#AD8B51"
+blue    = "#4a6e8c"
+magenta = "#7a4a6e"
+cyan    = "#4a8c7a"
+white   = "#c4b49a"
+
+[colors.bright]
+black   = "#3a3028"
+red     = "#b05555"
+green   = "#95a855"
+yellow  = "#c9a464"
+blue    = "#5d87a8"
+magenta = "#955d87"
+cyan    = "#5da895"
+white   = "#d4c5a9"

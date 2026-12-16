@@ -1,0 +1,52 @@
+# Kernels and boot loader.
+#
+# Every machine gets three kernels: LTS, latest and zen. One of them is the
+# system's main kernel; the other two become *specialisations*: variants of
+# the same system that differ only in the kernel. Limine shows every
+# generation as a submenu: its main entry, then one entry per variant.
+{ config, lib, pkgs, ... }:
+
+let
+  cfg = config.my.kernel;
+
+  # The three kernels, by name. Each value is a whole "kernel package set":
+  # the kernel plus out-of-tree modules built for it (like the NVIDIA driver).
+  kernels = {
+    lts = pkgs.linuxPackages;
+    latest = pkgs.linuxPackages_latest;
+    zen = pkgs.linuxPackages_zen;
+  };
+in
+{
+  # options: declares new settings that any module (or a machine in
+  # flake.nix) can set. `config` (below) then uses their values.
+  options.my.kernel.default = lib.mkOption {
+    # enum: only these strings are allowed; a typo fails the build.
+    type = lib.types.enum (builtins.attrNames kernels);
+    default = "lts";
+    description = "Which kernel boots by default. The others are boot entries too.";
+  };
+
+  config = {
+    boot.kernelPackages = kernels.${cfg.default};
+
+    # One specialisation per OTHER kernel. lib.filterAttrs keeps the entries
+    # whose name isn't the default; lib.mapAttrs turns each remaining kernel
+    # into a specialisation that swaps it in. mkForce overrides the value
+    # set above, which the specialisation inherits.
+    specialisation = lib.mapAttrs
+      (name: kernel: {
+        configuration.boot.kernelPackages = lib.mkForce kernel;
+      })
+      (lib.filterAttrs (name: _: name != cfg.default) kernels);
+
+    boot.loader.limine = {
+      enable = true;
+      efiSupport = true;
+      # Keep /boot from filling up: every generation holds three kernels.
+      maxGenerations = 10;
+      # Look, timeout and menu layout: to settle when we work on the UI.
+    };
+    boot.loader.efi.canTouchEfiVariables = true;
+  };
+}

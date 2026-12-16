@@ -1,0 +1,22 @@
+# Key bindings (zsh line editor)
+
+# bindkey -e  # emacs-style bindings (ctrl+a, ctrl+e, ctrl+r, etc.)
+
+# History search with arrow keys
+bindkey '^[[A' history-search-backward
+bindkey '^[[B' history-search-forward
+
+# Home / End
+bindkey '^[[H'  beginning-of-line
+bindkey '^[[F'  end-of-line
+bindkey '^[[1~' beginning-of-line
+bindkey '^[[4~' end-of-line
+bindkey '^[OH'  beginning-of-line
+bindkey '^[OF'  end-of-line
+
+# Delete
+bindkey '^[[3~' delete-char
+
+# ctrl+left / ctrl+right — jump words
+bindkey '^[[1;5D' backward-word
+bindkey '^[[1;5C' forward-word

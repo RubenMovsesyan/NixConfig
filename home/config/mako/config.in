@@ -1,0 +1,17 @@
+font=CaskaydiaCove Nerd Font Mono 11
+anchor=top-right
+default-timeout=5000
+width=400
+margin=10
+padding=15
+border-size=1
+border-radius=0
+max-visible=3
+layer=overlay
+
+# Theme colors: filled in from themes/<theme>/mako/colors by home/theme.nix.
+@COLORS@
+
+[urgency=critical]
+default-timeout=0
+@CRITICAL_BORDER@

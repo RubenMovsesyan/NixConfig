@@ -1,0 +1,63 @@
+# Palette reference:
+# amber   = "#c9900f"   umber  = "#7a5a0e"
+# sand    = "#c8b07a"   teal   = "#4a8c6a"
+# dust    = "#9e8a50"   blue   = "#5d87a8"
+# sun     = "#e8d040"   olive  = "#8c7a2a"
+# surface = "#1e1808"   sietch = "#5c3e08"
+# purple  = "#875d87"   gold   = "#d4a820"
+
+format = """
+$directory$git_branch$python$rust$nodejs$status$character """
+
+[directory]
+style = "bold #c9900f"
+truncation_length = 3
+truncate_to_repo = true
+read_only = " 󰌾"
+read_only_style = "#9e8a50"
+
+[git_branch]
+symbol = " "
+style = "#875d87"
+format = "[$symbol$branch(:$remote_branch)]($style) "
+
+[character]
+success_symbol = "[❯](#7a5a0e)"
+error_symbol = "[❯](#d4a820)"
+vimcmd_symbol = "[❮](#c9900f)"
+
+[status]
+symbol = "✗ "
+style = "#d4a820"
+format = "[$symbol]($style)"
+disabled = false
+
+[python]
+symbol = " "
+style = "#5d87a8"
+format = "[$symbol($version )]($style)"
+
+[rust]
+symbol = " "
+style = "#b88c1e"
+format = "[$symbol($version )]($style)"
+
+[nodejs]
+symbol = " "
+style = "#8c7a2a"
+format = "[$symbol($version )]($style)"
+
+[golang]
+symbol = " "
+style = "#4a8c6a"
+format = "[$symbol($version )]($style)"
+
+[docker_context]
+symbol = " "
+style = "#5d87a8"
+format = "[$symbol$context]($style) "
+
+[jobs]
+symbol = ""
+style = "#e8d040"
+format = "[$symbol$number]($style) "

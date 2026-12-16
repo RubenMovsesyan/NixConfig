@@ -1,0 +1,13 @@
+export EDITOR=nvim
+export SUDO_EDITOR=nvim
+export VISUAL=nvim
+export PAGER=less
+export NVIM_PROFILE="home"
+
+# Scripts from this repo are linked into ~/.local/bin.
+export PATH="$HOME/.local/bin:$PATH"
+
+# Removed from the old (non-NixOS) version:
+#   XDG_DATA_DIRS=/usr/share...  would hide every Nix-installed app
+#   /opt/cuda                    CUDA now comes from project environments
+#   ~/.config/emacs/bin          no doom emacs
