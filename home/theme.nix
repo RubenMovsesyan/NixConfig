@@ -37,7 +37,6 @@ in
       "btop/themes/current.theme".source = live "${dir}/btop/theme.theme";
       "hypr/current_theme.lua".source = live "${dir}/hyprland/lookandfeel.lua";
       "hypr/current_theme.conf".source = live "${dir}/hyprland/lookandfeel.conf";
-      "swayosd/current_theme.css".source = live "${dir}/swayosd/theme.css";
       "gtk-3.0/settings.ini".source = live "${dir}/gtk/settings.ini";
       "gtk-4.0/settings.ini".source = live "${dir}/gtk/settings.ini";
       "walker/themes/${theme}".source = live "${dir}/walker";

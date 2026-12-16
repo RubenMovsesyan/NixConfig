@@ -7,6 +7,7 @@
 
 import Quickshell
 import qs.bar
+import qs.osd
 
 // This folder is linked live into ~/.config/quickshell: save a file and
 // Quickshell reloads it. Each widget is its own .qml file; a file named
@@ -19,4 +20,5 @@ import qs.bar
 
 ShellRoot {
     Bar {}
+    Osd {}     // volume / brightness popup (osd/Osd.qml)
 }

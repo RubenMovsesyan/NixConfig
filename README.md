@@ -24,8 +24,12 @@ The VM has simulated Wi-Fi for testing the bar's network widget: networks
 `TestNet` (password `testpass123`, no internet) and `OpenCafe` (open, a fake
 captive portal). And simulated Bluetooth: virtual controllers "Test Headset"
 and "Test Mouse" (one of the three becomes the VM's own Bluetooth, so one of
-them doesn't show up as a device). The shared folder doesn't pass file-change events, so
-Quickshell in the VM doesn't reload by itself: run `qs kill; qs -d`.
+them doesn't show up as a device). For the audio widget it has a sound card
+(speaker + mic, playing into nothing) and a second output, "Test Speakers".
+The shared folder doesn't pass file-change events, and the VM may keep old
+copies of the files: after editing on the host, run
+`sudo sh -c 'sync; echo 3 > /proc/sys/vm/drop_caches'; qs kill; qs -d` in
+the VM to reload Quickshell.
 
 ## Install on a new machine
 

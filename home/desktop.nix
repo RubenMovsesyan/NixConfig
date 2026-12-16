@@ -13,7 +13,7 @@ let
 in
 {
   # `//` merges attribute sets (the right side wins on duplicates).
-  xdg.configFile = linkEach "hypr" // linkEach "swayosd" // linkEach "elephant" // {
+  xdg.configFile = linkEach "hypr" // linkEach "elephant" // {
     "foot/foot.ini".source = live "config/foot/foot.ini";
     # Quickshell (the bar, widgets): the whole folder, so new files appear
     # without a rebuild. Quickshell reloads on save.
@@ -39,7 +39,6 @@ in
     foot # terminal
     mako # notifications
     libnotify # notify-send
-    swayosd # volume/brightness popups
     walker # launcher and menus
     elephant # walker's backend; also records clipboard history
     wtype # types text into windows (walker's emoji/symbol "type")

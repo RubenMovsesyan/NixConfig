@@ -342,7 +342,7 @@ JavaScript for logic. Reloads on save.
   5. One small example widget to prove it works.
 - **open**: which widgets first: bar (replacing waybar), system controls
   (Wi-Fi, Bluetooth, audio; replaces the TUI bindings and impala),
-  notifications (replacing mako), OSD (replacing swayosd), launcher/menus
+  notifications (replacing mako), OSD (replacing swayosd: done), launcher/menus
   (replacing walker), lock screen, greeter.
 - **reference**: Omarchy (4.6, on the desktop) moved from waybar to its own
   Quickshell shell (`/usr/share/omarchy/shell`: `shell.qml`, `Commons/`,
@@ -450,7 +450,8 @@ replaces:
   - neovim (LazyVim), tmux, yazi, btop, starship. (alacritty and ghostty are
     replaced by foot.)
 - **reuse, but revisit against Quickshell**: waybar (bar), mako
-  (notifications), swayosd (volume/brightness popups), walker + elephant
+  (notifications), swayosd (volume/brightness popups; replaced by the
+  Quickshell OSD), walker + elephant
   (launcher and menus), awww/swww + random-bg (wallpaper), the walker menus
   (power, theme, terminal switcher, emoji, symbols).
 - **TUI helpers in quick-launch bindings**: btop, wiremix (audio), bluetui
@@ -475,8 +476,56 @@ replaces:
 
 ### Audio
 - **decided**: PipeWire with Bluetooth audio.
-- **audio widget (later)**: include "use as sound output" for Bluetooth
-  headphones/speakers (moved here from the Bluetooth widget plan).
+- **audio widget (built 2026-12-16: all 10, to trim after testing on
+  hardware)**: `home/config/quickshell/audio/` (`Audio.qml` holds the state
+  and actions, `AudioPanel.qml` the popup) and `osd/Osd.qml`.
+  1. Hover card: output + volume, mic + muted, now playing, apps playing.
+  2. Bar icon: scroll ±5%, right click mutes, click opens the popup; warm
+     color when muted.
+  3. Output: volume, mute, choose the default output (type icons).
+  4. Microphone: volume, mute, live level drawn under the slider, choose the
+     input.
+  5. Bluetooth headphones: "High quality / Headset (mic)" switch (A2DP vs
+     HFP, read with pw-dump, set with wpctl). Together with 3 this is "use as
+     sound output" from the Bluetooth plan.
+  6. Now playing (MPRIS): art, title, artist, previous / play-pause / next;
+     click the app name to switch between players.
+  7. Apps playing sound: last, in a fixed-height box; volume + mute each.
+  8. Move an app to another output (its chevron; `pw-metadata
+     target.object`, WirePlumber remembers it per app).
+  9. Volume above 100% (to 150%), a switch, off by default; saved in
+     `~/.local/state/quickshell/audio.json`. Turning it off brings anything
+     above 100% back down.
+  10. OSD in Quickshell replaces swayosd (package, config, theme files
+      removed): media keys call `qs ipc call audio up|down|mute|micMute`
+      and `qs ipc call brightness up|down` (brightnessctl), so the limit in
+      9 holds and the OSD shows; it also shows when something else changes
+      the volume, except while the popup is open. Only on the focused
+      screen, clicks pass through.
+  - Tested in the VM (virtual sound card + a second output "Test Speakers",
+    mpv playing tones as apps/players): all of the above except 4's level
+    (the VM mic is silent), 5 and brightness (no Bluetooth audio or
+    backlight there). Those are for the laptop.
+- **plugboard and EQ (open, 2026-12-16)**: fine control over routing (which
+  inputs/apps go to which outputs, like a patchbay, that works whatever is
+  plugged in) and an equalizer. Options:
+  - **existing apps**: qpwgraph (patchbay: draw connections; saves
+    "patchbays" and can re-apply them whenever the devices show up again)
+    or Helvum (simpler, no saving). EasyEffects for EQ and other effects on
+    outputs/mics, with presets that load per device automatically.
+  - **PipeWire itself, written in Nix**: virtual devices (a "Music" and a
+    "Voice" output, a combined output, a mic with noise removal) and a
+    parametric EQ (PipeWire's filter-chain; it can load AutoEQ headphone
+    profiles) declared in `services.pipewire.extraConfig`, plus WirePlumber
+    rules (which device is preferred, where an app goes). Reproducible on
+    every machine, but edited as config, not live.
+  - **our own in Quickshell**: possible but large. Quickshell can read
+    links but not make them (we'd call `pw-link`), and an EQ editor needs
+    a curve UI plus `pw-cli` to set filter parameters.
+  - Leaning: the fixed setup (virtual devices, EQ filters) in Nix,
+    qpwgraph for live patching, EasyEffects only if a live EQ editor is
+    wanted; in the audio popup later, small bits on top (pick an EQ preset,
+    choose the virtual device). Decide before building.
 - **later**: music production (low-latency audio). Configure when needed.
 
 ### Everyday apps

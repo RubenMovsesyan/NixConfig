@@ -32,8 +32,9 @@ home/                        Home Manager (my user). default.nix lists them all.
     quickshell/              the bar and widgets (QML): shell.qml, Theme.qml
                              (colors from theme.nix's colors.json), bar/,
                              ui/ (shared popup window + controls),
-                             network/ and bluetooth/ (popup + shared state:
-                             Net, Bt)
+                             network/, bluetooth/, audio/ (popup + shared
+                             state: Net, Bt, Audio), osd/ (volume and
+                             brightness popup; media keys call `qs ipc`)
   themes/<name>/             per-app theme files (no wallpapers: see NOTES.md)
   bin/                       my scripts, linked live into ~/.local/bin
   dotfiles.sh                the `dotfiles` command (edit/save/revert)
@@ -83,7 +84,8 @@ templates/{cpp,python,rust}  project environment templates (nix flake init -t)
 - **VM-only settings** go inside `virtualisation.vmVariant` in `modules/vm.nix`.
   The VM mounts this repo at `/mnt/nixconfig`, so live dotfiles work there and
   edits made in the VM land in the repo. It also has simulated Wi-Fi (fake
-  access points in their own network namespace) and simulated Bluetooth
+  access points in their own network namespace), a sound card plus a
+  second virtual output, and simulated Bluetooth
   (BlueZ's btvirt controllers) for the bar's widgets.
 - **`system.stateVersion` / `home.stateVersion` are never bumped.**
 

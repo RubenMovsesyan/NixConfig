@@ -43,6 +43,11 @@ in
     # by QEMU as my host user, and appear as my user (uid 1000) in the VM.
     virtualisation.qemu.options = [
       "-virtfs local,path=$HOME/Projects/NixConfig,mount_tag=nixconfig,security_model=none"
+      # A sound card (speaker + mic) that plays into nothing, so the audio
+      # widget has a real output and input to work with.
+      "-audiodev none,id=snd0"
+      "-device intel-hda"
+      "-device hda-duplex,audiodev=snd0"
     ];
     virtualisation.fileSystems."/mnt/nixconfig" = {
       device = "nixconfig";
@@ -156,6 +161,23 @@ in
         btmgmt --index 2 discov yes
         wait
       '';
+    };
+
+    # A second output, "Test Speakers" (it plays into nothing), to test
+    # switching outputs and moving apps between them.
+    services.pipewire.extraConfig.pipewire."91-vm-test-speakers" = {
+      "context.objects" = [
+        {
+          factory = "adapter";
+          args = {
+            "factory.name" = "support.null-audio-sink";
+            "node.name" = "vm-test-speakers";
+            "node.description" = "Test Speakers";
+            "media.class" = "Audio/Sink";
+            "audio.position" = "FL,FR";
+          };
+        }
+      ];
     };
   };
 }

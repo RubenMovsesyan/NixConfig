@@ -18,6 +18,7 @@ Text {
     property bool showTooltip: true   // e.g. hidden while a popup is open
     readonly property bool hovered: mouse.containsMouse
     signal clicked()              // left click (after `command`, if any)
+    signal rightClicked()
     signal wheel(int steps)       // mouse wheel: +1 per notch up, -1 down
 
     font.family: Theme.font
@@ -32,7 +33,9 @@ Text {
         id: mouse
         anchors.fill: parent
         hoverEnabled: true
-        onClicked: {
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: event => {
+            if (event.button === Qt.RightButton) { icon.rightClicked(); return; }
             if (icon.command !== "")
                 Quickshell.execDetached(["sh", "-c", icon.command]);
             icon.clicked();
