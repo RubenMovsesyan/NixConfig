@@ -162,14 +162,11 @@ Status: **decided** = build it; **open** = still to settle.
   session is in, to be revisited when we build: lock screen, idle/screen-off,
   notifications, OSD, screenshots, clipboard, wallpaper, launcher,
   xdg-desktop-portal, polkit agent.
-- **decided**: text login, no graphical login manager. **open**: which one:
-  - plain console login, zsh starts Hyprland on tty1 (simplest, Omarchy-like)
-  - greetd + tuigreet: text greeter with session choice (Hyprland, or a plain
-    zsh fallback), remembers the last user and session
-  - ly: text login manager with more visual style (animations)
-  - our own greeter for greetd: a script, or later a Quickshell greeter that
-    matches the desktop. greetd makes the greeter swappable, so we can start
-    with tuigreet and replace it later.
+- **decided**: text login, no graphical login manager. For now: plain console
+  login, zsh starts Hyprland automatically on tty1.
+- **soon**: my own greeter. Plan: run it under greetd (which makes the greeter
+  swappable), as a script or a Quickshell greeter matching the desktop. Other
+  options considered: greetd + tuigreet, ly.
 - **later**: how Hyprland starts (uwsm, which runs it as a systemd session).
 
 ### Previous dotfiles (github.com/RubenMovsesyan/dotfiles)
@@ -217,9 +214,12 @@ replaces:
 - **decided**: Zen browser, always the latest release. It isn't in nixpkgs, so
   it comes from a community flake (`modules/flake-packages.nix`); pick the
   flake at build time (e.g. `0xc000022070/zen-browser-flake`).
-- **decided**: Discord and Spotify. **open**: official Discord client, or
-  Vesktop (an alternative client with better Wayland screen sharing).
-- **open**: password manager.
+- **decided**: Discord (official client) and Spotify.
+  - **later**: alternatives to the official client: Vesktop (better Wayland
+    screen sharing, with audio), or a native Discord client if one is out by
+    then (check at build time).
+- **later**: password manager, none for now. Considered: Bitwarden
+  (recommended: open source, everywhere, SSH keys), 1Password, KeePassXC.
 - **later**: everything else.
 
 ## Project environments
