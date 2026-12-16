@@ -53,5 +53,5 @@ sudo nixos-rebuild boot --flake ".#$host" \
 cat <<EOF
 
 Done. Reboot to start the new system:  sudo reboot
-Then commit machines/$host/ and get it back to the main copy of this repo.
+Then commit machines/$host/ and git push.
 EOF

@@ -33,8 +33,10 @@ Secure Boot off).
 2. On the new system, get this repo and run the bootstrap script with the
    name the machine should have:
    ```sh
-   nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#git \
-     -c git clone <this repo> ~/Projects/NixConfig
+   # The repo is private: log in to GitHub (follow the prompts), then clone.
+   nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#gh nixpkgs#git
+   gh auth login
+   gh repo clone RubenMovsesyan/NixConfig ~/Projects/NixConfig
    ~/Projects/NixConfig/bootstrap.sh <hostname>
    sudo reboot
    ```
@@ -43,7 +45,7 @@ Secure Boot off).
    builds the config as the next boot. Limine replaces the installer's boot
    loader; if the old menu still shows up, pick "Limine" once in the
    firmware's boot menu.
-3. Commit `machines/<hostname>/` and get it back to the main copy of the repo.
+3. After the reboot: commit `machines/<hostname>/` and `git push`.
 
 ### By hand from the minimal ISO
 
@@ -55,7 +57,7 @@ mkfs.fat -F 32 -n boot /dev/<efi-partition>
 mkfs.ext4 -L nixos /dev/<root-partition>
 mount /dev/disk/by-label/nixos /mnt
 mount --mkdir /dev/disk/by-label/boot /mnt/boot
-git clone <this repo> /mnt/home/rmovs/Projects/NixConfig
+git clone https://github.com/RubenMovsesyan/NixConfig /mnt/home/rmovs/Projects/NixConfig  # private: needs `gh auth login` first
 cd /mnt/home/rmovs/Projects/NixConfig
 mkdir -p machines/<host>
 sudo nix run nixpkgs#nixos-facter > machines/<host>/facter.json && git add machines

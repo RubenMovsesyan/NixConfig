@@ -58,6 +58,8 @@ differently from the plan, or still need doing:
   (installer hardware file + facter report) and builds the config.
   Limine keeps 5 generations: the graphical installer's EFI partition is
   1 GB (seen on the laptop).
+- **decided** (2026-12-15): the repo lives at github.com/RubenMovsesyan/NixConfig
+  (private). Each machine commits and pushes its own `machines/<host>/`.
 - **later**: fully hands-off installs from the desktop with nixos-anywhere +
   disko (wipes and partitions the target over SSH; no installer clicks).
 
