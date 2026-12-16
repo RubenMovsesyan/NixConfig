@@ -16,6 +16,10 @@
     # The VM boots its kernel directly, without Limine, so the kernel
     # variants can't be picked there anyway: skip building them.
     specialisation = lib.mkForce { };
+    # The VM defines its own filesystems FROM this setting, while
+    # modules/system/kernel.nix picks it by looking at the filesystems: a loop
+    # (infinite recursion). Fix it here; mkVMOverride beats the default.
+    boot.loader.efi.efiSysMountPoint = lib.mkVMOverride "/boot";
 
     # Mount this repo (on the host) inside the VM, so the dotfiles that are
     # linked live from the repo work there too. Editing them in the VM edits

@@ -54,7 +54,10 @@ in
     boot.loader.efi.canTouchEfiVariables = true;
     # Where the EFI partition is mounted: /boot (current installers, the
     # label convention) or /boot/efi (some older/other installers).
-    boot.loader.efi.efiSysMountPoint =
-      if config.fileSystems ? "/boot/efi" then "/boot/efi" else "/boot";
+    # lib.mkDefault: a fallback another module can replace (vm.nix does)
+    # without this `if` ever being evaluated.
+    boot.loader.efi.efiSysMountPoint = lib.mkDefault (
+      if config.fileSystems ? "/boot/efi" then "/boot/efi" else "/boot"
+    );
   };
 }

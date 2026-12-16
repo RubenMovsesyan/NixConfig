@@ -1,3 +1,6 @@
 result
 result-*
 *.qcow2
+
+# Written by Quickshell for the QML language server (has store paths)
+home/config/quickshell/.qmlls.ini

@@ -2,6 +2,10 @@ hl.config({
     input = {
         kb_layout    = "us",
         kb_options   = "altwin:swap_lalt_lwin",
+        -- Key repeat, like Omarchy: start repeating after 250 ms, then 40
+        -- times a second (Hyprland's defaults: 600 ms, 25/s).
+        repeat_delay = 250,
+        repeat_rate  = 40,
         follow_mouse = 1,
         touchpad = {
             natural_scroll = true,

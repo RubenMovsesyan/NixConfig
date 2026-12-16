@@ -12,6 +12,15 @@ let
   makoColors = lib.removeSuffix "\n" (builtins.readFile ./${dir}/mako/colors);
   criticalBorder = lib.findFirst (lib.hasPrefix "border-color=") ""
     (lib.splitString "\n" makoColors);
+
+  # The theme's colors as { background = "#0d0b05"; accent = ...; }, read from
+  # its waybar/theme.css lines like `@define-color accent #c9900f;`.
+  # builtins.match returns the regex groups as a list, or null if no match.
+  colors = lib.listToAttrs (lib.concatMap
+    (line:
+      let m = builtins.match "@define-color ([a-z_]+) (#[0-9a-fA-F]+);.*" line;
+      in lib.optional (m != null) (lib.nameValuePair (lib.elemAt m 0) (lib.elemAt m 1)))
+    (lib.splitString "\n" (builtins.readFile ./${dir}/waybar/theme.css)));
 in
 {
   options.my.theme = lib.mkOption {
@@ -28,7 +37,6 @@ in
       "btop/themes/current.theme".source = live "${dir}/btop/theme.theme";
       "hypr/current_theme.lua".source = live "${dir}/hyprland/lookandfeel.lua";
       "hypr/current_theme.conf".source = live "${dir}/hyprland/lookandfeel.conf";
-      "waybar/current_theme.css".source = live "${dir}/waybar/theme.css";
       "swayosd/current_theme.css".source = live "${dir}/swayosd/theme.css";
       "gtk-3.0/settings.ini".source = live "${dir}/gtk/settings.ini";
       "gtk-4.0/settings.ini".source = live "${dir}/gtk/settings.ini";
@@ -44,6 +52,10 @@ in
         (builtins.readFile ./config/walker/config.toml.in);
     };
 
+
+    # The colors for Quickshell (home/config/quickshell/Theme.qml reads them).
+    # builtins.toJSON turns a Nix value into JSON text.
+    xdg.dataFile."my-theme/colors.json".text = builtins.toJSON colors;
 
     # Dark or light for GTK4/libadwaita apps, from the theme's gtk settings.
     dconf.settings."org/gnome/desktop/interface".color-scheme =

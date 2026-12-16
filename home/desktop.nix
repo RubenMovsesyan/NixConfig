@@ -13,10 +13,21 @@ let
 in
 {
   # `//` merges attribute sets (the right side wins on duplicates).
-  xdg.configFile = linkEach "hypr" // linkEach "waybar" // linkEach "swayosd"
-    // linkEach "elephant" // {
+  xdg.configFile = linkEach "hypr" // linkEach "swayosd" // linkEach "elephant" // {
     "foot/foot.ini".source = live "config/foot/foot.ini";
+    # Quickshell (the bar, widgets): the whole folder, so new files appear
+    # without a rebuild. Quickshell reloads on save.
+    "quickshell".source = live "config/quickshell";
   };
+
+  # Editor support for QML: Quickshell fills ~/.config/quickshell/.qmlls.ini
+  # (where its modules are) for the QML language server, but only if the file
+  # exists. It lands in the repo through the live link; .gitignore skips it.
+  # home.activation: commands run on every switch; entryAfter orders them.
+  home.activation.quickshellQmlls = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    qmlls_ini="$HOME/.config/quickshell/.qmlls.ini"
+    [ -e "$qmlls_ini" ] || run touch "$qmlls_ini"
+  '';
 
   # Polkit agent: the password dialog when an app asks for admin rights.
   services.hyprpolkitagent.enable = true;
@@ -24,9 +35,8 @@ in
   # Started by Hyprland itself (home/config/hypr/autostart.lua) or by key
   # bindings. Quickshell may replace several of these later.
   home.packages = with pkgs; [
-    quickshell
+    quickshell # the bar and widgets (qs), home/config/quickshell
     foot # terminal
-    waybar # bar
     mako # notifications
     libnotify # notify-send
     swayosd # volume/brightness popups

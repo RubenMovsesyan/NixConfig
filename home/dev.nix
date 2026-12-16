@@ -40,6 +40,7 @@
           curl
           ripgrep
           fd
+          kdePackages.qtdeclarative # qmlls: QML language server (Quickshell)
         ])}
       '';
     })
