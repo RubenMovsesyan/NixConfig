@@ -1,5 +1,6 @@
 // Network: 󰀂 wired, Wi-Fi signal bars 󰤯 󰤟 󰤢 󰤥 󰤨, 󰤮 disconnected.
-// Click: nmtui. (Data from NetworkManager, through Quickshell.Networking.)
+// (Data from NetworkManager, through Quickshell.Networking. Click: nothing
+// yet; Wi-Fi controls come later.)
 
 import QtQuick
 import Quickshell.Networking
@@ -21,5 +22,4 @@ BarIcon {
     text: wired ? "󰀂"
         : wifi ? signalIcon(wifiNetwork?.signalStrength ?? 0)
         : "󰤮"
-    command: "rfkill unblock wifi; launch-tui.sh nmtui"
 }

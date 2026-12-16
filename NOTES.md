@@ -97,7 +97,8 @@ differently from the plan, or still need doing:
   looped with the VM's own filesystems; vm.nix overrides it.
 - **decided** (2026-12-16): no TUIs for audio and Bluetooth (wiremix,
   bluetui removed, with their shortcuts and bar clicks); no Wi-Fi shortcut.
-  nmtui stays (part of NetworkManager; the bar's network icon opens it).
+  nmtui stays (part of NetworkManager; run it in a terminal), but nothing
+  opens it: no shortcut, no bar click.
   These controls move to Quickshell.
 - **later**: fully hands-off installs from the desktop with nixos-anywhere +
   disko (wipes and partitions the target over SSH; no installer clicks).

@@ -1,7 +1,7 @@
 -- TUI quick-launch (float-or-focus via launch-tui.sh)
 hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("launch-tui.sh btop"),                              {})
--- Audio, Bluetooth and Wi-Fi controls: Quickshell, later. (nmtui is still
--- there for Wi-Fi: click the network icon, or run it in a terminal.)
+-- Audio, Bluetooth and Wi-Fi controls: Quickshell, later. (nmtui, part of
+-- NetworkManager, still works for Wi-Fi when run in a terminal.)
 
 -- Walker modes
 hl.bind("SUPER + CTRL + SPACE",         hl.dsp.exec_cmd("walker -m symbols"), {})
