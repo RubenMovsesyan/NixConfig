@@ -3,7 +3,12 @@
 The running list of features, collected while exploring. Once it is complete
 we build it in one go and test it in the VM.
 
-Status: **decided** = build it; **open** = still to settle.
+Status:
+- **decided** = build it
+- **proposed** = planned design, confirm when building
+- **open** = still to settle before or during the build
+- **soon** / **later** / **not now** = not part of the first build
+- **dropped** = decided against
 
 ## System
 
