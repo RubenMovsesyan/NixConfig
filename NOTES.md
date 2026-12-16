@@ -349,7 +349,22 @@ JavaScript for logic. Reloads on save.
   `services/`, `Ui/`, `plugins/`; ~150 QML files). Worth reading for structure
   and patterns; ours is written from scratch.
 
-### Network widget (building 2026-12-16: all 14, then trim after testing)
+### Network widget (built 2026-12-16: all 14, to trim after testing on hardware)
+
+- **status**: built in `home/config/quickshell/network/` (Net.qml = state +
+  actions, NetworkPanel.qml = popup, NetworkRow.qml = one network, small
+  controls) + `bar/NetworkIcon.qml`; BarIcon got a generic `tooltip`.
+  Tested in the VM with simulated Wi-Fi: tooltip, popup, join open/saved/new
+  (wrong password -> "Wrong or missing password", then right one), disconnect,
+  forget, hidden network, hotspot start/stop, airplane on/off, Wi-Fi details
+  + copy, no-internet mark, captive portal (button opens the browser),
+  notifications, Escape / click outside closes.
+  Not testable in the VM: Tailscale switch (not logged in there), wired link
+  speed, Bluetooth half of airplane mode, real signal strengths.
+- **learned**: notifications skip while the popup is open (mako's popup
+  landed on top of it). The VM's NixOS module turns wpa_supplicant off
+  (`mkVMOverride`); vm.nix overrides with priority 9.
+- **plan as built**:
 
 A dropdown under the bar's network icon (network only for now; may become a
 combined Wi-Fi/Bluetooth/audio panel later). Quickshell.Networking

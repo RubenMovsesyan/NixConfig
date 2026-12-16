@@ -27,6 +27,9 @@ Singleton {
     readonly property color foreground: colors.foreground
     readonly property color accent: colors.accent
     readonly property color surface: colors.surface
+    readonly property color red: colors.red
+    readonly property color warm: colors.warm
+    readonly property color green: colors.green
 
     FileView {
         path: Quickshell.env("HOME") + "/.local/share/my-theme/colors.json"
@@ -41,6 +44,9 @@ Singleton {
             property string foreground: "#c8b07a"
             property string accent: "#c9900f"
             property string surface: "#1e1808"
+            property string red: "#7a5a0e"
+            property string warm: "#e8d040"
+            property string green: "#8c7a2a"
         }
     }
 }

@@ -10,6 +10,15 @@
 
   config = {
     networking.networkmanager.enable = true;
+    # Internet check: every few minutes NetworkManager fetches this page and
+    # compares the answer. That's how it knows "connected but no internet" or
+    # "captive portal" (hotel/cafe login page), which the bar's network
+    # widget shows. (The address is GNOME's public check page.)
+    networking.networkmanager.settings.connectivity = {
+      uri = "http://nmcheck.gnome.org/check_network_status.txt";
+      response = "NetworkManager is online";
+      interval = 300; # seconds
+    };
     # NetworkManager does DHCP itself. Installer hardware files (and NixOS's
     # default) also turn on the separate dhcpcd client, which would fight
     # NetworkManager over the same interfaces; a plain value beats their
@@ -19,6 +28,9 @@
 
     # Tailscale. First time on each machine: `sudo tailscale up`.
     services.tailscale.enable = true;
+    # Let my user run `tailscale up` / `tailscale down` without sudo (the bar's
+    # network widget has a Tailscale switch). Applied with `tailscale set`.
+    services.tailscale.extraSetFlags = [ "--operator=rmovs" ];
 
     # SSH server: keys only, no passwords, no root login. The firewall port
     # opens automatically.

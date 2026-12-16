@@ -20,6 +20,11 @@ The repo is mounted in the VM at `/mnt/nixconfig`, so config files linked live
 (home/config) can be edited from inside the VM. The VM's disk is
 `vm.qcow2` in this folder; delete it to start from a clean disk.
 
+The VM has simulated Wi-Fi for testing the bar's network widget: networks
+`TestNet` (password `testpass123`, no internet) and `OpenCafe` (open, a fake
+captive portal). The shared folder doesn't pass file-change events, so
+Quickshell in the VM doesn't reload by itself: run `qs kill; qs -d`.
+
 ## Install on a new machine
 
 Requires a UEFI machine (check the firmware settings: UEFI, not Legacy/CSM;

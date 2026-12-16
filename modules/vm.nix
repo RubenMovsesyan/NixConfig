@@ -2,7 +2,7 @@
 # (`...config.system.build.vm`). A normal build of the same host ignores
 # everything inside `virtualisation.vmVariant`, so this file is safe to
 # import on real machines.
-{ lib, ... }:
+{ lib, pkgs, ... }:
 
 {
   virtualisation.vmVariant = {
@@ -37,7 +37,81 @@
       fsType = "9p";
       options = [ "trans=virtio" "version=9p2000.L" "msize=1048576" "cache=loose" "nofail" ];
     };
-    boot.kernelModules = [ "9p" "9pnet_virtio" ];
+    # 9p: the shared repo folder; mac80211_hwsim: simulated Wi-Fi (below).
+    boot.kernelModules = [ "9p" "9pnet_virtio" "mac80211_hwsim" ];
     home-manager.users.rmovs.my.dotfiles.repo = "/mnt/nixconfig";
+
+    # Simulated Wi-Fi, to test the bar's network widget without hardware.
+    # mac80211_hwsim creates fake radios that hear each other: wlan0 is the
+    # VM's Wi-Fi card (NetworkManager uses it); wlan1 and wlan2 are access
+    # points, moved into their own network namespace "aps" (a separate
+    # network stack, like another device) and run by hostapd:
+    #   "TestNet"  WPA2, password testpass123, no internet behind it
+    #   "OpenCafe" open, a fake captive portal: its DNS answers every name
+    #              with the access point, whose web server shows a "login
+    #              page", whatever page is asked for
+    boot.extraModprobeConfig = "options mac80211_hwsim radios=3";
+    # NixOS's VM module turns Wi-Fi support (wpa_supplicant) off, since VMs
+    # normally have no Wi-Fi, with mkVMOverride (priority 10). Priorities:
+    # lower number wins, so 9 beats it. (mkForce is 50: not enough here.)
+    networking.wireless.enable = lib.mkOverride 9 true;
+    systemd.services.vm-test-access-points = {
+      wantedBy = [ "multi-user.target" ];
+      after = [ "sys-subsystem-net-devices-wlan2.device" ];
+      wants = [ "sys-subsystem-net-devices-wlan2.device" ];
+      path = with pkgs; [ hostapd dnsmasq iproute2 iw python3 ];
+      script = ''
+        ip netns add aps
+        ip -n aps link set lo up
+        for dev in wlan1 wlan2; do
+          iw phy "$(cat /sys/class/net/$dev/phy80211/name)" set netns name aps
+        done
+        aps() { ip netns exec aps "$@"; }
+
+        cat > /run/ap-testnet.conf <<EOF
+        interface=wlan1
+        driver=nl80211
+        ssid=TestNet
+        hw_mode=g
+        channel=1
+        wpa=2
+        wpa_key_mgmt=WPA-PSK
+        rsn_pairwise=CCMP
+        wpa_passphrase=testpass123
+        EOF
+        cat > /run/ap-opencafe.conf <<EOF
+        interface=wlan2
+        driver=nl80211
+        ssid=OpenCafe
+        hw_mode=g
+        channel=6
+        EOF
+        aps hostapd -B /run/ap-testnet.conf /run/ap-opencafe.conf
+        aps ip addr add 10.42.1.1/24 dev wlan1
+        aps ip addr add 10.42.2.1/24 dev wlan2
+
+        # TestNet: addresses only (--port=0: no DNS)
+        aps dnsmasq --keep-in-foreground --pid-file= --port=0 --bind-interfaces \
+          --interface=wlan1 --dhcp-range=10.42.1.10,10.42.1.50,12h &
+        # OpenCafe: addresses + DNS that sends every name to the portal
+        aps dnsmasq --keep-in-foreground --pid-file= --bind-interfaces \
+          --interface=wlan2 --no-resolv --address=/#/10.42.2.1 \
+          --dhcp-range=10.42.2.10,10.42.2.50,12h &
+        # The portal's "login page"
+        aps python3 -c '
+        import http.server
+        class Portal(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                page = b"<h1>OpenCafe Wi-Fi</h1><p>Test captive portal (VM only).</p>"
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html")
+                self.send_header("Content-Length", str(len(page)))
+                self.end_headers()
+                self.wfile.write(page)
+        http.server.HTTPServer(("10.42.2.1", 80), Portal).serve_forever()
+        ' &
+        wait
+      '';
+    };
   };
 }
