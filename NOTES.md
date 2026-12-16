@@ -262,6 +262,32 @@ replaces:
   - Podman (not Docker), with the `docker` command name for compatibility.
   - Waydroid (Android apps).
 
+### Gaming (`my.gaming`, off by default; on for the desktop)
+- **decided**: all launchers: Steam (with Proton-GE added), Heroic (Epic, GOG,
+  Amazon), Lutris (everything else). 32-bit graphics libraries for Steam.
+- **decided**: performance tools: MangoHud (FPS/temperature overlay), gamemode
+  (temporary performance boost while a game runs), gamescope (gaming
+  compositor: scaling, frame pacing).
+- Controllers are covered by Peripherals.
+- **later**: emulators.
+
+### Creative (`my.creative`, off by default)
+- **decided**: in the config but every app switched off, ready to turn on:
+  Blender (with CUDA on NVIDIA machines), GIMP, Krita, Kdenlive,
+  DaVinci Resolve, Audacity, OBS.
+- **later**: music production (DAWs, low-latency audio) goes in this group.
+
+## Data
+
+- **later**: automatic backups (suggested: restic, encrypted and deduplicated;
+  destination to decide: external drive, NAS or cloud).
+- **later**: file sync between machines (Syncthing).
+- **decided**: ext4, not btrfs. NixOS generations already cover the system and
+  dotfiles; btrfs snapshots would only add an "undo" for personal files on
+  the same disk, which backups will cover. Limine doesn't need btrfs (it
+  boots from the FAT EFI partition). Note: switching to btrfs later means
+  reformatting, so it's a decision for install time.
+
 ## Project environments
 
 - **decided**: each project gets its own environment, defined in the project's
