@@ -8,6 +8,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Networking
 import qs
+import qs.ui
 
 ColumnLayout {
     id: row

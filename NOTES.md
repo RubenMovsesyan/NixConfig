@@ -399,7 +399,16 @@ combined Wi-Fi/Bluetooth/audio panel later). Quickshell.Networking
   access points: one WPA2, one open, with DHCP), so the widget can be tried
   without hardware.
 
-### Bluetooth widget (decided 2026-12-16: features 1-8)
+### Bluetooth widget (built 2026-12-16: features 1-8, test on the laptop)
+
+- **status**: built in `home/config/quickshell/bluetooth/` (Bt.qml = state +
+  actions, BluetoothPanel.qml, BtRow.qml) + `bar/BluetoothIcon.qml`. The
+  popup window and controls moved to `quickshell/ui/` (BarPopup, Label,
+  Toggle, PillButton, Field, Heading, Expander), shared with the network
+  widget. Tested in the VM with btvirt: hover card, on/off, search with
+  countdown, pair + trust + connect in one click, rename, auto-connect
+  switch, forget. Not testable there: battery, audio devices, low-battery
+  mark/notification, devices that need a code.
 
 Same shape as the network widget, with its lessons: steady order, the list
 that changes (new devices) last in a fixed-height box, rows kept between

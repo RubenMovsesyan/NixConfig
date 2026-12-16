@@ -7,6 +7,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs
 import qs.network
+import qs.ui
 
 BarIcon {
     id: icon

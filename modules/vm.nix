@@ -4,6 +4,18 @@
 # import on real machines.
 { lib, pkgs, ... }:
 
+let
+  # BlueZ with its Bluetooth emulator (btvirt), for the simulated Bluetooth
+  # below. overrideAttrs: the same package with some build settings changed.
+  btvirt = pkgs.bluez.overrideAttrs (old: {
+    pname = "bluez-btvirt";
+    doCheck = false;
+    doInstallCheck = false;
+    configureFlags = old.configureFlags ++ [ "--enable-testing" ];
+    postInstall = old.postInstall + "\ninstall -Dm755 emulator/btvirt $out/bin/btvirt\n";
+  });
+in
+
 {
   virtualisation.vmVariant = {
     virtualisation.memorySize = 8192; # MiB
@@ -110,6 +122,38 @@
                 self.wfile.write(page)
         http.server.HTTPServer(("10.42.2.1", 80), Portal).serve_forever()
         ' &
+        wait
+      '';
+    };
+
+    # Simulated Bluetooth, to test the bar's Bluetooth widget. BlueZ's
+    # emulator (btvirt) creates virtual controllers that can see each other:
+    # hci0 is the VM's own Bluetooth, hci1 and hci2 pretend to be devices
+    # nearby ("Test Headset", "Test Mouse"). nixpkgs builds BlueZ
+    # without its emulator, so this VM-only copy adds it (the system's BlueZ
+    # stays as it is). No audio or battery: those need real devices.
+    systemd.services.vm-test-bluetooth = {
+      wantedBy = [ "multi-user.target" ];
+      after = [ "bluetooth.service" ];
+      path = [ btvirt pkgs.kmod ];
+      script = ''
+        modprobe hci_vhci
+        btvirt -l3 &
+        sleep 5
+        # The two "devices": powered, visible, accepting pairing.
+        btmgmt --index 1 power on
+        btmgmt --index 1 name "Test Headset"
+        # Device class: major, minor (minor is stored shifted 2 bits left)
+        btmgmt --index 1 class 4 4        # audio/video: headset
+        btmgmt --index 1 bondable on
+        btmgmt --index 1 connectable on
+        btmgmt --index 1 discov yes
+        btmgmt --index 2 power on
+        btmgmt --index 2 name "Test Mouse"
+        btmgmt --index 2 class 5 128      # peripheral: mouse
+        btmgmt --index 2 bondable on
+        btmgmt --index 2 connectable on
+        btmgmt --index 2 discov yes
         wait
       '';
     };

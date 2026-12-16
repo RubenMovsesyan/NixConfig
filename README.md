@@ -22,7 +22,9 @@ The repo is mounted in the VM at `/mnt/nixconfig`, so config files linked live
 
 The VM has simulated Wi-Fi for testing the bar's network widget: networks
 `TestNet` (password `testpass123`, no internet) and `OpenCafe` (open, a fake
-captive portal). The shared folder doesn't pass file-change events, so
+captive portal). And simulated Bluetooth: virtual controllers "Test Headset"
+and "Test Mouse" (one of the three becomes the VM's own Bluetooth, so one of
+them doesn't show up as a device). The shared folder doesn't pass file-change events, so
 Quickshell in the VM doesn't reload by itself: run `qs kill; qs -d`.
 
 ## Install on a new machine
