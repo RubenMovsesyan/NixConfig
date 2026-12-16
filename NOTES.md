@@ -10,6 +10,33 @@ Status:
 - **soon** / **later** / **not now** = not part of the first build
 - **dropped** = decided against
 
+## First build (2026-12-15)
+
+Everything marked **decided** below is built. Things that turned out
+differently from the plan, or still need doing:
+
+- codex comes from `numtide/llm-agents.nix` (has a binary cache), not
+  `rbright/nix-codex` (compiles codex from source on every update).
+- Rule for project flakes: follow our nixpkgs **unless** the flake has a
+  binary cache; following ours makes its cache miss (claude, codex don't
+  follow; Zen, herdr do).
+- The binary caches also live in `flake.nix` (`nixConfig`), so installs
+  offer to use them. **todo**: on the Arch machine, add them to
+  `/etc/nix/nix.conf` (or make my user a trusted user), or every codex update
+  compiles there.
+- Themes are in `home/themes` **without wallpapers** (64 MB): Nix copies the
+  whole repo on every build. **open**: where wallpapers live (a separate
+  folder/repo, or fetched by Nix).
+- Theme switching is a rebuild for now (`my.theme`); the runtime `theme.sh`
+  switcher is gone (it rewrote files that are read-only now).
+- Dropped scripts: `dotfiles-sync.sh` (no auto-commit), `package-menu*`
+  (Arch), `theme.sh`/`theme-walker`, `switch-term*` (foot only).
+- Wi-Fi TUI: `nmtui` instead of impala (impala needs iwd, we use
+  NetworkManager). **open**: NetworkManager with the iwd backend + impala.
+- `zsh-bat` isn't in nixpkgs: replaced by an alias (`cat` = bat).
+- **not yet**: secrets (sops-nix is in, no secrets until the laptop install),
+  the custom greeter, Limine's look.
+
 ## System
 
 - **decided**: one configuration for every machine; hardware handled

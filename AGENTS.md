@@ -7,44 +7,68 @@ the explanatory comments in the `.nix` files.
 ## Layout
 
 ```
-flake.nix                  inputs (nixpkgs etc.) and the list of machines
-flake.lock                 exact pinned versions of every input
-modules/common.nix         what every machine has: user, packages, settings
-modules/hardware.nix       generic hardware support (no per-machine hardware file)
-modules/unstable.nix       packages taken from nixos-unstable, and the overlay
-                           that provides `pkgs.unstable`
-modules/flake-packages.nix packages taken from a project's own flake, plus
-                           those projects' binary caches
-modules/vm.nix             settings used only in VM builds (virtualisation.vmVariant)
-NOTES.md                   features wanted, decided vs open: the build plan
-README.md                  commands for VM testing, installing, updating
+flake.nix                    inputs, binary caches, machines (mkHost), templates
+flake.lock                   exact pinned versions of every input
+NOTES.md                     features wanted: decided / open / later. The plan.
+README.md                    commands: VM testing, installing, updating
+
+modules/                     NixOS (system-wide). default.nix lists them all.
+  system/                    nix, locale, users, home-manager, hardware,
+                             kernel (+ Limine), nvidia, laptop, peripherals,
+                             networking, security
+  desktop/                   Hyprland, portals, audio, fonts, everyday apps
+  packages/unstable.nix      packages from nixos-unstable (pkgs.unstable.<name>)
+  packages/flake-packages.nix  packages from projects' own flakes + their caches
+  optional/                  gaming, creative, virtualisation (switchable groups)
+  vm.nix                     settings used only in VM builds
+
+home/                        Home Manager (my user). default.nix lists them all.
+  shell.nix dev.nix git.nix theme.nix desktop.nix scripts.nix
+  config/                    plain config files, linked LIVE into ~/.config
+  themes/<name>/             per-app theme files (no wallpapers: see NOTES.md)
+  bin/                       my scripts, linked live into ~/.local/bin
+  dotfiles.sh                the `dotfiles` command (edit/save/revert)
+
+facter/<host>.json           generated hardware report per machine
+templates/{cpp,python,rust}  project environment templates (nix flake init -t)
 ```
 
 ## How the configuration is organised
 
 - **One configuration for every machine.** `mkHost` in `flake.nix` gives every
-  machine the same modules; only the hostname differs. Adding a machine is one
-  line in `nixosConfigurations`.
-- **No per-machine hardware files.** `modules/hardware.nix` finds disks by label
-  (`nixos` for root, `boot` for the EFI partition) and includes the installer's
-  driver set. Hardware that cannot be generic (e.g. an NVIDIA driver) goes in
-  its own module, passed as `mkHost`'s second argument for that machine only.
-- **Stable by default.** Packages come from `nixos-26.11`. Where a package
-  comes from decides which file it goes in:
-  - stable: `modules/common.nix` (or a topic module)
-  - nixos-unstable: the list in `modules/unstable.nix`
-  - a project's own flake: an input in `flake.nix` that follows our nixpkgs,
-    plus its package and binary cache in `modules/flake-packages.nix`
-- **VM-only settings** go inside `virtualisation.vmVariant` in `modules/vm.nix`;
-  they never reach real machines.
+  machine the same modules; machines differ only by hostname, their generated
+  hardware report (`facter/<host>.json`) and the `my.*` options set for them
+  in `flake.nix`.
+- **Our own options live under `my.*`**, declared in the module that uses them
+  (`my.kernel.default`, `my.ssh.enable`, `my.laptop.chargeLimit`,
+  `my.nvidia.enable`, `my.gaming.*`, `my.creative.*`, `my.virtualisation.*`;
+  in Home Manager: `my.theme`, `my.dotfiles.repo`). Toggles go there, not in
+  comments.
+- **Hardware is generic.** Disks are found by label (`nixos`, `boot`); drivers
+  come from the installer's driver set plus the facter report. Things that
+  depend on hardware detect it (NVIDIA from the report; laptop services check
+  for a battery at runtime) instead of being set per machine.
+- **Where a package comes from decides which file it goes in:**
+  - stable (default): the topic module, or `home/*.nix` for user programs
+  - nixos-unstable: `modules/packages/unstable.nix`
+  - a project's own flake: input in `flake.nix` (follow our nixpkgs unless
+    the flake has a binary cache), package + cache in `flake-packages.nix`
+- **Dotfiles:** settings Home Manager has options for are written in Nix
+  (`home/*.nix`, read-only result; `dotfiles edit|save|revert` to
+  experiment). Everything else is a plain file in `home/config/`, linked live
+  with `live "config/..."`, so edits apply without a rebuild.
 - **No language toolchains globally** (compilers, interpreters, build tools).
-  Those belong in each project's own devShell.
-- **`system.stateVersion` is never bumped** on upgrades.
+  They belong in project devShells (`templates/`). Neovim gets the few it
+  needs on its own PATH only (`programs.neovim.extraPackages`).
+- **VM-only settings** go inside `virtualisation.vmVariant` in `modules/vm.nix`.
+  The VM mounts this repo at `/mnt/nixconfig`, so live dotfiles work there and
+  edits made in the VM land in the repo.
+- **`system.stateVersion` / `home.stateVersion` are never bumped.**
 
 ## Workflow
 
-1. Features are discussed first and recorded in `NOTES.md` (decided / open),
-   then built together, rather than built one at a time.
+1. Features are discussed first and recorded in `NOTES.md`, then built
+   together, rather than built one at a time.
 2. Test every change in a VM before it touches real hardware:
    ```sh
    nix flake check
