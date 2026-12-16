@@ -460,3 +460,34 @@ replaces:
   one shared by several projects.
 - **open**: project services (databases etc.) without Docker, e.g. devenv.
 - **open**: secrets for projects (a git-ignored `.env` loaded by direnv?).
+
+## macOS (later: when we can work on the Mac)
+
+The Mac (currently on the old dotfiles repo) joins this flake. Nix runs next
+to macOS and manages tools and settings, not the OS (no kernel/boot loader;
+Apple updates stay Apple's).
+
+- **pieces**: nix-darwin (macOS-level config in the same module style:
+  defaults like key repeat/Dock/Finder/trackpad, fonts, services such as the
+  AeroSpace window manager, Homebrew casks declared in Nix) + Home Manager
+  (same as on Linux). `darwinConfigurations.<mac>` next to
+  `nixosConfigurations`; `darwin-rebuild switch --flake .#<mac>`.
+- **refactor first** (cheaper the earlier it happens):
+  - `home/` split into `home/common/` (zsh, starship, zoxide, fzf, bat, yazi,
+    tmux, git, direnv, Neovim, btop, dotfiles command) and `home/linux/`
+    (desktop.nix: Hyprland, Quickshell, walker, mako, foot; GTK parts of
+    theme.nix; Wayland scripts in home/bin). Plus a small `home/darwin/`.
+  - `darwin/` folder of nix-darwin modules (defaults, Homebrew casks, fonts).
+  - `mkDarwin` next to `mkHost`; Mac machines are folders in `machines/` too.
+  - Fix Linux assumptions: home is `/Users/rmovs` (live links,
+    `my.dotfiles.repo`); some packages don't build on macOS.
+  - `bootstrap.sh` detects macOS and asks the same questions.
+  - Project templates add `aarch64-darwin` (or x86_64-darwin) to their systems.
+- **converting**: install Nix (Determinate Systems installer survives macOS
+  updates), clone, `darwin-rebuild switch`; existing dotfiles get backed up.
+  Move off the old dotfiles links and brew packages gradually.
+- **limits**: no VM testing from Linux (test on the Mac; rollback with
+  `darwin-rebuild --rollback`); Mac configs build on the Mac.
+- **open**: Apple Silicon or Intel? Which GUI apps via Homebrew casks;
+  terminal on macOS (foot is Linux-only); AeroSpace config from the old
+  dotfiles.
