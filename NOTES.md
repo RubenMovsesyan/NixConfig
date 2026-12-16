@@ -83,6 +83,11 @@ differently from the plan, or still need doing:
 - **decided** (2026-12-15): direnv is silent; our own one-line message
   (`home/config/zsh/direnv`, live) shows the project and its devShell's
   packages on load/reload, and a dim line on leaving. Errors still show.
+- **decided** (2026-12-15): no evaluation warnings. JACK apps use the
+  `pw-jack` wrapper (services.pipewire.jack.enable is deprecated);
+  home.pointerCursor.enable set explicitly; herdr follows our newer
+  rust-overlay input (its pinned one used the deprecated stdenv.isLinux).
+  **todo**: drop that rust-overlay input once herdr updates its lock.
 - **later**: fully hands-off installs from the desktop with nixos-anywhere +
   disko (wipes and partitions the target over SSH; no installer clicks).
 

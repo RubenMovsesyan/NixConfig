@@ -44,6 +44,14 @@
     # herdr, from the project itself. Compiles locally (Rust, small).
     herdr.url = "github:herdrdev/herdr";
     herdr.inputs.nixpkgs.follows = "nixpkgs";
+    # herdr gets its Rust compiler from rust-overlay. Its pinned copy uses
+    # `stdenv.isLinux`, which our nixpkgs warns about on every build; a newer
+    # rust-overlay fixed that. `follows` swaps the input herdr asked for with
+    # ours, the same way as nixpkgs above. (Remove once herdr updates its
+    # own lock: `nix flake metadata github:herdrdev/herdr`.)
+    rust-overlay.url = "github:oxalica/rust-overlay";
+    rust-overlay.inputs.nixpkgs.follows = "nixpkgs";
+    herdr.inputs.rust-overlay.follows = "rust-overlay";
   };
 
   # Binary caches to use when BUILDING this flake from a machine that isn't

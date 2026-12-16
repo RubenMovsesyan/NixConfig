@@ -54,6 +54,7 @@ in
   # and apps read. (gtk.enable stays off: the theme provides GTK's
   # settings.ini, home/theme.nix.)
   home.pointerCursor = {
+    enable = true;
     package = pkgs.adwaita-icon-theme;
     name = "Adwaita";
     size = 24;
