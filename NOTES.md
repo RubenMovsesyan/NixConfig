@@ -52,6 +52,15 @@ differently from the plan, or still need doing:
   **todo** on the first real install: check the EFI partition has room for
   three kernels per generation (`df -h /boot`).
 
+- **decided** (2026-12-15): setup should be one command. Every folder in
+  `machines/` is a machine automatically (no list to edit; `vm` is the test
+  machine). `bootstrap.sh <hostname>` on a fresh install writes the folder
+  (installer hardware file + facter report) and builds the config.
+  Limine keeps 5 generations: the graphical installer's EFI partition is
+  1 GB (seen on the laptop).
+- **later**: fully hands-off installs from the desktop with nixos-anywhere +
+  disko (wipes and partitions the target over SSH; no installer clicks).
+
 ## System
 
 - **decided**: one configuration for every machine; hardware handled

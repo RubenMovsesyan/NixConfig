@@ -43,8 +43,12 @@ in
     boot.loader.limine = {
       enable = true;
       efiSupport = true;
-      # Keep /boot from filling up: every generation holds three kernels.
-      maxGenerations = 10;
+      # Keep /boot from filling up: a generation can hold three new kernels
+      # (~70 MB each with initrd; unchanged ones are shared between
+      # generations). 5 fits a 1 GB EFI partition, the graphical installer's
+      # size. Older generations stay bootable via `nixos-rebuild --rollback`
+      # until garbage collection.
+      maxGenerations = 5;
       # Look, timeout and menu layout: to settle when we work on the UI.
     };
     boot.loader.efi.canTouchEfiVariables = true;

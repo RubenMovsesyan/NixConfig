@@ -5,20 +5,20 @@ machines differ only by name, their generated files in `machines/<host>/` and a
 few `my.*` options. Each one can also be built and booted as a VM. See `AGENTS.md` for
 how the repo is organised and `NOTES.md` for what's planned.
 
-Machines: `rmlaptop`. To add one, add a line to `nixosConfigurations` in
-`flake.nix`.
+Machines: every folder in `machines/` (created by `bootstrap.sh`), plus `vm`
+for testing. Nothing to add by hand.
 
 ## Develop in a VM (from any Linux with Nix installed)
 
 ```sh
 nix flake check                                                 # does everything evaluate?
-nix run .#nixosConfigurations.rmlaptop.config.system.build.vm   # build and boot the VM
+nix run .#nixosConfigurations.vm.config.system.build.vm         # build and boot the VM
 ```
 
 Log in as `rmovs` / `test`; on the first console Hyprland starts by itself.
 The repo is mounted in the VM at `/mnt/nixconfig`, so config files linked live
 (home/config) can be edited from inside the VM. The VM's disk is
-`<hostname>.qcow2` in this folder; delete it to start from a clean disk.
+`vm.qcow2` in this folder; delete it to start from a clean disk.
 
 ## Install on a new machine
 
@@ -30,31 +30,20 @@ Secure Boot off).
 1. Install NixOS with the **graphical installer**, any partitioning (ext4,
    swap, encryption all fine). Create the user **`rmovs`** with my real
    password: the config keeps it. Choosing "No desktop" saves time.
-2. On the new system, get this repo and add the machine's generated files:
+2. On the new system, get this repo and run the bootstrap script with the
+   name the machine should have:
    ```sh
-   nix-shell -p git
-   git clone rmovs@<desktop>:Projects/NixConfig ~/Projects/NixConfig
-   cd ~/Projects/NixConfig
-   mkdir -p machines/<host>
-   cp /etc/nixos/hardware-configuration.nix machines/<host>/
-   sudo nix --extra-experimental-features 'nix-command flakes' \
-     run nixpkgs#nixos-facter > machines/<host>/facter.json
-   git add machines
-   ```
-   (For a new machine, also add it to `nixosConfigurations` in `flake.nix`.)
-3. Build it as the next boot, then reboot into it:
-   ```sh
-   sudo nixos-rebuild boot --flake .#<host> --accept-flake-config \
-     --option extra-experimental-features 'nix-command flakes'
+   nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#git \
+     -c git clone <this repo> ~/Projects/NixConfig
+   ~/Projects/NixConfig/bootstrap.sh <hostname>
    sudo reboot
    ```
-   This replaces the installer's boot loader with Limine. If the machine
-   still boots the old menu, pick "Limine" in the firmware's boot menu once.
-4. Commit `machines/<host>/` and push it back to the desktop.
-
-`/boot` must have room for three kernels per generation: check with
-`df -h /boot`. If the EFI partition is small (under ~2 GB), lower
-`boot.loader.limine.maxGenerations` in `modules/system/kernel.nix`.
+   `bootstrap.sh` records the machine's generated files in
+   `machines/<hostname>/` (which makes it a machine of this config) and
+   builds the config as the next boot. Limine replaces the installer's boot
+   loader; if the old menu still shows up, pick "Limine" once in the
+   firmware's boot menu.
+3. Commit `machines/<hostname>/` and get it back to the main copy of the repo.
 
 ### By hand from the minimal ISO
 

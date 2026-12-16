@@ -8,6 +8,7 @@ the explanatory comments in the `.nix` files.
 
 ```
 flake.nix                    inputs, binary caches, machines (mkHost), templates
+bootstrap.sh                 switch a freshly installed machine to this config
 flake.lock                   exact pinned versions of every input
 NOTES.md                     features wanted: decided / open / later. The plan.
 README.md                    commands: VM testing, installing, updating
@@ -38,10 +39,11 @@ templates/{cpp,python,rust}  project environment templates (nix flake init -t)
 
 ## How the configuration is organised
 
-- **One configuration for every machine.** `mkHost` in `flake.nix` gives every
-  machine the same modules; machines differ only by hostname, their generated
-  files in `machines/<host>/` and the `my.*` options set for them in
-  `flake.nix`.
+- **One configuration for every machine.** Every folder in `machines/` is a
+  machine (no hand-written list), plus `vm` for testing. `mkHost` in
+  `flake.nix` gives every machine the same modules; machines differ only by hostname, their generated
+  files in `machines/<host>/` and, only if needed, `my.*` options in
+  `machineSettings` in `flake.nix`.
 - **Our own options live under `my.*`**, declared in the module that uses them
   (`my.kernel.default`, `my.ssh.enable`, `my.laptop.chargeLimit`,
   `my.nvidia.enable`, `my.gaming.*`, `my.creative.*`, `my.virtualisation.*`;
@@ -77,7 +79,7 @@ templates/{cpp,python,rust}  project environment templates (nix flake init -t)
 2. Test every change in a VM before it touches real hardware:
    ```sh
    nix flake check
-   nix run .#nixosConfigurations.rmlaptop.config.system.build.vm
+   nix run .#nixosConfigurations.vm.config.system.build.vm
    ```
 3. Commit after every change, on `main`. Keep `NOTES.md`, `README.md` and this
    file in step with the code.

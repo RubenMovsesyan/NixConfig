@@ -76,9 +76,9 @@
       # returns a function: `hostName: extraModules: ...`.
       #
       # Every machine gets the same modules; only the hostname differs.
-      # extraModules is where a machine sets its own `my.*` options, e.g.
-      #   mkHost "rmdesk" [ { my.kernel.default = "zen"; } ]
-      # (a module can be written inline, as a plain attribute set).
+      # extraModules is where a machine sets its own `my.*` options (see
+      # machineSettings below; a module can be written inline, as a plain
+      # attribute set).
       mkHost = hostName: extraModules:
         let
           # The installer's hardware file, copied in after a normal install
@@ -103,12 +103,25 @@
           { networking.hostName = hostName; }
         ] ++ extraModules; # ++ joins two lists
       };
+
+      lib = nixpkgs.lib;
+
+      # Every folder in machines/ is a machine: nothing to add here by hand.
+      # bootstrap.sh creates the folder on a new machine. builtins.readDir
+      # gives { name = "directory" | "regular" | ...; }; keep the folders.
+      machineNames = builtins.attrNames
+        (lib.filterAttrs (name: type: type == "directory") (builtins.readDir ./machines));
+
+      # Per-machine settings, only for machines that need any, e.g.
+      #   rmdesk = [ { my.kernel.default = "zen"; my.creative.enable = true; } ];
+      machineSettings = { };
     in
     {
-      # One entry per machine. Each can also be built as a test VM.
-      nixosConfigurations = {
-        rmlaptop = mkHost "rmlaptop" [ ];
-      };
+      # One configuration per machine, plus `vm` for testing (no hardware
+      # files: disks by label, which the VM replaces with its own anyway).
+      # lib.genAttrs: [ "a" "b" ] -> { a = f "a"; b = f "b"; }
+      nixosConfigurations = lib.genAttrs (machineNames ++ [ "vm" ])
+        (name: mkHost name (machineSettings.${name} or [ ]));
 
       # Starting points for project environments:
       #   nix flake init -t ~/Projects/NixConfig#cpp
