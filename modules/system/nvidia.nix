@@ -1,5 +1,5 @@
 # NVIDIA driver, switched on automatically when the machine's hardware report
-# (facter/<host>.json) contains an NVIDIA GPU. No per-machine setting.
+# (machines/<host>/facter.json) contains an NVIDIA GPU. No per-machine setting.
 { config, lib, ... }:
 
 let
