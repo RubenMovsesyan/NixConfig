@@ -8,14 +8,20 @@ Status: **decided** = build it; **open** = still to settle.
 ## System
 
 - **decided**: one configuration for every machine; hardware handled
-  generically (`modules/hardware.nix`). Only exception allowed: things like the
-  desktop's NVIDIA driver, added per machine through `mkHost`'s second argument.
+  generically (`modules/hardware.nix`). Machines differ only by their
+  generated hardware report and the `my.*` options set for them in
+  `flake.nix`. `mkHost`'s second argument stays as an escape hatch.
 - **decided**: develop and test everything in a VM first, then deploy to the old
   laptop, then the main desktop.
 
 - **decided**: settings I want to flip on and off easily become our own NixOS
   options (`my.<thing>.enable`, `my.laptop.chargeLimit`, ...), with defaults,
   overridable per machine in `flake.nix`.
+- **decided**: optional app groups (virtualisation, gaming, creative, ...) are
+  each a module that every machine imports, switched off by default
+  (`my.<group>.enable = false`). Each app inside a group has its own switch
+  too, so a machine picks exactly what it wants, e.g.:
+  `my.virtualisation = { enable = true; podman = true; waydroid = false; };`
 - **later**: expose some of those toggles in the desktop UI (Quickshell), when we
   get to the desktop.
 
@@ -108,7 +114,21 @@ Status: **decided** = build it; **open** = still to settle.
     `flake.nix`; any module can use `pkgs.unstable.<name>`).
   - `modules/flake-packages.nix`: packages from a project's own flake, plus its
     binary cache. The input goes in `flake.nix`, following our nixpkgs.
-- **decided**: for now, **nothing** is listed in either.
+- **decided** (`modules/flake-packages.nix`), each from its own flake, always
+  the latest release; pick and verify each flake at build time (recent
+  activity, binary cache):
+  - Zen browser: not in nixpkgs. Candidate: `0xc000022070/zen-browser-flake`.
+  - claude (Claude Code): candidate `sadjow/claude-code-nix` (checks for new
+    releases hourly, has a binary cache).
+  - codex: candidates `rbright/nix-codex`, or `numtide/llm-agents.nix`
+    (packages claude and codex together).
+  - herdr: the project's own flake (`herdrdev/herdr`, formerly
+    `ogulcancelik/herdr`). Also in nixpkgs unstable (0.9.5 on 2026-12-15).
+  - Reason: these update very often; on 2026-12-15 stable had claude 2.1.331
+    and codex 0.171.0 while the latest were 2.1.346 and 0.177.3. Their
+    built-in auto-updaters can't work on NixOS (packages are read-only), so
+    updates come from `nix flake update <input>`.
+- **decided**: nothing from unstable for now.
   - Hyprland and Quickshell: stable (26.11) has the same versions as unstable
     (Hyprland 0.57.2, Quickshell 0.3.2, checked 2026-12-15), so stable is enough.
     Quickshell talks to Hyprland over its IPC socket and isn't built against
@@ -122,8 +142,18 @@ Status: **decided** = build it; **open** = still to settle.
 - **decided**: language toolchains (compilers, interpreters, build tools) are
   **never** installed globally: only through project environments.
 - Global tools, from what is installed on the Arch machine today (to confirm):
-  git, gh, lazygit, yazi, claude, codex, zoxide, fzf, eza, bat, fd, ripgrep,
-  starship, tmux, neovim, btop, jq.
+  git, gh, lazygit, yazi, zoxide, fzf, eza, bat, fd, ripgrep, starship, tmux,
+  neovim, btop, jq, git-lfs (+ git-xet, used by my git config); claude, codex
+  and herdr come from their own flakes (see Package versions).
+- **decided**: terminal emulator is foot (lightweight). Replaces alacritty and
+  ghostty; Hyprland's `terminal` becomes foot. **later**: configure it in the VM.
+- **decided**: neovim with LazyVim as it is: LazyVim installs its own plugins and
+  Mason its language servers (they run thanks to `nix-ld`). Revisit (e.g.
+  plugins managed by Nix) only if that breaks.
+- **decided**: git config in this repo (Home Manager `programs.git`): my name and
+  email, default branch `main`, the `lg` alias, git-lfs with the xet transfer
+  agent, global ignore `**/.claude/settings.local.json`. No commit signing.
+  No auto-commit timer.
 - **decided**: zsh is my login shell (`programs.zsh.enable` +
   `users.users.rmovs.shell = pkgs.zsh`). bash stays installed as a fallback
   (NixOS always includes it, so nothing extra is needed).
@@ -179,7 +209,8 @@ replaces:
     into modules: envs, autostart, lookandfeel, workspaces, input, windows,
     bindings (tiling, clipboard, media, quicklaunch). Monitor rules match by
     monitor description, so they already work on any machine.
-  - neovim (LazyVim), tmux, yazi, btop, alacritty, ghostty, starship.
+  - neovim (LazyVim), tmux, yazi, btop, starship. (alacritty and ghostty are
+    replaced by foot.)
 - **reuse, but revisit against Quickshell**: waybar (bar), mako
   (notifications), swayosd (volume/brightness popups), walker + elephant
   (launcher and menus), awww/swww + random-bg (wallpaper), the walker menus
@@ -193,8 +224,8 @@ replaces:
 - **replaced by Nix**: the package install script and bootstrap, oh-my-zsh,
   nvm and pyenv (project environments do that now), the OS detection.
 - **open**: `package-menu` (an Arch package picker: drop, or redo for Nix?),
-  `webapp-create`/`webapp-remove`, the hourly `dotfiles-sync` auto-commit
-  timer (keep for this repo?).
+  `webapp-create`/`webapp-remove`.
+- **dropped**: the hourly `dotfiles-sync` auto-commit timer.
 - Not needed on NixOS: i3 and aerospace configs, doom emacs (unless I want it).
 
 ### Theming
@@ -222,6 +253,15 @@ replaces:
   (recommended: open source, everywhere, SSH keys), 1Password, KeePassXC.
 - **later**: everything else.
 
+## Optional groups
+
+### Virtualisation (`my.virtualisation`, off by default)
+- **decided**: in the config, each switchable on per machine:
+  - QEMU + virt-manager (libvirt): also a way to test this config on the
+    desktop later.
+  - Podman (not Docker), with the `docker` command name for compatibility.
+  - Waydroid (Android apps).
+
 ## Project environments
 
 - **decided**: each project gets its own environment, defined in the project's
@@ -233,7 +273,14 @@ replaces:
   completely (direnv + nix-direnv, `.envrc` containing `use flake`). It is
   added on top of my normal shell, so global tools, aliases and keybindings
   keep working inside the project.
-- **open**: a template for new projects (e.g. `nix flake init -t` from this
-  repo), and which languages it should cover (C++ first).
+- **decided**: project templates in this repo (`templates/`), for C++, Python
+  and Rust: `nix flake init -t ~/Projects/NixConfig#cpp` writes a `flake.nix`
+  (devShell) and `.envrc` into a new project.
+  - C++: C++23 with clang, clangd, debugger; match my existing C++ project
+    setup (buildcpp). Python and Rust: contents to settle at build time.
+- **decided**: templates are only a starting point. Any project can have its
+  own hand-written `flake.nix` with whatever it needs, or its `.envrc` can
+  point at any other flake's devShell (`use flake <path-or-url>#<name>`), e.g.
+  one shared by several projects.
 - **open**: project services (databases etc.) without Docker, e.g. devenv.
 - **open**: secrets for projects (a git-ignored `.env` loaded by direnv?).
