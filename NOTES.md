@@ -288,6 +288,45 @@ differently from the plan, or still need doing:
   options considered: greetd + tuigreet, ly.
 - **later**: how Hyprland starts (uwsm, which runs it as a systemd session).
 
+### Quickshell widgets (next)
+
+Quickshell: a toolkit for writing my own shell (bars, widgets, popups,
+notifications, OSD, lock screen) in QML, Qt's declarative UI language, with
+JavaScript for logic. Reloads on save.
+
+- **already there**: Quickshell 0.3.2 installed (`home/desktop.nix`); stable =
+  unstable, so no unstable/flake needed for now. Its modules cover the
+  widgets, and the services behind them already run:
+  `Quickshell.Hyprland` (workspaces, active window, monitors), `Services.Pipewire`
+  (volume), `Networking` (Wi-Fi, via NetworkManager), `Bluetooth` (BlueZ),
+  `Services.UPower` (battery), `Services.Mpris` (now playing),
+  `Services.SystemTray` (tray), `Services.Notifications` (replaces mako).
+- **Hyprland integration**: nothing to install. Bars use the Wayland layer
+  shell (Hyprland supports it); `Quickshell.Hyprland` finds Hyprland through
+  `HYPRLAND_INSTANCE_SIGNATURE` when Hyprland starts Quickshell.
+  - Gotcha: Hyprland 0.57 with a Lua config takes Lua after dispatch:
+    `Hyprland.dispatch("hl.dsp.focus({ workspace = 2 })")`, not
+    `"workspace 2"` as in older examples (which silently do nothing).
+  - Optional later: blur behind bars/popups via Hyprland layer rules.
+- **to build (skeleton)**:
+  1. `home/config/quickshell/` linked live to `~/.config/quickshell`;
+     `shell.qml` entry point, one `.qml` file per widget.
+  2. Autostart `qs` in `home/config/hypr/autostart.lua`. Waybar goes once the
+     Quickshell bar replaces it, mako once Quickshell does notifications
+     (only one bar / one notification daemon at a time).
+  3. `qmlls` (Qt QML language server, from qt6.qtdeclarative) on Neovim's own
+     PATH only (no global toolchains); Quickshell writes `.qmlls.ini`.
+  4. Maybe an icon theme for app icons (tray, dock), together with Stylix.
+  5. One small example widget to prove it works.
+- **open**: which widgets first: bar (replacing waybar), system controls
+  (Wi-Fi, Bluetooth, audio; replaces the TUI bindings and impala),
+  notifications (replacing mako), OSD (replacing swayosd), launcher/menus
+  (replacing walker), lock screen, greeter.
+- **reference**: Omarchy (4.6, on the desktop) moved from waybar to its own
+  Quickshell shell (`/usr/share/omarchy/shell`: `shell.qml`, `Commons/`,
+  `services/`, `Ui/`, `plugins/`; ~150 QML files). Worth reading for structure
+  and patterns; ours is written from scratch.
+
 ### Previous dotfiles (github.com/RubenMovsesyan/dotfiles)
 
 chezmoi-based, for macOS/Arch/Ubuntu/Fedora. What carries over, and what Nix
