@@ -5,6 +5,11 @@
   # Flakes and the new `nix` command are still labelled "experimental".
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
+  # Users allowed to copy builds into this machine's /nix/store (deploy.sh
+  # builds on the desktop and copies the result over). wheel = the admin
+  # group, who can run anything with sudo anyway.
+  nix.settings.trusted-users = [ "root" "@wheel" ];
+
   # Weekly cleanup: delete generations older than 30 days, then everything in
   # /nix/store that no remaining generation uses.
   nix.gc = {

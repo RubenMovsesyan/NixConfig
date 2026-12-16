@@ -110,9 +110,20 @@ Singleton {
     function disconnect(d) { d.disconnect(); }
     // New device: pair, trust (so it reconnects by itself), then connect
     // (done in onPairedChanged below once pairing worked).
+    //
+    // "Pairable" first: without it BlueZ pairs but doesn't keep the pairing
+    // (no bond), and the device is forgotten as soon as it disconnects.
+    // BlueZ only turns it on by itself while a pairing helper ("agent", like
+    // bluetoothctl or Blueman) runs, and we don't run one. It turns itself
+    // off again after pairableTimeout seconds.
     function pairAndConnect(d) {
+        console.info("Bluetooth: pairing with", d.name, d.address);
         setIn("failures", d.address, "");
         setIn("pending", d.address, "pair");
+        if (adapter && !adapter.pairable) {
+            adapter.pairableTimeout = 120;
+            adapter.pairable = true;
+        }
         d.trusted = true;
         d.pair();
     }
@@ -151,27 +162,42 @@ Singleton {
     Variants {
         model: bt.devices
         Connections {
+            id: watcher
             required property var modelData
             readonly property var d: modelData
             target: modelData
             property bool lowNotified: false
 
             function onPairedChanged() {
-                if (d.paired && bt.pending[d.address] === "pair") bt.connect(d);
+                console.info("Bluetooth:", d.name, d.paired ? "paired" : "no longer paired");
+                if (d.paired && bt.pending[d.address] === "pair") {
+                    pairCheck.stop();
+                    bt.connect(d);
+                }
             }
             function onPairingChanged() {
-                // Pairing ended without the device being paired: it failed.
-                if (!d.pairing && !d.paired && bt.pending[d.address] === "pair") {
+                // `pairing` ends when BlueZ answers; whether it worked shows
+                // in `paired`, which can arrive a moment later. So check a
+                // little after.
+                if (!d.pairing && bt.pending[d.address] === "pair") pairCheck.restart();
+            }
+            property Timer pairCheck: Timer {
+                interval: 4000
+                onTriggered: {
+                    const d = watcher.d;
+                    if (d.paired || bt.pending[d.address] !== "pair") return;
+                    console.warn("Bluetooth: pairing with", d.name, "failed");
                     bt.setIn("pending", d.address, "");
-                    bt.setIn("failures", d.address, "Pairing failed");
+                    bt.setIn("failures", d.address, "Pairing failed (is it in pairing mode?)");
                     bt.notify("Couldn't pair " + d.name,
-                        "If it shows or asks for a code, pair it once with bluetoothctl.");
+                        "Put it in pairing mode and try again. If it shows or asks for a code, pair it once with bluetoothctl.");
                 }
             }
             function onStateChanged() {
                 if (d.state === BluetoothDeviceState.Connected) {
                     if (bt.pending[d.address]) bt.setIn("pending", d.address, "");
                 } else if (d.state === BluetoothDeviceState.Disconnected && bt.pending[d.address] === "connect") {
+                    console.warn("Bluetooth: connecting to", d.name, "failed");
                     bt.setIn("pending", d.address, "");
                     bt.setIn("failures", d.address, "Couldn't connect (off or out of range?)");
                 }

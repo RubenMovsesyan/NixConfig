@@ -14,7 +14,11 @@ ColumnLayout {
     id: row
 
     required property var modelData
-    readonly property var network: modelData
+    // While a row is being removed its network is briefly null: use a
+    // harmless stand-in then, instead of errors from every binding.
+    readonly property var network: modelData ?? ({ name: "", connected: false, known: false,
+        state: ConnectionState.Disconnected, stateChanging: false, security: WifiSecurityType.Open,
+        signalStrength: 0 })
     property bool expanded: false
 
     readonly property string failure: Net.failures[network.name] ?? ""

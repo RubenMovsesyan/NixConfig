@@ -551,6 +551,14 @@ replaces:
 - **open**: project services (databases etc.) without Docker, e.g. devenv.
 - **open**: secrets for projects (a git-ignored `.env` loaded by direnv?).
 
+## Testing on real hardware (decided 2026-12-16)
+
+- The laptop is tested from the desktop: `./deploy.sh rmlaptop
+  rmovs@<address>` builds here, copies the result over SSH, updates the
+  laptop's repo copy (live dotfiles) and switches. No pulling or building
+  on the laptop. Its machine files (`machines/rmlaptop/`) are in the repo.
+- Claude may SSH into the laptop to test and inspect.
+
 ## macOS (later: when we can work on the Mac)
 
 The Mac (currently on the old dotfiles repo) joins this flake. Nix runs next

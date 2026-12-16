@@ -87,6 +87,20 @@ sudo nixos-rebuild test   --flake .          # activate, but don't make it the b
 sudo nixos-rebuild switch --rollback         # back to the previous generation
 ```
 
+## Deploy from another computer
+
+Build a machine's system here and switch it over SSH, without pulling or
+building on the machine (it updates the machine's repo copy too, for live
+dotfiles; only committed work is sent):
+
+```sh
+./deploy.sh rmlaptop rmovs@<address>          # build, copy, switch
+./deploy.sh rmlaptop rmovs@<address> test     # try it; reboot = old one
+```
+
+The machine needs this config once already (for `trusted-users`) and SSH
+with my key. Works from any Linux with Nix, not only NixOS.
+
 ## New project environment
 
 ```sh

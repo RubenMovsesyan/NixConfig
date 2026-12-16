@@ -70,11 +70,13 @@ Singleton {
     function signalIcon(network) { return signalIcons[bars(network)]; }
 
     function secured(network) {
+        if (!network) return false;
         return network.security !== WifiSecurityType.Open && network.security !== WifiSecurityType.Owe;
     }
     // Enterprise (work/university) Wi-Fi needs a username too: not handled
     // here, use nmtui for those.
     function enterprise(network) {
+        if (!network) return false;
         return [WifiSecurityType.Wpa2Eap, WifiSecurityType.WpaEap, WifiSecurityType.Wpa3SuiteB192,
                 WifiSecurityType.Leap, WifiSecurityType.DynamicWep].includes(network.security);
     }

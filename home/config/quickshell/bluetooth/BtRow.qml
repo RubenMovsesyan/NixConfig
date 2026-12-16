@@ -15,7 +15,11 @@ ColumnLayout {
 
     required property var modelData
     required property int index
-    readonly property var device: modelData
+    // While a row is being removed its device is briefly null: use a
+    // harmless stand-in then, instead of errors from every binding.
+    readonly property var device: modelData ?? ({ name: "", address: "", paired: false,
+        connected: false, pairing: false, trusted: false, icon: "", batteryAvailable: false,
+        state: BluetoothDeviceState.Disconnected })
     property bool expanded: false
 
     readonly property string failure: Bt.failures[device.address] ?? ""

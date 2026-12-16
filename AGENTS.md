@@ -9,6 +9,7 @@ the explanatory comments in the `.nix` files.
 ```
 flake.nix                    inputs, binary caches, machines (mkHost), templates
 bootstrap.sh                 switch a freshly installed machine to this config
+deploy.sh                    build a machine here, switch it over SSH
 flake.lock                   exact pinned versions of every input
 NOTES.md                     features wanted: decided / open / later. The plan.
 README.md                    commands: VM testing, installing, updating
@@ -90,7 +91,9 @@ templates/{cpp,python,rust}  project environment templates (nix flake init -t)
 
 1. Features are discussed first and recorded in `NOTES.md`, then built
    together, rather than built one at a time.
-2. Test every change in a VM before it touches real hardware:
+2. Test every change in a VM before it touches real hardware. Then test on
+   the laptop (rmlaptop) with `./deploy.sh` from the desktop: build here,
+   send over SSH, check on the laptop over SSH (don't pull/build there):
    ```sh
    nix flake check
    nix run .#nixosConfigurations.vm.config.system.build.vm
