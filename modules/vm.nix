@@ -20,10 +20,20 @@
     # Mount this repo (on the host) inside the VM, so the dotfiles that are
     # linked live from the repo work there too. Editing them in the VM edits
     # the repo on the host: git shows (and can revert) every change.
-    virtualisation.sharedDirectories.nixconfig = {
-      source = "$HOME/Projects/NixConfig"; # host path, expanded on the host
-      target = "/mnt/nixconfig";
+    #
+    # Shared with 9p rather than NixOS's default (virtiofs): virtiofs runs
+    # unprivileged here and can't create files as my user, so the folder was
+    # effectively read-only. With 9p's security_model=none, files are written
+    # by QEMU as my host user, and appear as my user (uid 1000) in the VM.
+    virtualisation.qemu.options = [
+      "-virtfs local,path=$HOME/Projects/NixConfig,mount_tag=nixconfig,security_model=none"
+    ];
+    virtualisation.fileSystems."/mnt/nixconfig" = {
+      device = "nixconfig";
+      fsType = "9p";
+      options = [ "trans=virtio" "version=9p2000.L" "msize=1048576" "cache=loose" "nofail" ];
     };
+    boot.kernelModules = [ "9p" "9pnet_virtio" ];
     home-manager.users.rmovs.my.dotfiles.repo = "/mnt/nixconfig";
   };
 }

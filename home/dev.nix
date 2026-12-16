@@ -1,6 +1,6 @@
 # Development tools that are the same in every directory. Compilers and
 # language tools are NOT here: each project brings its own (templates/).
-{ pkgs, live, ... }:
+{ lib, pkgs, live, ... }:
 
 {
   # Project environments: entering a directory with an .envrc (`use flake`)
@@ -12,23 +12,31 @@
   };
 
   # Neovim with LazyVim. LazyVim installs its own plugins and Mason its
-  # language servers (they run thanks to nix-ld). extraPackages are on
-  # Neovim's PATH ONLY, not globally: what LazyVim needs to build
-  # treesitter parsers and install servers.
-  programs.neovim = {
-    enable = true;
-    defaultEditor = true;
-    extraPackages = with pkgs; [
-      gcc
-      gnumake
-      tree-sitter
-      nodejs
-      unzip
-      curl
-      ripgrep
-      fd
-    ];
-  };
+  # language servers (they run thanks to nix-ld). Home Manager's
+  # programs.neovim would write its own nvim/init.lua over LazyVim's, so we
+  # wrap Neovim ourselves: the tools LazyVim needs to build treesitter
+  # parsers and install servers go on Neovim's PATH ONLY, not globally.
+  # (EDITOR=nvim is set in home/config/zsh/envs.)
+  home.packages = [
+    (pkgs.symlinkJoin {
+      name = "neovim";
+      paths = [ pkgs.neovim ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      # lib.makeBinPath: list of packages -> "/nix/store/...-gcc/bin:...".
+      postBuild = ''
+        wrapProgram $out/bin/nvim --suffix PATH : ${lib.makeBinPath (with pkgs; [
+          gcc
+          gnumake
+          tree-sitter
+          nodejs
+          unzip
+          curl
+          ripgrep
+          fd
+        ])}
+      '';
+    })
+  ];
   xdg.configFile."nvim".source = live "config/nvim";
 
   programs.gh.enable = true;
