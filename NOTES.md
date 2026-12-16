@@ -17,18 +17,16 @@ Status: **decided** = build it; **open** = still to settle.
 
 - **decided**: stable base, `nixos-26.11`. Everything comes from here unless
   listed otherwise.
-- **decided**: for now, **nothing** from unstable and no project flakes. Don't add
-  those inputs until a package actually needs them.
+- **built**: each of these has its own place, empty for now:
+  - `modules/unstable.nix`: packages from `nixos-unstable` (input already in
+    `flake.nix`; any module can use `pkgs.unstable.<name>`).
+  - `modules/flake-packages.nix`: packages from a project's own flake, plus its
+    binary cache. The input goes in `flake.nix`, following our nixpkgs.
+- **decided**: for now, **nothing** is listed in either.
   - Hyprland and Quickshell: stable (26.11) has the same versions as unstable
     (Hyprland 0.57.2, Quickshell 0.3.2, checked 2026-12-15), so stable is enough.
     Quickshell talks to Hyprland over its IPC socket and isn't built against
     it, so the two don't need a matched pair from one flake.
-- How to add newer versions later, when needed:
-  - a package I want at the latest version: add a `nixos-unstable` input and
-    use `pkgs-unstable.<name>` for just that package.
-  - a fast-moving project that ships its own flake: add it as its own input,
-    following our nixpkgs (`inputs.<x>.inputs.nixpkgs.follows`), plus the
-    project's binary cache if it has one, so we download instead of compiling.
 
 ## Global environment (available in every directory)
 
@@ -43,11 +41,33 @@ Status: **decided** = build it; **open** = still to settle.
 - **decided**: zsh is my login shell (`programs.zsh.enable` +
   `users.users.rmovs.shell = pkgs.zsh`). bash stays installed as a fallback
   (NixOS always includes it, so nothing extra is needed).
-- **open**: manage dotfiles (shell, git, starship, yazi, ...) declaratively with
-  Home Manager, instead of loose files in `~/.config`. Recommended: Home Manager
-  as a NixOS module (one rebuild does system + dotfiles), and for configs I
-  tweak often (e.g. Hyprland) keep the plain config file in this repo, linked
-  live so edits apply without a rebuild.
+- **decided**: Home Manager manages dotfiles (shell, git, starship, yazi, ...),
+  as a NixOS module (one rebuild does system + dotfiles), input pinned to
+  `release-26.11`. Configs without a Home Manager module are kept as plain
+  files in this repo and linked into place.
+
+## Experimenting (sandbox mode)
+
+- **decided (requirement)**: managed configs are read-only by default, but I can
+  temporarily make any of them editable, experiment freely, then either
+  **save** (into this repo, ready to commit and rebuild) or **revert** (back to
+  the managed version).
+- **proposed** (confirm when we build): a small command, packaged in this repo:
+  - `dotfiles edit <file>`: swap the read-only link for a writable copy,
+    remembering the original.
+  - `dotfiles save <file>`: copy the edited file into the repo's
+    `dotfiles/`, then restore the link. For a plain-file config that is the
+    whole change; for a config Home Manager generates from Nix options, the
+    saved file is a draft to turn into options (or to keep as a plain file).
+  - `dotfiles revert <file>`: throw the copy away, restore the link.
+  - `dotfiles status`: list files currently unlocked (a rebuild would
+    otherwise fail on them, because Home Manager won't overwrite them).
+- System-level experiments need nothing extra:
+  - `nixos-rebuild test`: activate a change now without making it the boot
+    default; a reboot or a switch back reverts it.
+  - the VM, for anything risky.
+- **open**: a throwaway config folder for an app (`XDG_CONFIG_HOME` pointing at
+  a temp copy), for trying out a config without touching the real one.
 
 ## Desktop
 

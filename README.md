@@ -8,7 +8,11 @@ flake.nix             entry point: inputs (nixpkgs) and the list of machines
 flake.lock            exact pinned versions (commit it)
 modules/common.nix    user, packages, settings: everything you actually use
 modules/hardware.nix  generic hardware support (no per-machine hardware file)
+modules/unstable.nix  packages taken from nixos-unstable (pkgs.unstable.<name>)
+modules/flake-packages.nix  packages taken from a project's own flake
 modules/vm.nix        settings used only in VM builds (RAM, cores, test password)
+NOTES.md              features wanted, decided vs open
+AGENTS.md             how the repo is organised (CLAUDE.md links to it)
 ```
 
 Machines: `rmlaptop`. To add one, add a line to `nixosConfigurations` in
