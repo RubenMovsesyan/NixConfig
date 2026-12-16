@@ -34,6 +34,12 @@ differently from the plan, or still need doing:
 - Wi-Fi TUI: `nmtui` instead of impala (impala needs iwd, we use
   NetworkManager). **open**: NetworkManager with the iwd backend + impala.
 - `zsh-bat` isn't in nixpkgs: replaced by an alias (`cat` = bat).
+- Zen's command is `zen-beta`. **todo**: check its window class in the VM
+  (`hyprctl clients`); the picture-in-picture rule in
+  `home/config/hypr/windows.lua` matches class `zen`.
+- VM tested 2026-12-15: boots with no failed services; Hyprland, waybar
+  (dune theme) and foot start on tty1; repo share writable; `dotfiles`
+  edit/revert works; claude/codex/herdr/zen present; no global compilers.
 - **not yet**: secrets (sops-nix is in, no secrets until the laptop install),
   the custom greeter, Limine's look.
 
