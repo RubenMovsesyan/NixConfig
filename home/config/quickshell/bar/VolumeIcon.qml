@@ -1,5 +1,5 @@
 // Volume of the default output: 󰕿 󰖀 󰕾 by level, 󰝟 muted. Scroll to change
-// it by 5%, click for wiremix. (Data from PipeWire.)
+// it by 5%. (Data from PipeWire. Click: nothing yet; audio controls come later.)
 
 import QtQuick
 import Quickshell.Services.Pipewire
@@ -19,7 +19,6 @@ BarIcon {
     }
 
     text: muted ? "󰝟" : levelIcons[Math.min(levelIcons.length - 1, Math.floor(level * levelIcons.length))]
-    command: "launch-tui.sh wiremix"
 
     onWheel: steps => {
         if (sink?.audio)

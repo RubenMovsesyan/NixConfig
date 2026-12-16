@@ -53,9 +53,7 @@ in
     psmisc # killall (nightlight.sh)
     chromium # web apps (webapp-create)
     file # webapp-create checks downloaded icons
-    wiremix # audio TUI
-    bluetui # Bluetooth TUI
-    # Wi-Fi TUI: nmtui, part of NetworkManager
+    # Wi-Fi TUI: nmtui, part of NetworkManager (the bar's network icon)
     # lock screen: hyprlock, from modules/desktop/default.nix
   ];
 

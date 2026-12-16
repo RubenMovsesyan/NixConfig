@@ -1,5 +1,5 @@
 // Bluetooth: 󰂲 off, 󰂯 on, 󰂱 a device connected. Hidden on machines
-// without Bluetooth. Click: bluetui.
+// without Bluetooth. (Click: nothing yet; Bluetooth controls come later.)
 
 import QtQuick
 import Quickshell.Bluetooth
@@ -10,5 +10,4 @@ BarIcon {
 
     visible: adapter !== null
     text: !adapter?.enabled ? "󰂲" : connected ? "󰂱" : "󰂯"
-    command: "rfkill unblock bluetooth; launch-tui.sh bluetui"
 }

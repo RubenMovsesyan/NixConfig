@@ -1,9 +1,7 @@
 -- TUI quick-launch (float-or-focus via launch-tui.sh)
 hl.bind("SUPER + SHIFT + T", hl.dsp.exec_cmd("launch-tui.sh btop"),                              {})
-hl.bind("SUPER + SHIFT + A", hl.dsp.exec_cmd("launch-tui.sh wiremix"),                           {})
-hl.bind("SUPER + SHIFT + B", hl.dsp.exec_cmd("rfkill unblock bluetooth; launch-tui.sh bluetui"), {})
--- Wi-Fi: nmtui (NetworkManager's TUI). impala needs iwd, which we don't use.
-hl.bind("SUPER + SHIFT + W", hl.dsp.exec_cmd("rfkill unblock wifi; launch-tui.sh nmtui"), {})
+-- Audio, Bluetooth and Wi-Fi controls: Quickshell, later. (nmtui is still
+-- there for Wi-Fi: click the network icon, or run it in a terminal.)
 
 -- Walker modes
 hl.bind("SUPER + CTRL + SPACE",         hl.dsp.exec_cmd("walker -m symbols"), {})

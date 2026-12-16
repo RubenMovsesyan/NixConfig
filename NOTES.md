@@ -95,6 +95,10 @@ differently from the plan, or still need doing:
   (`home/config/hypr/input.lua`).
 - VM fix: `efiSysMountPoint` (picked from the filesystems in kernel.nix)
   looped with the VM's own filesystems; vm.nix overrides it.
+- **decided** (2026-12-16): no TUIs for audio and Bluetooth (wiremix,
+  bluetui removed, with their shortcuts and bar clicks); no Wi-Fi shortcut.
+  nmtui stays (part of NetworkManager; the bar's network icon opens it).
+  These controls move to Quickshell.
 - **later**: fully hands-off installs from the desktop with nixos-anywhere +
   disko (wipes and partitions the target over SSH; no installer clicks).
 
