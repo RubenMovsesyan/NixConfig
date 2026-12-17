@@ -36,6 +36,7 @@ Variants {
         }
 
         Clock {
+            screen: bar.modelData
             anchors.centerIn: parent
             anchors.horizontalCenterOffset: 2.5   // waybar: margin-left 5px
         }
@@ -49,6 +50,7 @@ Variants {
             spacing: 0
 
             Tray {}
+            BellIcon { Layout.rightMargin: 17 }
             BluetoothIcon { Layout.rightMargin: 17 }
             NetworkIcon { Layout.rightMargin: 13 }
             VolumeIcon { Layout.leftMargin: 7.5; Layout.rightMargin: 7.5 }

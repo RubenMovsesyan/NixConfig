@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Networking
 import Quickshell.Bluetooth
+import qs.status
 
 // Everything the network widget knows and can do, in one place, so the bar
 // icon and the popup (one of each per screen) share it. Most of it comes
@@ -117,7 +118,7 @@ Singleton {
             function onConnectionFailed(reason) {
                 const text = net.failureText[reason] ?? "Connection failed";
                 net.setFailure(modelData.name, text);
-                net.notify("Couldn't join " + modelData.name, text);
+                net.notify("󰖪", "Couldn't join " + modelData.name + ": " + text, true);
             }
         }
     }
@@ -305,13 +306,12 @@ Singleton {
         onExited: net.refreshTailscale()
     }
 
-    // ---- Notifications (notify-send, shown by mako) ----
+    // ---- Messages (the pill that slides out from the clock) ----
 
-    // Not while a popup is open: the change is already on screen there, and
-    // a notification would land on top of the popup.
-    function notify(summary, body) {
+    // Not while a popup is open: the change is already on screen there.
+    function notify(icon, text, warn) {
         if (viewers > 0) return;
-        Quickshell.execDetached(["notify-send", "-a", "Network", "-i", "network-wireless", summary, body ?? ""]);
+        Status.show(icon, text, warn);
     }
 
     // Wait until things settle after login before notifying, and wait a
@@ -335,11 +335,11 @@ Singleton {
         onTriggered: {
             const now = net.connectionName, before = net.lastNotified;
             if (now === before) return;
-            if (now === "") net.notify("Disconnected", "from " + before);
-            else net.notify("Connected", "to " + now);
+            if (now === "") net.notify("󰖪", "Disconnected from " + before);
+            else net.notify("󰖩", "Connected to " + now);
             net.lastNotified = now;
         }
     }
     onPortalChanged: if (notifyReady && portal)
-        notify("Sign-in needed", connectionName + " has a login page: click the network icon to open it.")
+        notify("󰖟", connectionName + " needs a sign-in: click the network icon", true)
 }

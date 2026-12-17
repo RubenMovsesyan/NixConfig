@@ -45,8 +45,9 @@ in
   home.packages = with pkgs; [
     quickshell # the bar and widgets (qs), home/config/quickshell
     foot # terminal
-    mako # notifications
-    libnotify # notify-send
+    # notifications: Quickshell itself (quickshell/notifications/)
+    libnotify # notify-send, to send one
+    sound-theme-freedesktop # notification sounds (picked in the audio panel)
     walker # launcher and menus
     elephant # walker's backend; also records clipboard history
     wtype # types text into windows (walker's emoji/symbol "type")

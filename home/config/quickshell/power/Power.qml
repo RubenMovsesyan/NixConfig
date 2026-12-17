@@ -6,6 +6,7 @@ import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import Quickshell.Services.UPower
+import qs.status
 
 // Everything the power icon, its popup and the OSD know and do: battery
 // (UPower), power profiles (power-profiles-daemon), charge limit (sysfs,
@@ -179,9 +180,11 @@ Singleton {
             notify("Battery critical: " + Math.round(percent) + "%", "Plug in now.", "critical");
         } else if (percent <= 20 && warned > 20) {
             warned = 20;
-            notify("Battery low: " + Math.round(percent) + "%", "Plug in soon.", "normal");
+            Status.show("󰂃", "Battery low: " + Math.round(percent) + "%", true);
         }
     }
+    // Critical battery is a real notification (it stays until dismissed);
+    // the rest are short messages from the clock (status/Status.qml).
     function notify(summary, body, urgency) {
         Quickshell.execDetached(["notify-send", "-a", "Power", "-u", urgency, "-i", "battery-caution", summary, body]);
     }
@@ -218,7 +221,7 @@ Singleton {
     Process {
         id: limitWriter
         onExited: code => {
-            if (code !== 0) power.notify("Couldn't change the charge limit", "No permission to write the battery's limit.", "normal");
+            if (code !== 0) Status.show("󰂃", "Couldn't change the charge limit (no permission)", true);
             power.readLimit();
         }
     }

@@ -2,8 +2,9 @@
 // itself, placement and closing are ui/BarPopup.qml's).
 //
 // Top to bottom: output (volume, Bluetooth mode, choose device), boost,
-// microphone (volume, live level, choose device), now playing, then the
-// apps playing sound last, in a box of fixed height, so apps starting and
+// microphone (volume, live level, choose device), now playing,
+// notification sounds (on/off, volume, which sounds), then the apps playing
+// sound last, in a box of fixed height, so apps starting and
 // stopping never move anything else.
 
 import QtQuick
@@ -11,6 +12,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Services.Mpris
 import qs
+import qs.notifications
 import qs.ui
 
 BarPopup {
@@ -237,6 +239,61 @@ BarPopup {
                         enabled: Audio.players.length > 1
                         cursorShape: Qt.PointingHandCursor
                         onClicked: Audio.nextPlayer()
+                    }
+                }
+            }
+        }
+    }
+
+    // -- Notification sounds (notifications/Notifs.qml plays them) --
+    Heading {
+        text: "Notification sounds"
+        showToggle: true
+        checked: Notifs.settings.sound
+        onToggled: on => Notifs.settings.sound = on
+    }
+    RowLayout {
+        visible: Notifs.settings.sound
+        Layout.fillWidth: true
+        spacing: 8
+        Label { text: "󰂚"; color: Theme.accent; Layout.preferredWidth: 18 }
+        Slider {
+            Layout.fillWidth: true
+            value: Notifs.settings.soundVolume
+            to: 1
+            step: 0.05
+            onMoved: v => Notifs.settings.soundVolume = v
+        }
+        Label { text: Math.round(Notifs.settings.soundVolume * 100) + "%"; Layout.preferredWidth: 36; horizontalAlignment: Text.AlignRight }
+        // Hear it at this volume.
+        Label {
+            text: "󰐊"
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Notifs.preview(Notifs.settings.soundNormal) }
+        }
+    }
+    Expander { id: soundChoice; visible: Notifs.settings.sound; title: "Which sounds…" }
+    Repeater {
+        // Picking one plays it.
+        model: soundChoice.expanded && Notifs.settings.sound
+            ? [{ k: "soundNormal", t: "Notifications" }, { k: "soundCritical", t: "Critical" }] : []
+        ColumnLayout {
+            id: choice
+            required property var modelData
+            Layout.fillWidth: true
+            Layout.leftMargin: 14
+            spacing: 4
+            Label { text: choice.modelData.t; opacity: 0.7 }
+            Flow {
+                Layout.fillWidth: true
+                spacing: 6
+                Repeater {
+                    model: Notifs.soundChoices
+                    PillButton {
+                        required property var modelData
+                        readonly property string setting: choice.modelData.k
+                        text: modelData.name
+                        highlighted: Notifs.settings[setting] === modelData.id
+                        onClicked: { Notifs.settings[setting] = modelData.id; Notifs.preview(modelData.id); }
                     }
                 }
             }

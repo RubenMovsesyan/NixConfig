@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
+import qs.status
 
 // Everything the Bluetooth widget knows and can do, shared by the bar icon
 // and the popup (one of each per screen). It all comes from BlueZ, Linux's
@@ -189,8 +190,7 @@ Singleton {
                     console.warn("Bluetooth: pairing with", d.name, "failed");
                     bt.setIn("pending", d.address, "");
                     bt.setIn("failures", d.address, "Pairing failed (is it in pairing mode?)");
-                    bt.notify("Couldn't pair " + d.name,
-                        "Put it in pairing mode and try again. If it shows or asks for a code, pair it once with bluetoothctl.");
+                    bt.notify("󰂲", "Couldn't pair " + d.name + ": is it in pairing mode?", true);
                 }
             }
             function onStateChanged() {
@@ -204,20 +204,20 @@ Singleton {
             }
             function onConnectedChanged() {
                 if (!bt.notifyReady) return;
-                bt.notify(d.connected ? "Connected" : "Disconnected", d.name);
+                bt.notify(d.connected ? "󰂱" : "󰂲", (d.connected ? "Connected: " : "Disconnected: ") + d.name);
                 lowNotified = false;
             }
             function onBatteryChanged() {
                 const b = bt.battery(d);
                 if (d.connected && b >= 0 && b < bt.lowBattery && !lowNotified) {
                     lowNotified = true;
-                    bt.notify("Low battery: " + d.name, b + "% left");
+                    bt.notify("󰥇", d.name + ": " + b + "% battery", true);
                 }
             }
         }
     }
 
-    // ---- Notifications (notify-send, shown by mako) ----
+    // ---- Messages (the pill that slides out from the clock) ----
 
     // Not right after login (devices reconnecting), and not while a popup
     // is open (the change is on screen already, and the notification would
@@ -225,8 +225,8 @@ Singleton {
     property bool notifyReady: false
     Timer { interval: 8000; running: true; onTriggered: bt.notifyReady = true }
 
-    function notify(summary, body) {
+    function notify(icon, text, warn) {
         if (viewers > 0) return;
-        Quickshell.execDetached(["notify-send", "-a", "Bluetooth", "-i", "bluetooth", summary, body ?? ""]);
+        Status.show(icon, text, warn);
     }
 }

@@ -343,7 +343,7 @@ JavaScript for logic. Reloads on save.
   5. One small example widget to prove it works.
 - **open**: which widgets first: bar (replacing waybar), system controls
   (Wi-Fi, Bluetooth, audio; replaces the TUI bindings and impala),
-  notifications (replacing mako), OSD (replacing swayosd: done), launcher/menus
+  notifications (replacing mako: done), OSD (replacing swayosd: done), launcher/menus
   (replacing walker), lock screen (hyprlock for now: done), greeter.
 - **reference**: Omarchy (4.6, on the desktop) moved from waybar to its own
   Quickshell shell (`/usr/share/omarchy/shell`: `shell.qml`, `Commons/`,
@@ -566,7 +566,7 @@ screensaver; the screen turns off when idle instead.
   password, then real), no reader (entry removed, walker doesn't list it,
   no fingerprint line on the lock screen).
 
-### Notifications (decided 2026-12-16: building)
+### Notifications (decided 2026-12-16: built)
 
 Replaces mako. Quickshell receives notifications itself
 (`Quickshell.Services.Notifications`); everything about showing and sorting
@@ -602,6 +602,19 @@ click focuses the sender's window, a replay of the last few as history.
       on/off, volume, the sound for normal and for critical ones (from the
       freedesktop sound theme). No sound when a popup isn't shown (quiet,
       mute, do-not-disturb).
+- **built**: `quickshell/notifications/` (Notifs: the service, history,
+  rules, do-not-disturb, sounds; Popups; NotificationCard; NotificationPanel),
+  `bar/BellIcon.qml`, `status/Status.qml` + the pill in `bar/Clock.qml`.
+  Keys: Super+, dismisses the newest popup, Super+Shift+, all of them (they
+  stay in the history), Super+Ctrl+, toggles do-not-disturb. Scripts:
+  `qs ipc call status message <icon> <text>` for a pill,
+  `qs ipc call notifications panel` for the panel.
+- **learned**: `notify-send -i name` arrives as the *image*
+  `image://icon/name`, not as the app icon. An IPC function can't be called
+  `show` (`qs ipc call x show` is qs's own subcommand). While the panel is
+  open no popups (they'd land behind it): the new one is in the list.
+  Quickshell only takes over notifications once mako is gone (one daemon
+  per session: log out and in after switching).
 
 ### Previous dotfiles (github.com/RubenMovsesyan/dotfiles)
 
@@ -793,7 +806,7 @@ Apple updates stay Apple's).
 - **refactor first** (cheaper the earlier it happens):
   - `home/` split into `home/common/` (zsh, starship, zoxide, fzf, bat, yazi,
     tmux, git, direnv, Neovim, btop, dotfiles command) and `home/linux/`
-    (desktop.nix: Hyprland, Quickshell, walker, mako, foot; GTK parts of
+    (desktop.nix: Hyprland, Quickshell, walker, foot; GTK parts of
     theme.nix; Wayland scripts in home/bin). Plus a small `home/darwin/`.
   - `darwin/` folder of nix-darwin modules (defaults, Homebrew casks, fonts).
   - `mkDarwin` next to `mkHost`; Mac machines are folders in `machines/` too.

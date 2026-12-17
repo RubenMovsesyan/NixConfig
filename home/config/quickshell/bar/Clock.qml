@@ -1,9 +1,15 @@
 // Day and time ("Tuesday 07:42 PM"). Click to switch to the date
 // ("15 December W51 2026") and back, like waybar's clock.
+//
+// Our own short messages (status/Status.qml: "Connected to TestNet") slide
+// out from under it to the right, stay a moment and slide back, on the bar
+// of the screen in use.
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import qs
+import qs.status
 
 Text {
     id: clock
@@ -36,5 +42,52 @@ Text {
     MouseArea {
         anchors.fill: parent
         onClicked: clock.showDate = !clock.showDate
+    }
+
+    // ---- The status pill ----
+    property var screen: null
+    readonly property bool here: screen?.name === (Hyprland.focusedMonitor?.name ?? screen?.name)
+
+    // A clipped strip starting at the clock's right edge: the pill moves in
+    // from its left side, so it seems to come out from under the clock.
+    Item {
+        x: clock.width + 6
+        anchors.verticalCenter: parent.verticalCenter
+        width: pill.width + 4
+        height: pill.height
+        clip: true
+        visible: clock.here && Status.current !== null
+
+        Rectangle {
+            id: pill
+            x: Status.shown ? 0 : -width - 8
+            Behavior on x { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+            opacity: Status.shown ? 1 : 0.3
+            Behavior on opacity { NumberAnimation { duration: 320 } }
+            width: row.implicitWidth + 20
+            height: 20
+            radius: 10
+            color: Theme.surface
+            border.color: Status.current?.warn ? Theme.warm : Theme.surface
+            border.width: 1
+
+            Row {
+                id: row
+                anchors.centerIn: parent
+                spacing: 6
+                Text {
+                    text: Status.current?.icon ?? ""
+                    color: Status.current?.warn ? Theme.warm : Theme.accent
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+                }
+                Text {
+                    text: Status.current?.text ?? ""
+                    color: Theme.foreground
+                    font.family: Theme.font
+                    font.pixelSize: Theme.fontSize
+                }
+            }
+        }
     }
 }

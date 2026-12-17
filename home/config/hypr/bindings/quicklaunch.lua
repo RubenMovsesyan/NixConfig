@@ -16,5 +16,6 @@ hl.bind("SUPER + CTRL + V",     hl.dsp.exec_cmd("walker -m clipboard"),         
 hl.bind("SUPER + CTRL + P",     hl.dsp.exec_cmd("hyprshot -m region --clipboard-only"), {})
 
 -- Notifications
-hl.bind("SUPER + comma",         hl.dsp.exec_cmd("makoctl dismiss"),       {})
-hl.bind("SUPER + SHIFT + comma", hl.dsp.exec_cmd("makoctl dismiss --all"), {})
+hl.bind("SUPER + comma",         hl.dsp.exec_cmd("qs ipc call notifications dismiss"),    {}) -- newest popup
+hl.bind("SUPER + SHIFT + comma", hl.dsp.exec_cmd("qs ipc call notifications dismissAll"), {}) -- all popups (kept in the history)
+hl.bind("SUPER + CTRL + comma",  hl.dsp.exec_cmd("qs ipc call notifications toggleDnd"),  {}) -- do not disturb

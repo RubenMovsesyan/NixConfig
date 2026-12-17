@@ -6,8 +6,8 @@ ON_TEMP=4000
 
 if pgrep -x hyprsunset > /dev/null; then
     killall hyprsunset
-    notify-send "☀️ Daylight screen temperature"
+    qs ipc call status message "󰖨" "Night light off"
 else
     setsid hyprsunset -t "$ON_TEMP" &>/dev/null &
-    notify-send "🌙 Nightlight screen temperature"
+    qs ipc call status message "󰖔" "Night light on"
 fi

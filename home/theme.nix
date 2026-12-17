@@ -7,12 +7,6 @@ let
   theme = config.my.theme;
   dir = "themes/${theme}"; # inside home/, for `live`
 
-  # builtins.readFile reads a file at build time; builtins.replaceStrings
-  # swaps placeholders: (list of what to find) (list of replacements) text.
-  makoColors = lib.removeSuffix "\n" (builtins.readFile ./${dir}/mako/colors);
-  criticalBorder = lib.findFirst (lib.hasPrefix "border-color=") ""
-    (lib.splitString "\n" makoColors);
-
   # The theme's colors as { background = "#0d0b05"; accent = ...; }, read from
   # its waybar/theme.css lines like `@define-color accent #c9900f;`.
   # builtins.match returns the regex groups as a list, or null if no match.
@@ -45,11 +39,9 @@ in
       "gtk-4.0/settings.ini".source = live "${dir}/gtk/settings.ini";
       "walker/themes/${theme}".source = live "${dir}/walker";
 
-      # These two need the theme filled in, so they are generated.
-      "mako/config".text = builtins.replaceStrings
-        [ "@COLORS@" "@CRITICAL_BORDER@" ]
-        [ makoColors criticalBorder ]
-        (builtins.readFile ./config/mako/config.in);
+      # This one needs the theme filled in, so it is generated.
+      # builtins.replaceStrings swaps placeholders:
+      # (list of what to find) (list of replacements) text.
       "walker/config.toml".text = builtins.replaceStrings
         [ "@THEME@" ] [ theme ]
         (builtins.readFile ./config/walker/config.toml.in);
