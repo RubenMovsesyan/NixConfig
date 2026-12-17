@@ -649,6 +649,16 @@ per-laptop hardware fixes (facter covers them).
      mount read-write. **learned**: `hyprctl binds` doesn't show the command
      of a Lua binding (check with `hyprctl binds -j`: modmask + key).
   3. a graphical file manager (Omarchy: Nautilus, Super+Shift+F).
+     **done** (2026-12-17): Nautilus, Super+Shift+F, grid view by default;
+     File Roller for archives, video thumbnails (ffmpegthumbnailer; PDF
+     thumbnails come with the PDF viewer), right-click "Open Foot Here".
+     Considered: Omarchy's own Files (folio: MIT, C++/Qt, not in nixpkgs,
+     would need our own derivation + its colors.toml from our theme),
+     Thunar, Nemo, Dolphin. Bookmarks: Nix writes the list once and
+     Nautilus can change it, none yet.
+     **open**: the home folder's layout (which standard folders: Documents,
+     Pictures, Music, Videos, ...; xdg.userDirs) and the sidebar bookmarks
+     that go with it. Today's folders are temporary.
   4. default apps: what opens PDFs, images, video, links, folders.
 - **next**:
   5. screenshots: full / window / region, saved to ~/Pictures, annotate

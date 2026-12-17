@@ -33,6 +33,15 @@ in
   # login only on machines with a reader (quickshell/fingerprint/). The
   # folder must exist before elephant (walker's indexer) starts: it only
   # watches folders that were there when it started.
+  # Nautilus: folders as a grid of icons and thumbnails (Ctrl+1 / Ctrl+2
+  # switch per folder). dconf is GNOME's settings store; Home Manager writes
+  # these keys at every switch, so a change made in Nautilus' own settings
+  # lasts until the next switch.
+  dconf.settings."org/gnome/nautilus/preferences".default-folder-viewer = "icon-view";
+  # Sidebar bookmarks (decided 2026-12-17): Nix would write the list once,
+  # when there is none, and Nautilus can change it after that. None yet:
+  # the home folder's layout is still open (NOTES.md).
+
   # "Drives" in the launcher: opens the drives popup (Super+Ctrl+D too).
   # Home Manager writes it as ~/.local/share/applications/drives.desktop.
   xdg.desktopEntries.drives = {
