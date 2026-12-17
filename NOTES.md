@@ -609,6 +609,9 @@ click focuses the sender's window, a replay of the last few as history.
   stay in the history), Super+Ctrl+, toggles do-not-disturb. Scripts:
   `qs ipc call status message <icon> <text>` for a pill,
   `qs ipc call notifications panel` for the panel.
+- **later**: a bouncier slide for the clock pill (`bar/Clock.qml`, now
+  OutCubic 320 ms; e.g. OutBack with overshoot), maybe as part of the theme
+  (animation style per theme), decided together with the theme work.
 - **learned**: `notify-send -i name` arrives as the *image*
   `image://icon/name`, not as the app icon. An IPC function can't be called
   `show` (`qs ipc call x show` is qs's own subcommand). While the panel is
