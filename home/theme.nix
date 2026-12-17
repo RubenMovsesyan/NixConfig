@@ -62,6 +62,36 @@ in
     # builtins.toJSON turns a Nix value into JSON text.
     xdg.dataFile."my-theme/colors.json".text = builtins.toJSON colors;
 
+    # Zathura (the PDF viewer, home/apps.nix) in the theme's colors. `with
+    # colors;` makes background, accent, ... usable without `colors.` in
+    # front. Pages stay as they are; Ctrl+R recolors them to these too.
+    programs.zathura.options = with colors; {
+      default-bg = background;
+      default-fg = foreground;
+      statusbar-bg = surface;
+      statusbar-fg = foreground;
+      inputbar-bg = background;
+      inputbar-fg = foreground;
+      notification-bg = surface;
+      notification-fg = foreground;
+      notification-error-bg = red;
+      notification-error-fg = background;
+      notification-warning-bg = warm;
+      notification-warning-fg = background;
+      highlight-color = accent; # search matches
+      highlight-active-color = warm;
+      completion-bg = surface;
+      completion-fg = foreground;
+      completion-highlight-bg = accent;
+      completion-highlight-fg = background;
+      index-bg = background;
+      index-fg = foreground;
+      index-active-bg = accent;
+      index-active-fg = background;
+      recolor-lightcolor = background;
+      recolor-darkcolor = foreground;
+    };
+
     # Dark or light for GTK4/libadwaita apps, from the theme's gtk settings.
     dconf.settings."org/gnome/desktop/interface".color-scheme =
       if lib.hasInfix "gtk-application-prefer-dark-theme=1"

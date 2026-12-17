@@ -660,6 +660,17 @@ per-laptop hardware fixes (facter covers them).
      Pictures, Music, Videos, ...; xdg.userDirs) and the sidebar bookmarks
      that go with it. Today's folders are temporary.
   4. default apps: what opens PDFs, images, video, links, folders.
+     **done** (2026-12-17, `home/apps.nix`): folders Nautilus, PDFs/ebooks
+     Zathura (theme colors from theme.nix; Ctrl+R recolors pages), images
+     Loupe, video + music mpv (with uosc controls and thumbfast previews),
+     text/code Neovim in foot (our own nvim.desktop in ~/.local/share/
+     applications replaces Neovim's terminal-only one), archives File
+     Roller, web Zen. The table (mimeapps.list) is written by Nix:
+     "Always use" in apps can't change it. Omarchy: omaview (its own) for
+     images/media, Papers for PDFs. No PDF thumbnails in Nautilus (Zathura
+     has no thumbnailer). **later**: email (mailto:) links.
+     **learned**: the VM has no GPU and mpv refuses software rendering:
+     shows its idle screen; `mpv --gpu-sw` plays (real hardware is fine).
 - **next**:
   5. screenshots: full / window / region, saved to ~/Pictures, annotate
      (satty), a "saved" pill that opens it.

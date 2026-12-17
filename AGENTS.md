@@ -28,6 +28,7 @@ modules/                     NixOS (system-wide). default.nix lists them all.
 
 home/                        Home Manager (my user). default.nix lists them all.
   shell.nix dev.nix git.nix theme.nix desktop.nix scripts.nix
+  apps.nix                   viewers/players + which app opens what (mimeapps)
   config/                    plain config files, linked LIVE into ~/.config
     quickshell/              the bar and widgets (QML): shell.qml, Theme.qml
                              (colors from theme.nix's colors.json), bar/,

@@ -18,6 +18,7 @@
     ./theme.nix
     ./scripts.nix
     ./desktop.nix
+    ./apps.nix
   ];
 
   options.my.dotfiles.repo = lib.mkOption {
