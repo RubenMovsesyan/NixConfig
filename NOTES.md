@@ -566,6 +566,43 @@ screensaver; the screen turns off when idle instead.
   password, then real), no reader (entry removed, walker doesn't list it,
   no fingerprint line on the lock screen).
 
+### Notifications (decided 2026-12-16: building)
+
+Replaces mako. Quickshell receives notifications itself
+(`Quickshell.Services.Notifications`); everything about showing and sorting
+them is ours. Omarchy's version (read for ideas, ours written from scratch):
+stacks per app, duplicate merging, steps aside under fullscreen,
+do-not-disturb, keyboard control, copy buttons for verification codes,
+click focuses the sender's window, a replay of the last few as history.
+
+- **decided** (all of 1-11, plus 12 and 13 changed):
+  1. popups in our style, top-right on the monitor in use, stacked per app.
+  2. buttons (actions), images, progress bars, reply from the popup.
+  3. click: the app's own default action, else focus its window; copy
+     buttons for verification codes, open buttons for links.
+  4. the organizer: a bell icon on the bar opens a panel with the history
+     grouped by app, newest first; unread count on the bell.
+  5. search, and filters (all, unread, today, pinned).
+  6. pin, snooze (15 min, 1 h, 3 h, tomorrow morning), clear one / an app /
+     all (pinned stay).
+  7. history kept across reboots for 7 days (pinned: until unpinned).
+  8. per-app rules, set from the panel: show, digest, quiet (history only),
+     mute (dropped); "important" gets through do-not-disturb.
+  9. do-not-disturb: by hand (bell, right-click), automatically while
+     something is fullscreen, while sharing the screen, on a schedule;
+     afterwards one "N while quiet" card.
+  10. digest: an app set to digest shows one card that counts up ("12 new")
+      instead of a popup per message, and sounds at most once a minute.
+  11. rules and settings saved (`~/.local/state/quickshell/notifications.json`).
+  12. **our own messages** (Wi-Fi connected/disconnected, Bluetooth, battery
+      low, night light, ...) are not notifications: a small pill slides out
+      from under the clock on the bar to its right, stays a moment and slides
+      back. Not in the history. (Critical battery stays a real notification.)
+  13. **notification sounds** for every notification, set in the audio panel:
+      on/off, volume, the sound for normal and for critical ones (from the
+      freedesktop sound theme). No sound when a popup isn't shown (quiet,
+      mute, do-not-disturb).
+
 ### Previous dotfiles (github.com/RubenMovsesyan/dotfiles)
 
 chezmoi-based, for macOS/Arch/Ubuntu/Fedora. What carries over, and what Nix
