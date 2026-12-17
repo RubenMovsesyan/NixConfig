@@ -33,6 +33,16 @@ in
   # login only on machines with a reader (quickshell/fingerprint/). The
   # folder must exist before elephant (walker's indexer) starts: it only
   # watches folders that were there when it started.
+  # "Drives" in the launcher: opens the drives popup (Super+Ctrl+D too).
+  # Home Manager writes it as ~/.local/share/applications/drives.desktop.
+  xdg.desktopEntries.drives = {
+    name = "Drives";
+    comment = "USB drives and SD cards: mount, open, eject";
+    exec = "qs ipc call drives toggle";
+    icon = "drive-removable-media";
+    categories = [ "System" ];
+  };
+
   home.activation.userApplications = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     run mkdir -p "$HOME/.local/share/applications"
   '';

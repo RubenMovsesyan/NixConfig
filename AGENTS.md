@@ -40,7 +40,8 @@ home/                        Home Manager (my user). default.nix lists them all.
                              notifications/ (the notification service:
                              popups, history panel behind the bar's bell,
                              app rules, do-not-disturb, sounds), status/
-                             (our own short messages: a pill from the clock)
+                             (our own short messages: a pill from the clock),
+                             drives/ (removable drives: mount, open, eject)
   themes/<name>/             per-app theme files (no wallpapers: see NOTES.md)
   bin/                       my scripts, linked live into ~/.local/bin
   dotfiles.sh                the `dotfiles` command (edit/save/revert)

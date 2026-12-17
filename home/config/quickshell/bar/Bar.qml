@@ -50,6 +50,7 @@ Variants {
             spacing: 0
 
             Tray {}
+            DriveIcon { Layout.rightMargin: 17 }
             BellIcon { Layout.rightMargin: 17 }
             BluetoothIcon { Layout.rightMargin: 17 }
             NetworkIcon { Layout.rightMargin: 13 }

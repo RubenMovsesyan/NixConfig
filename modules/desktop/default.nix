@@ -53,9 +53,22 @@
   # console login we use. A fingerprint can't unlock it (no password to hand
   # over): then the first app that needs it asks once.
   security.pam.services.login.enableGnomeKeyring = true;
+  # So the console login asks for the password, not a finger (a fingerprint
+  # would leave the keyring locked). The lock screen, sudo and polkit
+  # prompts still take a finger.
+  security.pam.services.login.fprintAuth = false;
   # "Passwords and Keys": see and delete what apps saved.
   programs.seahorse.enable = true;
   # No SSH agent: the SSH key has no passphrase (decided 2026-12-16).
+
+  # Removable drives. udisks2 (on by default in NixOS, written here to say
+  # so) mounts them without root: polkit lets the user at the screen mount
+  # removable drives. Nothing mounts by itself: the bar's drive icon does it
+  # (home/config/quickshell/drives/).
+  services.udisks2.enable = true;
+  # gvfs: the trash for apps and file managers, and drives / phones /
+  # network shares in a file manager's sidebar.
+  services.gvfs.enable = true;
 
   # Tell Electron/Chromium apps (Discord, ...) to use Wayland directly.
   environment.sessionVariables.NIXOS_OZONE_WL = "1";

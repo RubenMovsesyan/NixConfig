@@ -10,6 +10,7 @@ hl.bind("SUPER + CTRL + ALT + SPACE",   hl.dsp.exec_cmd("walker -m unicode"), {}
 -- Utility launchers
 hl.bind("SUPER + CTRL + N",     hl.dsp.exec_cmd("nightlight.sh"),                              {})
 hl.bind("SUPER + Escape",       hl.dsp.exec_cmd("power-menu-walker"),                          {})
+hl.bind("SUPER + CTRL + D",     hl.dsp.exec_cmd("qs ipc call drives toggle"), {}) -- drives popup
 hl.bind("SUPER + CTRL + L",     hl.dsp.exec_cmd("loginctl lock-session"),                      {}) -- lock (hyprlock, via hypridle)
 -- Clipboard history (walker's clipboard provider; elephant records it)
 hl.bind("SUPER + CTRL + V",     hl.dsp.exec_cmd("walker -m clipboard"),                        {})

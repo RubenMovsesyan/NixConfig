@@ -82,6 +82,9 @@ Text {
                     font.pixelSize: Theme.fontSize
                 }
                 Text {
+                    // Long ones end in "…" rather than run over the bar's icons.
+                    width: Math.min(implicitWidth, 340)
+                    elide: Text.ElideRight
                     text: Status.current?.text ?? ""
                     color: Theme.foreground
                     font.family: Theme.font

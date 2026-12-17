@@ -636,6 +636,18 @@ per-laptop hardware fixes (facter covers them).
      Keys") to see them; no SSH agent (the key has no passphrase). A
      fingerprint login leaves it locked: the first app asks once.
   2. USB drives, phones (MTP) and trash: udisks2 + gvfs, a pill on plug-in.
+     **done** (2026-12-17): nothing mounts by itself. A drive icon on the
+     bar appears while a removable drive is plugged in (accent while one is
+     mounted); its popup (also Super+Ctrl+D, "Drives" in the launcher)
+     lists drives: Mount (then opens it), Open, Unmount, Eject (unmount all
+     + power off, "safe to remove" pill); "in use" explained when unmounting
+     fails. gvfs gives apps the trash. Console login is password-only now
+     (so the keyring unlocks; the finger still works everywhere else).
+     **later, maybe**: "always mount this drive" for trusted drives; phones
+     over MTP; network shares (SMB, sftp://, logins in the keyring);
+     encrypted (LUKS) drives asking for their password; check NTFS/exFAT
+     mount read-write. **learned**: `hyprctl binds` doesn't show the command
+     of a Lua binding (check with `hyprctl binds -j`: modmask + key).
   3. a graphical file manager (Omarchy: Nautilus, Super+Shift+F).
   4. default apps: what opens PDFs, images, video, links, folders.
 - **next**:
