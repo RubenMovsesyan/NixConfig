@@ -34,7 +34,9 @@ home/                        Home Manager (my user). default.nix lists them all.
                              ui/ (shared popup window + controls),
                              network/, bluetooth/, audio/, power/ (popup +
                              shared state: Net, Bt, Audio, Power), osd/ (volume and
-                             brightness popup; media keys call `qs ipc`)
+                             brightness popup; media keys call `qs ipc`),
+                             fingerprint/ (Fingerprints dialog, a normal window;
+                             its launcher entry only where there's a reader)
   themes/<name>/             per-app theme files (no wallpapers: see NOTES.md)
   bin/                       my scripts, linked live into ~/.local/bin
   dotfiles.sh                the `dotfiles` command (edit/save/revert)
@@ -85,8 +87,9 @@ templates/{cpp,python,rust}  project environment templates (nix flake init -t)
   The VM mounts this repo at `/mnt/nixconfig`, so live dotfiles work there and
   edits made in the VM land in the repo. It also has simulated Wi-Fi (fake
   access points in their own network namespace), a sound card plus a
-  second virtual output, a fake battery (test_power), and simulated Bluetooth
-  (BlueZ's btvirt controllers) for the bar's widgets.
+  second virtual output, a fake battery (test_power), simulated Bluetooth
+  (BlueZ's btvirt controllers) and a simulated fingerprint reader
+  (libfprint's virtual device, `fp-virtual`) for the bar's widgets.
 - **`system.stateVersion` / `home.stateVersion` are never bumped.**
 
 ## Workflow

@@ -26,6 +26,10 @@ captive portal). And simulated Bluetooth: virtual controllers "Test Headset"
 and "Test Mouse" (one of the three becomes the VM's own Bluetooth, so one of
 them doesn't show up as a device). For the audio widget it has a sound card
 (speaker + mic, playing into nothing) and a second output, "Test Speakers".
+For fingerprints (lock screen, Fingerprints dialog), a simulated reader
+that needs 5 touches to enroll: `sudo fp-virtual SCAN finger1` is a touch
+with finger "finger1" (a test matches when it's the name that was
+enrolled), `sudo fp-virtual RETRY 2` a "not centered" touch.
 For the power widget, a fake battery and chargers (the kernel's
 `test_power`): change them with e.g.
 `echo 15 | sudo tee /sys/module/test_power/parameters/battery_capacity`
@@ -66,8 +70,8 @@ Secure Boot off).
    `nix shell nixpkgs#efibootmgr`) shows them; put Limine's number first
    with `sudo efibootmgr -o <limine>,<the others...>`.
 4. After the reboot: commit `machines/<hostname>/` and `git push`.
-5. If it has a fingerprint reader: `fprintd-enroll` (at the machine itself,
-   not over SSH), then a touch unlocks the lock screen (Super+Ctrl+L).
+5. If it has a fingerprint reader: open "Fingerprints" from the launcher
+   (Super+Space) and add a finger; then a touch unlocks the lock screen.
 
 ### By hand from the minimal ISO
 

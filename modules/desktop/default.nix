@@ -26,6 +26,12 @@
   # and then typing a password would wait for the reader first.
   security.pam.services.hyprlock.fprintAuth = false;
 
+  # Polkit agent: the password dialog when an app asks for admin rights
+  # (enrolling a fingerprint, mounting a disk, ...). Soteria, a small GTK
+  # one, run as a systemd user service. hyprpolkitagent 0.2.0 crashed
+  # whenever it opened its dialog (in its toolkit, hyprtoolkit).
+  security.soteria.enable = true;
+
   # Tell Electron/Chromium apps (Discord, ...) to use Wayland directly.
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
 }

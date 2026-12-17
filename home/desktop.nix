@@ -29,8 +29,16 @@ in
     [ -e "$qmlls_ini" ] || run touch "$qmlls_ini"
   '';
 
-  # Polkit agent: the password dialog when an app asks for admin rights.
-  services.hyprpolkitagent.enable = true;
+  # The "Fingerprints" launcher entry isn't here: Quickshell writes it at
+  # login only on machines with a reader (quickshell/fingerprint/). The
+  # folder must exist before elephant (walker's indexer) starts: it only
+  # watches folders that were there when it started.
+  home.activation.userApplications = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    run mkdir -p "$HOME/.local/share/applications"
+  '';
+
+  # Polkit agent (the password dialog when an app asks for admin rights):
+  # Soteria, in modules/desktop/default.nix.
 
   # Started by Hyprland itself (home/config/hypr/autostart.lua) or by key
   # bindings. Quickshell may replace several of these later.

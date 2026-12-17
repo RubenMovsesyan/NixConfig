@@ -12,6 +12,14 @@ hl.window_rule({
     size   = "40% 60%",
 })
 
+-- Quickshell's dialogs (normal windows, app id org.quickshell)
+hl.window_rule({
+    name   = "quickshell_fingerprints",
+    match  = { class = "org.quickshell", title = "Fingerprints" },
+    float  = true,
+    center = true,
+})
+
 hl.window_rule({
     name   = "floating_tui",
     match  = { class = "floating-tui-.*" },

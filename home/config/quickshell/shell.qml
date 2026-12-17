@@ -7,6 +7,7 @@
 
 import Quickshell
 import qs.bar
+import qs.fingerprint
 import qs.osd
 
 // This folder is linked live into ~/.config/quickshell: save a file and
@@ -21,4 +22,5 @@ import qs.osd
 ShellRoot {
     Bar {}
     Osd {}     // volume / brightness popup (osd/Osd.qml)
+    FingerprintDialog {}   // `qs ipc call fingerprint open` (fingerprint/)
 }

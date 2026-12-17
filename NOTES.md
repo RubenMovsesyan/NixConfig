@@ -498,8 +498,8 @@ screensaver; the screen turns off when idle instead.
     live `home/config/hypr/hyprlock.conf` sources.
   - fingerprint and password at the same time (hyprlock reads the reader
     itself; its PAM entry is password-only so typing doesn't wait for the
-    reader). Enroll a finger at the machine: `fprintd-enroll`. The laptop's
-    reader shows up in fprintd.
+    reader). Enroll a finger with the Fingerprints dialog (below). The
+    laptop's reader shows up in fprintd.
   - started by: Super+Ctrl+L, "Lock" in the power popup and in the power
     menu (Super+Escape), the "lock after" idle time (default 5 min on
     battery, 10 min plugged in, with a 5 s grace: a key press right after
@@ -520,6 +520,43 @@ screensaver; the screen turns off when idle instead.
   restore. Not in the VM: the Super+Ctrl+L key itself (QEMU doesn't send
   the combo; the command works), fingerprint, waking from suspend (QEMU's
   display doesn't come back).
+
+### Fingerprints dialog (built 2026-12-16)
+
+- **decided**: a Quickshell dialog to add, test and remove fingerprints,
+  opened from the launcher ("Fingerprints"). The launcher entry exists only
+  on machines with a reader.
+- **built** (`home/config/quickshell/fingerprint/`):
+  - left and right hand, five fingers each: Add, or Test + Remove (asks
+    "Sure?"); Remove all. Adding shows one dot per touch the reader needs
+    and what to do next ("not centered, touch again"). Uses fprintd's own
+    commands (fprintd-list/-enroll/-verify/-delete; `stdbuf -oL` so their
+    output arrives line by line).
+  - a normal floating window (Hyprland rule in `hypr/windows.lua`), not a
+    layer like the bar popups, so the password prompt can come up on top
+    of it and take the keyboard.
+  - adding and removing ask for your password (fprintd's rule; each
+    command asks again). Otherwise someone at your unlocked machine could
+    add their own finger.
+  - the launcher entry: Quickshell writes
+    `~/.local/share/applications/fingerprints.desktop` at login when fprintd
+    finds a reader and deletes it otherwise (Nix builds before seeing the
+    hardware). Home Manager creates that folder, because elephant only
+    watches folders that existed when it started.
+- **polkit agent**: hyprpolkitagent 0.2.0 crashed whenever it opened its
+  password window (in hyprtoolkit), on the laptop too, so nothing could ask
+  for an admin password. Replaced by Soteria (`security.soteria`, a small
+  GTK agent). Soteria needs XDG_SESSION_ID in systemd's user environment:
+  the login shell imports it before starting Hyprland.
+  - **later, maybe**: our own polkit agent in Quickshell (it has a polkit
+    module), so the password prompt matches the desktop.
+- **notes from building**: no String.matchAll in Quickshell's JavaScript.
+  A floating window keeps the size it first opened with, so the dialog's
+  size is fixed. Quickshell's 0.3.2 FloatingWindow app id is org.quickshell.
+  VM-tested with libfprint's virtual reader: enroll (with a retry), test
+  match / no match, unlock hyprlock with the finger, remove (cancelled
+  password, then real), no reader (entry removed, walker doesn't list it,
+  no fingerprint line on the lock screen).
 
 ### Previous dotfiles (github.com/RubenMovsesyan/dotfiles)
 

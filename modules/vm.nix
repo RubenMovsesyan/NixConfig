@@ -181,5 +181,24 @@ in
         }
       ];
     };
+
+    # A simulated fingerprint reader (libfprint's virtual device, the one
+    # fprintd's own tests use), for the lock screen and the Fingerprints
+    # dialog. fprintd listens on a socket for what the "finger" does:
+    #   sudo fp-virtual SCAN finger1    touch with finger "finger1" (one
+    #                                   touch per enroll step; a test matches
+    #                                   when it's the same name as enrolled)
+    #   sudo fp-virtual SCAN other      a finger that isn't enrolled
+    #   sudo fp-virtual RETRY 0         "didn't catch that" (1 too short,
+    #                                   2 not centered, 3 lift and retry)
+    # It needs 5 touches to enroll. ProtectSystem=strict in fprintd's unit
+    # makes /run read-only for it, so it gets its own folder there.
+    systemd.services.fprintd.environment.FP_VIRTUAL_DEVICE = "/run/fprintd-virtual/sock";
+    systemd.services.fprintd.serviceConfig.RuntimeDirectory = "fprintd-virtual";
+    environment.systemPackages = [
+      (pkgs.writeShellScriptBin "fp-virtual" ''
+        printf '%s' "$*" | ${pkgs.socat}/bin/socat - UNIX-CONNECT:/run/fprintd-virtual/sock
+      '')
+    ];
   };
 }

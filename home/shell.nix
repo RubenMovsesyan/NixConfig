@@ -38,6 +38,9 @@
     # Any other console stays a plain shell, as a fallback.
     profileExtra = ''
       if [ -z "$WAYLAND_DISPLAY" ] && [ "$XDG_VTNR" = 1 ] && command -v start-hyprland >/dev/null; then
+        # Tell systemd's user services which login session this is (the
+        # polkit agent, Soteria, needs it to register for this session).
+        systemctl --user import-environment XDG_SESSION_ID
         exec start-hyprland
       fi
     '';
