@@ -631,6 +631,10 @@ per-laptop hardware fixes (facter covers them).
 
 - **now** (one at a time, each decided together first):
   1. keyring: app passwords and logins remembered, unlocked at login.
+     **done** (2026-12-17): gnome-keyring (what Omarchy uses), unlocked by
+     the console login's password through PAM; Seahorse ("Passwords and
+     Keys") to see them; no SSH agent (the key has no passphrase). A
+     fingerprint login leaves it locked: the first app asks once.
   2. USB drives, phones (MTP) and trash: udisks2 + gvfs, a pill on plug-in.
   3. a graphical file manager (Omarchy: Nautilus, Super+Shift+F).
   4. default apps: what opens PDFs, images, video, links, folders.

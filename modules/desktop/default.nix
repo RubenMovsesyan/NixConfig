@@ -43,6 +43,20 @@
     wants = lib.mkForce [ ];
   };
 
+  # Keyring: where apps keep their passwords and logins (browsers, VS Code,
+  # git credential helpers, ...). Apps ask for them over D-Bus (the "Secret
+  # Service" API); gnome-keyring answers and keeps them in an encrypted file
+  # in ~/.local/share/keyrings, encrypted with the login password.
+  services.gnome.gnome-keyring.enable = true;
+  # PAM (the steps every login runs) hands the password typed at login to
+  # the keyring, which unlocks it: no second prompt. `login` is the text
+  # console login we use. A fingerprint can't unlock it (no password to hand
+  # over): then the first app that needs it asks once.
+  security.pam.services.login.enableGnomeKeyring = true;
+  # "Passwords and Keys": see and delete what apps saved.
+  programs.seahorse.enable = true;
+  # No SSH agent: the SSH key has no passphrase (decided 2026-12-16).
+
   # Tell Electron/Chromium apps (Discord, ...) to use Wayland directly.
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
 }
