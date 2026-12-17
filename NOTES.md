@@ -547,7 +547,10 @@ screensaver; the screen turns off when idle instead.
   password window (in hyprtoolkit), on the laptop too, so nothing could ask
   for an admin password. Replaced by Soteria (`security.soteria`, a small
   GTK agent). Soteria needs XDG_SESSION_ID in systemd's user environment:
-  the login shell imports it before starting Hyprland.
+  the login shell imports it before starting Hyprland. Its service is tied
+  to the desktop session (`partOf`): without that, at logout it crashed
+  with Hyprland, was restarted in the ended session until systemd gave up,
+  and there was no password prompt after logging back in.
   - **later, maybe**: our own polkit agent in Quickshell (it has a polkit
     module), so the password prompt matches the desktop.
 - **notes from building**: no String.matchAll in Quickshell's JavaScript.

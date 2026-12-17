@@ -31,6 +31,10 @@
   # one, run as a systemd user service. hyprpolkitagent 0.2.0 crashed
   # whenever it opened its dialog (in its toolkit, hyprtoolkit).
   security.soteria.enable = true;
+  # Stop it with the desktop session (partOf). Otherwise, at logout it
+  # loses Hyprland, crashes, is restarted in the ended session five times in
+  # a row, and systemd gives up: no password prompts after logging back in.
+  systemd.user.services.polkit-soteria.partOf = [ "graphical-session.target" ];
 
   # Tell Electron/Chromium apps (Discord, ...) to use Wayland directly.
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
