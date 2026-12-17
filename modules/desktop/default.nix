@@ -1,6 +1,6 @@
 # The desktop: Hyprland + Quickshell, started from the console login on tty1
 # (see home/shell.nix). The desktop's own config files are in home/desktop.nix.
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   imports = [
@@ -31,10 +31,17 @@
   # one, run as a systemd user service. hyprpolkitagent 0.2.0 crashed
   # whenever it opened its dialog (in its toolkit, hyprtoolkit).
   security.soteria.enable = true;
-  # Stop it with the desktop session (partOf). Otherwise, at logout it
-  # loses Hyprland, crashes, is restarted in the ended session five times in
-  # a row, and systemd gives up: no password prompts after logging back in.
-  systemd.user.services.polkit-soteria.partOf = [ "graphical-session.target" ];
+  # Tied to the desktop session: stopped with it (partOf), and never the
+  # one to start it (the module's `wants` removed; mkForce replaces the
+  # module's value instead of adding to it). Without this, at logout it
+  # crashed with Hyprland, its restart switched the session target back on
+  # with no desktop running, which started hypridle with no Hyprland
+  # (it gave up: no locking), and itself in the ended session (no password
+  # prompts) after logging back in.
+  systemd.user.services.polkit-soteria = {
+    partOf = [ "graphical-session.target" ];
+    wants = lib.mkForce [ ];
+  };
 
   # Tell Electron/Chromium apps (Discord, ...) to use Wayland directly.
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
