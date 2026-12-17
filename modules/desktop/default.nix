@@ -16,8 +16,15 @@
   # GTK file picker etc. for apps that ask the portal for one.
   xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
 
-  # Lock screen (hyprlock needs a PAM entry to check the password).
+  # Lock screen (hyprlock needs a PAM entry to check the password). This
+  # also turns on hypridle as a systemd user service, which we use only to
+  # lock before sleep (home/config/hypr/hypridle.conf).
   programs.hyprlock.enable = true;
+  # hyprlock reads the fingerprint reader itself, at the same time as the
+  # password field. Its PAM entry must check the password only: with
+  # fprintd on, NixOS adds the fingerprint to every PAM entry by default,
+  # and then typing a password would wait for the reader first.
+  security.pam.services.hyprlock.fprintAuth = false;
 
   # Tell Electron/Chromium apps (Discord, ...) to use Wayland directly.
   environment.sessionVariables.NIXOS_OZONE_WL = "1";

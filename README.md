@@ -66,6 +66,8 @@ Secure Boot off).
    `nix shell nixpkgs#efibootmgr`) shows them; put Limine's number first
    with `sudo efibootmgr -o <limine>,<the others...>`.
 4. After the reboot: commit `machines/<hostname>/` and `git push`.
+5. If it has a fingerprint reader: `fprintd-enroll` (at the machine itself,
+   not over SSH), then a touch unlocks the lock screen (Super+Ctrl+L).
 
 ### By hand from the minimal ISO
 

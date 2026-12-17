@@ -317,7 +317,7 @@ BarPopup {
         Repeater {
             model: [
                 { kind: "dim", name: "Dim screen" },
-                { kind: "lock", name: "Lock (later)" },
+                { kind: "lock", name: "Lock" },
                 { kind: "screenOff", name: "Screen off" },
                 { kind: "suspend", name: "Suspend" },
             ]
@@ -328,7 +328,7 @@ BarPopup {
                 Layout.column: 0
                 Layout.fillWidth: true
                 text: modelData.name
-                opacity: modelData.kind === "lock" || (modelData.kind === "dim" && Power.brightness < 0) ? 0.4 : 0.8
+                opacity: (modelData.kind === "dim" && Power.brightness < 0) ? 0.4 : 0.8
             }
         }
         Repeater {
@@ -379,7 +379,7 @@ BarPopup {
         columns: 3
         columnSpacing: 6
         rowSpacing: 6
-        SessionButton { icon: "󰌾"; text: "Lock"; enabled: false }    // lock screen: later
+        SessionButton { icon: "󰌾"; text: "Lock"; onActivated: Power.lock() }
         SessionButton { icon: "󰒲"; text: "Suspend"; onActivated: Power.suspend() }
         SessionButton { icon: "󰋊"; text: "Hibernate"; visible: Power.canHibernate; confirm: true; onActivated: Power.hibernate() }
         SessionButton { icon: "󰍃"; text: "Log out"; confirm: true; onActivated: Power.logout() }

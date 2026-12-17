@@ -53,6 +53,7 @@ in
     file # webapp-create checks downloaded icons
     # Wi-Fi TUI: nmtui, part of NetworkManager (run it in a terminal)
     # lock screen: hyprlock, from modules/desktop/default.nix
+    # hypridle (locks before sleep): a NixOS service, see hypr/hypridle.conf
   ];
 
   # Mouse cursor: Adwaita, the usual Linux default arrow, instead of

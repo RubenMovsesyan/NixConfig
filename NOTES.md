@@ -79,8 +79,8 @@ differently from the plan, or still need doing:
   yazi previews (ffmpegthumbnailer, poppler, 7-Zip, mediainfo, exiftool).
   Clipboard history: walker's clipboard provider on Super+Ctrl+V (cliphist
   stays installed, unused). Cursor: Adwaita instead of Hyprland's default.
-  **later**: hyprlock / our own lock screen (hyprlock installed, not
-  started). Idle is Quickshell's (see Power widget); hypridle removed.
+  Lock screen: hyprlock (see "Lock screen" under Desktop). Idle is
+  Quickshell's (see Power widget); hypridle only locks before sleep.
 - **decided** (2026-12-15): direnv is silent; our own one-line message
   (`home/config/zsh/direnv`, live) shows the project and its devShell's
   packages on load/reload, and a dim line on leaving. Errors still show.
@@ -344,7 +344,7 @@ JavaScript for logic. Reloads on save.
 - **open**: which widgets first: bar (replacing waybar), system controls
   (Wi-Fi, Bluetooth, audio; replaces the TUI bindings and impala),
   notifications (replacing mako), OSD (replacing swayosd: done), launcher/menus
-  (replacing walker), lock screen, greeter.
+  (replacing walker), lock screen (hyprlock for now: done), greeter.
 - **reference**: Omarchy (4.6, on the desktop) moved from waybar to its own
   Quickshell shell (`/usr/share/omarchy/shell`: `shell.qml`, `Commons/`,
   `services/`, `Ui/`, `plugins/`; ~150 QML files). Worth reading for structure
@@ -456,11 +456,12 @@ desktop) for a popup. `home/config/quickshell/power/`.
   graph (UPower's own history); (13) other devices' batteries.
 - **decided**:
   - desktop: a power icon instead, same popup without the battery parts.
-  - lock screen later: the Lock button and "lock after" idle setting are
-    there but do nothing yet.
+  - lock screen: hyprlock (see "Lock screen"); the Lock button and "lock
+    after" idle time start it.
   - the charge limit chosen in the popup sticks across reboots
     (`my.laptop.chargeLimit` is only the default at boot until then).
-  - idle handled by Quickshell (its idle monitors), not hypridle.
+  - idle handled by Quickshell (its idle monitors), not hypridle (which
+    only locks before sleep).
   - hibernate: resume from the machine's swap partition (detected).
 - **notes from building**: Quickshell 0.3.2's idle monitors stay off if
   switched on while being created and keep their first timeout, so Power.qml
@@ -475,6 +476,50 @@ desktop) for a popup. `home/config/quickshell/power/`.
 - **revisit (ideas later)**: lid closed with an external monitor (don't
   suspend?), what happens at critical battery (5% action). Nothing changed
   for these yet.
+
+### Lock screen (built 2026-12-16: hyprlock, to see if it's enough)
+
+Lock screen ≠ screensaver: a screensaver only shows something while idle
+(any input dismisses it); a lock screen needs a password. We have no
+screensaver; the screen turns off when idle instead.
+
+- **decided**: try hyprlock first (simple, well tested, what Omarchy uses).
+  If it turns out too limited, our own in Quickshell (WlSessionLock +
+  PamContext); the triggers below stay the same, only the program changes.
+  - hyprlock can't: anything clickable (media buttons, volume, restart /
+    shut down from the lock screen), live data (labels re-run a command on
+    a timer), notifications, animated backgrounds, sharing a design with
+    the greeter.
+- **built**:
+  - look: blurred, darkened screenshot of the desktop; clock and date;
+    password field; fingerprint prompt; at the bottom what's playing and the
+    battery (`home/bin/lock-info`, plain sh). Colors and font from the
+    theme: `home/theme.nix` generates `hypr/hyprlock-theme.conf`, which the
+    live `home/config/hypr/hyprlock.conf` sources.
+  - fingerprint and password at the same time (hyprlock reads the reader
+    itself; its PAM entry is password-only so typing doesn't wait for the
+    reader). Enroll a finger at the machine: `fprintd-enroll`. The laptop's
+    reader shows up in fprintd.
+  - started by: Super+Ctrl+L, "Lock" in the power popup and in the power
+    menu (Super+Escape), the "lock after" idle time (default 5 min on
+    battery, 10 min plugged in, with a 5 s grace: a key press right after
+    unlocks without the password), and before sleep (suspend, lid,
+    hibernate).
+  - before sleep: hypridle, as the NixOS user service that
+    `programs.hyprlock` turns on, with only lock settings
+    (`hypr/hypridle.conf`): lock on `loginctl lock-session`, lock before
+    sleep and hold sleep until locked, screen on after waking.
+  - if hyprlock crashes the screen stays locked (Hyprland's "lockscreen app
+    died" page); `allow_session_lock_restore` lets a new hyprlock take over
+    (command in `hypr/lookandfeel.lua`).
+- **notes from building**: hypridle's service PATH is short (hyprctl,
+  hyprlock, pidof, coreutils, systemd), and hyprlock inherits it: lock-info
+  is called by full path and written in plain sh (no bash there). In the
+  VM: lock/unlock, wrong password, idle lock + grace (a key; QEMU's mouse
+  move didn't count), lock before suspend, media + battery lines, crash +
+  restore. Not in the VM: the Super+Ctrl+L key itself (QEMU doesn't send
+  the combo; the command works), fingerprint, waking from suspend (QEMU's
+  display doesn't come back).
 
 ### Previous dotfiles (github.com/RubenMovsesyan/dotfiles)
 

@@ -1,0 +1,46 @@
+#!/bin/sh
+# lock-info: one line of text for the lock screen (hypr/hyprlock.conf).
+#   lock-info media     what's playing: "󰐊 Artist — Title", or nothing
+#   lock-info battery   "󰁹 76% (charging)", or nothing without a battery
+# hyprlock reads the text as Pango markup, so & < > are escaped.
+# Plain sh, not bash: hyprlock started by hypridle's service has no bash on
+# its PATH (/bin/sh always exists).
+
+# Started from hypridle's service, PATH is short: add the system's and my
+# profile's programs (playerctl).
+PATH="$PATH:/run/current-system/sw/bin:/etc/profiles/per-user/$USER/bin"
+
+escape() { sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g'; }
+
+case "$1" in
+    media)
+        status=$(playerctl status 2>/dev/null) || exit 0
+        case "$status" in
+            Playing) icon="󰐊" ;;
+            Paused)  icon="󰏤" ;;
+            *) exit 0 ;;
+        esac
+        artist=$(playerctl metadata artist 2>/dev/null)
+        title=$(playerctl metadata title 2>/dev/null)
+        [ -n "$title" ] || exit 0
+        printf '%s %s%s\n' "$icon" "${artist:+$artist — }" "$title" | escape
+        ;;
+    battery)
+        # The machine's own battery: type Battery, and not a device's
+        # (mouse, headphones: scope Device).
+        for bat in /sys/class/power_supply/*; do
+            [ "$(cat "$bat/type" 2>/dev/null)" = Battery ] || continue
+            [ "$(cat "$bat/scope" 2>/dev/null)" = Device ] && continue
+            [ -r "$bat/capacity" ] || continue
+            pct=$(cat "$bat/capacity")
+            status=$(cat "$bat/status")
+            # 10 icons, empty to full: pick the (pct/10)+1-th word.
+            icon=$(echo 󰁺 󰁻 󰁼 󰁽 󰁾 󰁿 󰂀 󰂁 󰂂 󰁹 | cut -d' ' -f$(( pct >= 100 ? 10 : pct / 10 + 1 )))
+            case "$status" in
+                Charging) echo "$icon $pct% (charging)" ;;
+                *)        echo "$icon $pct%" ;;
+            esac
+            exit 0
+        done
+        ;;
+esac

@@ -1,12 +1,13 @@
 #!/usr/bin/env zsh
 [[ "$OSTYPE" == darwin* ]] && { echo "power-menu-walker: not supported on macOS" >&2; exit 1; }
 
-SELECTION=$(printf '%s\n' "Shutdown" "Restart" "Logout" \
+SELECTION=$(printf '%s\n' "Lock" "Shutdown" "Restart" "Logout" \
     | walker --dmenu -p "Power" -e)
 
 [[ -z "$SELECTION" ]] && exit 0
 
 case "$SELECTION" in
+    "Lock")     loginctl lock-session ;;
     "Shutdown") systemctl poweroff ;;
     "Restart")  systemctl reboot ;;
     # Hyprland with a Lua config: `hyprctl dispatch` takes a Lua dispatcher.

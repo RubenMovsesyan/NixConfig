@@ -312,7 +312,7 @@ Singleton {
     // ---- Keep awake and idle actions ----
     //
     // Idle times in seconds, 0 = never; separate on battery and plugged in.
-    // Lock does nothing yet (the lock screen comes later). Apps that ask to
+    // Lock starts hyprlock (see lock()). Apps that ask to
     // keep the screen on (a video playing) pause all of this, and so does
     // keep awake.
 
@@ -348,6 +348,16 @@ Singleton {
             : ["brightnessctl", "-q", "-r", "-c", "backlight"])
     }
     IdleMonitor {
+        id: lockIdle
+        enabled: power.idleStarted && !power.keepAwake && power.current("lock") > 0
+        timeout: Math.max(1, power.current("lock"))
+        respectInhibitors: true
+        onTimeoutChanged: power.restartIdle()
+        // --grace 5: for 5 seconds after an idle lock, moving the mouse or
+        // a key unlocks without a password (in case you were just reading).
+        onIsIdleChanged: if (isIdle) Quickshell.execDetached(["sh", "-c", "pidof hyprlock || hyprlock --grace 5"])
+    }
+    IdleMonitor {
         id: offIdle
         enabled: power.idleStarted && !power.keepAwake && power.current("screenOff") > 0
         timeout: Math.max(1, power.current("screenOff"))
@@ -375,7 +385,9 @@ Singleton {
         command: ["sh", "-c", "[ \"$(cat /sys/power/resume)\" != 0:0 ] && busctl --system call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager CanHibernate"]
         stdout: StdioCollector { onStreamFinished: power.canHibernate = /"(yes|challenge)"/.test(text) }
     }
-    function lock() { }    // the lock screen comes later
+    // The lock screen is hyprlock (hypr/hyprlock.conf). loginctl asks the
+    // system to lock, and hypridle (hypr/hypridle.conf) starts hyprlock.
+    function lock() { Quickshell.execDetached(["loginctl", "lock-session"]); }
     function suspend() { Quickshell.execDetached(["systemctl", "suspend"]); }
     function hibernate() { Quickshell.execDetached(["systemctl", "hibernate"]); }
     function logout() { Hyprland.dispatch("hl.dsp.exit()"); }
@@ -409,11 +421,11 @@ Singleton {
             onSaverBelowChanged: power.checkAuto()
             onSaverPercentChanged: power.checkAuto()
             property int dimBattery: 120
-            property int lockBattery: 0
+            property int lockBattery: 300
             property int screenOffBattery: 300
             property int suspendBattery: 900
             property int dimAc: 300
-            property int lockAc: 0
+            property int lockAc: 600
             property int screenOffAc: 600
             property int suspendAc: 0
         }

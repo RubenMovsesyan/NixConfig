@@ -21,6 +21,10 @@ let
       let m = builtins.match "@define-color ([a-z_]+) (#[0-9a-fA-F]+);.*" line;
       in lib.optional (m != null) (lib.nameValuePair (lib.elemAt m 0) (lib.elemAt m 1)))
     (lib.splitString "\n" (builtins.readFile ./${dir}/waybar/theme.css)));
+  # The theme's font, from its Hyprland file's `$font = ...` line.
+  font = lib.findFirst (f: f != null) "monospace" (map
+    (line: let m = builtins.match "\\$font = (.*)" line; in if m == null then null else lib.head m)
+    (lib.splitString "\n" (builtins.readFile ./${dir}/hyprland/lookandfeel.conf)));
 in
 {
   options.my.theme = lib.mkOption {
@@ -51,6 +55,16 @@ in
         (builtins.readFile ./config/walker/config.toml.in);
     };
 
+
+    # The colors and font for the lock screen (home/config/hypr/hyprlock.conf
+    # sources this), as hyprlang variables: `$accent = rgb(c9900f)`.
+    # In a Nix string `$${` is a literal "${", so a "$" right before an
+    # interpolation is written `\$`.
+    # lib.mapAttrsToList turns { name = value; } into a list, one per entry.
+    xdg.configFile."hypr/hyprlock-theme.conf".text = lib.concatStringsSep "\n" (
+      [ "$font = ${font}" ]
+      ++ lib.mapAttrsToList (name: hex: "\$${name} = rgb(${lib.removePrefix "#" hex})") colors
+    ) + "\n";
 
     # The colors for Quickshell (home/config/quickshell/Theme.qml reads them).
     # builtins.toJSON turns a Nix value into JSON text.
