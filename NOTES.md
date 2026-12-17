@@ -619,6 +619,53 @@ click focuses the sender's window, a replay of the last few as history.
   Quickshell only takes over notifications once mako is gone (one daemon
   per session: log out and in after switching).
 
+### Missing compared to Omarchy (listed 2026-12-16: the plan from here)
+
+What switching this machine from Omarchy to this config would lose, most
+useful first. Already covered (not listed): bar, Wi-Fi/Bluetooth/audio/power
+panels, OSD, lock screen, fingerprint, notifications, night light, keep
+awake, clipboard history, emoji, web apps, LocalSend, Tailscale, printing,
+firmware updates, hibernate. Skipped on purpose: AI-agent tools, dictation,
+dock, game launchers, package/installer menus (Nix does it), factory reset,
+per-laptop hardware fixes (facter covers them).
+
+- **now** (one at a time, each decided together first):
+  1. keyring: app passwords and logins remembered, unlocked at login.
+  2. USB drives, phones (MTP) and trash: udisks2 + gvfs, a pill on plug-in.
+  3. a graphical file manager (Omarchy: Nautilus, Super+Shift+F).
+  4. default apps: what opens PDFs, images, video, links, folders.
+- **next**:
+  5. screenshots: full / window / region, saved to ~/Pictures, annotate
+     (satty), a "saved" pill that opens it.
+  6. screen recording: region / screen, with or without audio, a red dot on
+     the bar to stop; maybe a webcam overlay.
+  7. window and workspace keys: Super+Tab next/previous workspace, move a
+     window/workspace to another monitor, swap windows, scratchpad, pop out
+     (float + pin).
+  8. key bindings cheat sheet (Super+K), searchable.
+  9. touchpad gestures (3-finger swipe between workspaces).
+  10. lid + external monitor (already under Power "revisit"), a key to turn
+      the laptop screen off or mirror it.
+- **then**:
+  11. colour picker (hyprpicker).
+  12. text from the screen (OCR); QR codes (scan from screen, Wi-Fi password
+      as a QR for a phone).
+  13. theme and wallpaper switching from a menu (with Stylix and the theme's
+      animation style, see Notifications "later").
+  14. calendar (and weather) from the clock.
+  15. reminders and timers.
+  16. updates indicator (flake inputs older than a week) + "Update" in the
+      menu (flake update + rebuild).
+  17. "command not found: it's in nixpkgs as X": nix-index + comma.
+  18. toggles menu: bar, gaps, transparency, animations, idle lock, touchpad.
+  19. keyboard layouts / input methods (if needed).
+  20. share menu (file or clipboard to phone via LocalSend / Tailscale).
+- **small touches**: screensaver in Quickshell (clock / photos / animation
+  at idle, before the lock); keep awake on a key and "for 1 h"; battery time
+  on a key and "charged to limit" pill; calculator on a key; minimize
+  (Super+M); hot corners or a workspace overview; quiet during calendar
+  meetings (after 14).
+
 ### Previous dotfiles (github.com/RubenMovsesyan/dotfiles)
 
 chezmoi-based, for macOS/Arch/Ubuntu/Fedora. What carries over, and what Nix
