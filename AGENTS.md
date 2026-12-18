@@ -33,8 +33,9 @@ home/                        Home Manager (my user). default.nix lists them all.
     quickshell/              the bar and widgets (QML): shell.qml, Theme.qml
                              (colors from theme.nix's colors.json), bar/,
                              ui/ (shared popup window + controls),
-                             network/, bluetooth/, audio/, power/ (popup +
-                             shared state: Net, Bt, Audio, Power), osd/ (volume and
+                             network/, bluetooth/, audio/, power/, display/
+                             (popup + shared state: Net, Bt, Audio, Power,
+                             Display: screens, night light, the lid), osd/ (volume and
                              brightness popup; media keys call `qs ipc`),
                              fingerprint/ (Fingerprints dialog, a normal window;
                              its launcher entry only where there's a reader),

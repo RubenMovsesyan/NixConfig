@@ -758,6 +758,31 @@ per-laptop hardware fixes (facter covers them).
      machine (the laptop's is `elan-touchpad`).
   10. lid + external monitor (already under Power "revisit"), a key to turn
       the laptop screen off or mirror it.
+      **done** (2026-12-17), as a new **display popup** (screen icon right
+      of the battery; quickshell/display/): brightness (moved from the
+      power popup), night light, idle dim / screen off (lock / suspend stay
+      in the power popup), and "When the lid closes": with a monitor
+      (laptop screen off (default) / suspend / nothing) and without one, on
+      battery and plugged in (suspend then hibernate (default) / suspend /
+      hibernate / lock / screen off). Choices are dropdowns (ui/Choice.qml):
+      times as pills, actions as tiles like the session buttons. All the
+      old click-to-cycle settings became dropdowns.
+      How: Hyprland's lid switch calls `qs ipc call display lid closed|open`
+      (hypr/bindings/lid.lua); Quickshell holds logind's handle-lid-switch
+      inhibitor while it runs (logind's suspend is the fallback). Laptop
+      screen off = `hl.monitor({ disabled = true })`; back on =
+      `hyprctl reload`. Unplugging the last monitor with the lid closed
+      does the "without a monitor" action. Suspend-then-hibernate wakes and
+      hibernates after 2 h (laptop.nix). Hibernate options hide until the
+      machine can hibernate (laptop: needs one reboot for the resume
+      device). Also: at 5% battery, after a 30 s warning: only warn /
+      suspend / hibernate (default) / shut down (power popup).
+      Tested on the laptop with a headless output as the monitor: lid
+      close turns eDP-1 off and moves its workspaces, open turns it on.
+      Still to try by hand: the real lid, both cases.
+      **deferred**: monitor management (arrangement, mirror, display menu
+      or key, remembering per monitor, unknown monitors, the old Fedora
+      panel rule in hyprland.lua).
 - **then**:
   11. colour picker (hyprpicker).
   12. text from the screen (OCR); QR codes (scan from screen, Wi-Fi password
