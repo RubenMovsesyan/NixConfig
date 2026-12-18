@@ -297,6 +297,13 @@ differently from the plan, or still need doing:
   swappable), as a script or a Quickshell greeter matching the desktop. Other
   options considered: greetd + tuigreet, ly.
 - **later**: how Hyprland starts (uwsm, which runs it as a systemd session).
+- **decided** (2026-12-17): stay on Quickshell. Measured on the laptop: ~0%
+  CPU idle, ~160 MB memory (mostly Qt itself); it only looks heavy in the
+  VM, which has no GPU (software rendering). Alternatives looked at:
+  Waybar + SwayNC + Walker menus (lighter, loses our panels), AGS/Astal,
+  Ignis/Fabric, Eww, Ironbar.
+  **later, a project of its own**: write our own shell (bar, panels,
+  notifications) instead of Quickshell, to have it lighter and fully ours.
 
 ### Quickshell widgets (next)
 
