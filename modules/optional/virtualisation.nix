@@ -24,7 +24,7 @@ in
     (lib.mkIf cfg.qemu {
       virtualisation.libvirtd.enable = true;
       programs.virt-manager.enable = true;
-      users.users.rmovs.extraGroups = [ "libvirtd" ];
+      users.users.${config.my.user.name}.extraGroups = [ "libvirtd" ];
     })
 
     (lib.mkIf cfg.podman {

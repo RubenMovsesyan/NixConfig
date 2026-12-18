@@ -1,5 +1,5 @@
 # Bluetooth, printers, scanners, firmware updates, controllers, keyboards.
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
   hardware.bluetooth = {
@@ -23,7 +23,7 @@
     enable = true;
     extraBackends = [ pkgs.sane-airscan ];
   };
-  users.users.rmovs.extraGroups = [ "scanner" "lp" ];
+  users.users.${config.my.user.name}.extraGroups = [ "scanner" "lp" ];
 
   # Firmware updates for BIOS/UEFI and devices: `fwupdmgr update`.
   services.fwupd.enable = true;

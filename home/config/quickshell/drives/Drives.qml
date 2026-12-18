@@ -107,7 +107,7 @@ Singleton {
         run(["udisksctl", "mount", "--no-user-interaction", "-b", v.path], (ok, out) => {
             setIn("busy", v.path, "");
             if (!ok) { fail(v.path, "Couldn't mount", out); return; }
-            // "Mounted /dev/sdb1 at /run/media/rmovs/STICK"
+            // "Mounted /dev/sdb1 at /run/media/<user>/STICK"
             const m = out.match(/ at (.+?)\.?\s*$/m);
             if (open && m) openFolder(m[1]);
         });

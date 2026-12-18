@@ -41,9 +41,9 @@ Singleton {
         id: listProc
         // fprintd-list prints e.g.
         //   Using device /net/reactivated/Fprint/Device/0
-        //   Fingerprints for user rmovs on Synaptics Sensors (press):
+        //   Fingerprints for user <user> on Synaptics Sensors (press):
         //    - #0: right-index-finger
-        // or "User rmovs has no fingers enrolled for ...", or "No devices
+        // or "User <user> has no fingers enrolled for ...", or "No devices
         // available". The number of touches is a property of the device.
         command: ["sh", "-c", `
             out=$(fprintd-list "$USER" 2>&1); echo "$out"

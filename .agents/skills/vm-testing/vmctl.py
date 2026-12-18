@@ -5,11 +5,11 @@ image, sockets and log live there; any folder, e.g. a scratch one).
 
   vmctl.py start <dir> [<result>]   boot <result>/bin/run-vm-vm (default
                                     ./result) in the background
-  vmctl.py login <dir>              log in on the screen (rmovs / test):
+  vmctl.py login <dir>              log in on the screen (user / test):
                                     starts the Hyprland session
   vmctl.py sh    <dir> '<command>' [timeout]
                                     run a shell command on the serial
-                                    console as rmovs (logs in the first
+                                    console as user (logs in the first
                                     time), print its output. The desktop
                                     session's variables (WAYLAND_DISPLAY,
                                     HYPRLAND_INSTANCE_SIGNATURE) are set,
@@ -116,7 +116,7 @@ def sh(d, cmd, timeout=60):
     read(r"(login: |READY> )", 10)
     if "READY> " not in buf[-200:]:  # not logged in yet on the console
         if "login: " in buf[-200:]:
-            s.sendall(b"rmovs\n"); read("Password:", 10)
+            s.sendall(b"user\n"); read("Password:", 10)
             s.sendall(b"test\n"); time.sleep(3)
         s.sendall(b"exec bash --norc --noprofile\n"); time.sleep(1)
         s.sendall(b"PS1='READY> '; stty -echo cols 250\n"); read("READY> ", 10)
@@ -161,7 +161,7 @@ def main(a):
     if mode == "start":
         start(d, a[3] if len(a) > 3 else "result")
     elif mode == "login":
-        keys(d, "rmovs\n")
+        keys(d, "user\n")
         time.sleep(1.5)
         keys(d, "test\n")
     elif mode == "sh":

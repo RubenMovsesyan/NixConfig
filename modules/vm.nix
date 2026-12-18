@@ -2,7 +2,7 @@
 # (`...config.system.build.vm`). A normal build of the same host ignores
 # everything inside `virtualisation.vmVariant`, so this file is safe to
 # import on real machines.
-{ lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   # BlueZ with its Bluetooth emulator (btvirt), for the simulated Bluetooth
@@ -22,8 +22,9 @@ in
     virtualisation.cores = 8;
     virtualisation.diskSize = 20480; # MiB; Steam etc. need room
 
-    # A throwaway login for testing. Real machines never see it.
-    users.users.rmovs.initialPassword = "test";
+    # A throwaway login for testing: user `user` (my.user.name's default),
+    # password test. Real machines never see it.
+    users.users.${config.my.user.name}.initialPassword = "test";
 
     # The VM boots its kernel directly, without Limine, so the kernel
     # variants can't be picked there anyway: skip building them.
@@ -63,11 +64,11 @@ in
     # test_power: a fake battery + charger (test_battery, test_ac) for the
     # power widget; change it in /sys/module/test_power/parameters/.
     boot.kernelModules = [ "9p" "9pnet_virtio" "mac80211_hwsim" "test_power" ];
-    home-manager.users.rmovs.my.dotfiles.repo = "/mnt/nixconfig";
+    home-manager.users.${config.my.user.name}.my.dotfiles.repo = "/mnt/nixconfig";
     # Home Manager's activation at boot (a system service) links into the
     # repo: start it once the shared folder is mounted. The mount's unit is
     # named after its path (/mnt/nixconfig -> mnt-nixconfig.mount).
-    systemd.services.home-manager-rmovs = {
+    systemd.services."home-manager-${config.my.user.name}" = {
       after = [ "mnt-nixconfig.mount" ];
       wants = [ "mnt-nixconfig.mount" ];
     };

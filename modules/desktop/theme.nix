@@ -50,7 +50,7 @@ in
     stylix = {
       enable = true;
       # A scheme can be a file or, as here, a set of base00..base0F.
-      base16Scheme = theme.colors // { scheme = theme.name; author = "rmovs"; };
+      base16Scheme = theme.colors // { scheme = theme.name; author = "NixConfig"; };
       image = theme.wallpaper;
       polarity = theme.polarity;
       # `inherit (theme) fonts;` is short for `fonts = theme.fonts;`.

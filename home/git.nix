@@ -9,9 +9,10 @@
     # Everything below ends up in the config file as-is: `a.b = c;` becomes
     # [a] b = c.
     settings = {
-      user.name = "Ruben Movsesyan";
-      # From the machine's settings (my.git.email, modules/system/users.nix),
-      # so it isn't in the repo. lib.mkIf: left out when there is none.
+      # From the machine's settings (my.user.fullName, my.git.email in
+      # modules/system/users.nix), so they aren't in the repo. lib.mkIf:
+      # left out when there is none (git asks when committing).
+      user.name = lib.mkIf (osConfig.my.user.fullName != null) osConfig.my.user.fullName;
       user.email = lib.mkIf (osConfig.my.git.email != null) osConfig.my.git.email;
       init.defaultBranch = "main";
 

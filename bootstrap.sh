@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Switch a freshly installed NixOS machine to this configuration.
 #
-# After a normal NixOS install (graphical installer, user `rmovs`), any of:
+# After a normal NixOS install (graphical installer, any user name), run as
+# that user (not root), any of:
 #   curl -fsSL https://raw.githubusercontent.com/RubenMovsesyan/NixConfig/main/bootstrap.sh | bash
 #   nix --extra-experimental-features 'nix-command flakes' run --accept-flake-config github:RubenMovsesyan/NixConfig#bootstrap
 #   ~/.local/share/nixconfig/bootstrap.sh      (from a clone)
@@ -10,7 +11,8 @@
 # it: my.dotfiles.repo) if it isn't running from a clone, asks a few
 # questions, then:
 #   1. writes the answers to /etc/nixos/settings.nix (this machine's own
-#      choices: hostname, kernel, theme, git email)
+#      choices: the user it runs as, full name, hostname, kernel, theme,
+#      git email)
 #   2. writes a hardware report to /etc/nixos/facter.json (nixos-facter:
 #      drivers, NVIDIA, ...), next to the installer's
 #      hardware-configuration.nix (disks)
@@ -59,7 +61,25 @@ if [ -z "$self" ] || [ ! -d "$(dirname "$self")/.git" ]; then
 fi
 cd "$(dirname "$self")"
 
+# The account this runs as becomes the machine's main user (my.user.name):
+# its home gets the repo, the desktop and the dotfiles. Not root.
+if [ "$(id -u)" -eq 0 ]; then
+  echo "Run this as the user who will use the machine, not as root (it asks for sudo when needed)." >&2
+  exit 1
+fi
+user=$(id -un)
+
 # ---------------------------------------------------------------- helpers
+# nix_string <text>: the text as a Nix string literal: "..." with \ " and
+# ${ escaped (in Nix, ${ inside quotes would start interpolation).
+nix_string() {
+  local s=$1
+  s=${s//\\/\\\\}
+  s=${s//\"/\\\"}
+  s=${s//\$\{/\\\$\{}
+  printf '"%s"' "$s"
+}
+
 # ask <prompt> <default>: prints the answer (the default on empty input).
 ask() {
   local answer
@@ -109,9 +129,23 @@ if [ -e "$settings_file" ]; then
   sed 's/^/  /' "$settings_file"
   [ "$(ask_yes_no "Keep it" y)" = true ] && ask_questions=false
 fi
+# A kept file from before my.user.name existed would build the default
+# user ("user") instead of this account: stop and say so.
+if [ "$ask_questions" = false ] && ! grep -q 'my\.user\.name' "$settings_file"; then
+  echo "$settings_file has no my.user.name: add  my.user.name = \"$user\";  to it, or answer n to write a new one." >&2
+  exit 1
+fi
 
 if [ "$ask_questions" = true ]; then
   settings=()
+
+  # The main user: this account (see the top). Its full name (the account
+  # description and git's user.name) defaults to the one the account has.
+  settings+=("my.user.name = $(nix_string "$user");")
+  echo "main user: $user (the account running this)"
+  gecos=$(getent passwd "$user" | cut -d: -f5 | cut -d, -f1)
+  fullname=$(ask "Your full name (empty: none)" "$gecos")
+  [ -n "$fullname" ] && settings+=("my.user.fullName = $(nix_string "$fullname");")
 
   # Machine name. The installer's default says nothing about the machine:
   # no default then.
@@ -136,7 +170,7 @@ if [ "$ask_questions" = true ]; then
 
   # Git email for commits made on this machine (modules/system/users.nix).
   email=$(ask "Git email (empty: none)" "")
-  [ -n "$email" ] && settings+=("my.git.email = \"$email\";")
+  [ -n "$email" ] && settings+=("my.git.email = $(nix_string "$email");")
 
   {
     echo "# This machine's own choices, written by bootstrap.sh. Edit freely,"

@@ -106,7 +106,7 @@ agents/                      agent skills that come with the system:
 - **Our own options live under `my.*`**, declared in the module that uses them
   (`my.kernel.default`, `my.ssh.enable`, `my.laptop.chargeLimit`,
   `my.nvidia.enable`, `my.gaming.*`, `my.creative.*`, `my.virtualisation.*`,
-  `my.theme`, `my.git.email`; in Home Manager: `my.dotfiles.repo`, `my.palette`). Toggles go there, not in
+  `my.theme`, `my.user.name`, `my.user.fullName`, `my.git.email`; in Home Manager: `my.dotfiles.repo`, `my.palette`). Toggles go there, not in
   comments.
 - **Hardware is generic.** Disks come from the installer's generated
   `hardware-configuration.nix` (in the machine's `/etc/nixos`) when it exists (normal
@@ -137,6 +137,11 @@ agents/                      agent skills that come with the system:
   second virtual output, a fake battery (test_power), simulated Bluetooth
   (BlueZ's btvirt controllers) and a simulated fingerprint reader
   (libfprint's virtual device, `fp-virtual`) for the bar's widgets.
+- **No user is built in.** The main user is `my.user.name` (the account
+  bootstrap.sh runs as); everything that needs it (groups, Home Manager,
+  Tailscale) reads `config.my.user.name`, never a literal name. No SSH keys
+  in the repo: SSH takes the user's password; keys go in a machine's
+  `~/.ssh/authorized_keys`. The VM's user is `user` / `test`.
 - **The checkout lives at `~/.local/share/nixconfig`** (`my.dotfiles.repo`,
   `$NIXCONFIG`) on every machine: live dotfiles, scripts and skills link
   into it. bootstrap.sh clones it there (fetch over HTTPS, push over SSH).
@@ -153,7 +158,7 @@ agents/                      agent skills that come with the system:
 1. Features are discussed first and recorded in `NOTES.md`, then built
    together, rather than built one at a time.
 2. Test every change in a VM before it touches real hardware. Then test on
-   the laptop (rmlaptop) with `./deploy.sh rmovs@<laptop>` from the
+   the laptop with `./deploy.sh <user>@<laptop>` from the
    desktop: build here, send over SSH, check on the laptop over SSH (don't
    pull/build there):
    ```sh

@@ -44,7 +44,7 @@ in
     (lib.mkIf cfg.performanceTools {
       # Performance boost while a game runs: `gamemoderun %command%` in Steam.
       programs.gamemode.enable = true;
-      users.users.rmovs.extraGroups = [ "gamemode" ];
+      users.users.${config.my.user.name}.extraGroups = [ "gamemode" ];
       # Gaming compositor (scaling, frame pacing): `gamescope -- %command%`.
       programs.gamescope.enable = true;
       # FPS / temperature overlay: `mangohud %command%`.

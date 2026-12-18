@@ -22,7 +22,7 @@ they come up and keep the explanatory comments in `.nix` files.
 3. **Check**: `nix flake check` (evaluates every configuration, checks the
    skills' frontmatter).
 4. **VM**: the vm-testing skill. Look at visible changes (screenshots).
-5. **Laptop**: `./deploy.sh rmovs@<address> [test]` builds here with the
+5. **Laptop**: `./deploy.sh <user>@<address> [test]` builds here with the
    laptop's own `/etc/nixos` (fetched over SSH), copies, activates, and
    pushes the repo to the laptop's checkout. Check over SSH. Never pull and
    build on the laptop.

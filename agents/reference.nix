@@ -34,7 +34,7 @@ let
   oneLine = s: lib.replaceStrings [ "\n" ] [ " " ] (lib.trim s);
 
   # An option's path from `my` on: Home Manager's options are reached
-  # through the system's (home-manager.users.rmovs.my.palette), and
+  # through the system's (home-manager.users.<user>.my.palette), and
   # `config` here is the user's, which starts at `my`.
   fromMy = loc:
     if loc == [ ] || lib.head loc == "my" then loc else fromMy (lib.tail loc);

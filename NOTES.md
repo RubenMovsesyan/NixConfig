@@ -1066,6 +1066,24 @@ replaces:
 - **open**: project services (databases etc.) without Docker, e.g. devenv.
 - **open**: secrets for projects (a git-ignored `.env` loaded by direnv?).
 
+## Any user, not just mine (decided 2026-12-18)
+- **decided**: this is an OS config, not one person's: the main user's name
+  is a machine setting, `my.user.name` in /etc/nixos/settings.nix. bootstrap
+  writes the account it runs as (the one made in the installer, or an
+  existing system's user); it refuses to run as root. One main user per
+  machine gets the desktop, dotfiles and skills.
+- **decided**: `my.user.fullName` (a bootstrap question, default the
+  account's own name): the account's description and git's user.name
+  (was hardcoded). Passwords stay out of the config: the existing account
+  keeps its password and uid.
+- **decided**: no SSH keys in the repo (mine allowed logins on every
+  machine). SSH takes the user's password (no root login), so a new machine
+  can be reached at once without touching sshd; keys, when wanted, go in
+  that machine's ~/.ssh/authorized_keys (no rebuild, no option).
+- **decided**: the VM's user is `user` / `test`, so nothing depends on my
+  name. The repo bootstrap clones stays mine by default (NIXCONFIG_URL
+  changes it).
+
 ## Agent skills (decided 2026-12-17)
 - **decided**: the system comes with skills (the Agent Skills format,
   `SKILL.md` + topic files) so agents (Claude Code, Codex) can work with

@@ -28,7 +28,7 @@ python3 .agents/skills/vm-testing/vmctl.py login /tmp/<scratch>/vm   # starts Hy
 
 The disk image (`vm.qcow2`) keeps state between boots; delete it for a
 fresh machine. Interactive instead: `nix run .#nixosConfigurations.vm.config.system.build.vm`
-(a window; log in as rmovs / test).
+(a window; log in as user / test).
 
 After the build changes, stop the VM and start it again: a running VM
 keeps its old system.
@@ -78,5 +78,5 @@ nix build --impure --expr '((builtins.getFlake (toString ./.)).nixosConfiguratio
 
 ## Then real hardware
 
-Only after the VM: `./deploy.sh rmovs@<address> test` from the host (see
+Only after the VM: `./deploy.sh <user>@<address> test` from the host (see
 the nixconfig-dev skill). Never pull and build on the laptop itself.

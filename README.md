@@ -17,7 +17,7 @@ nix flake check                                                 # does everythin
 nix run .#nixosConfigurations.vm.config.system.build.vm         # build and boot the VM
 ```
 
-Log in as `rmovs` / `test`; on the first console Hyprland starts by itself.
+Log in as `user` / `test`; on the first console Hyprland starts by itself.
 The repo is mounted in the VM at `/mnt/nixconfig`, so config files linked live
 (home/config) can be edited from inside the VM. The VM's disk is
 `vm.qcow2` in this folder; delete it to start from a clean disk.
@@ -52,10 +52,13 @@ Secure Boot off).
 ### Normal install, then switch to this config (easiest)
 
 1. Install NixOS with the **graphical installer**, any partitioning (ext4,
-   swap, encryption all fine). Create the user **`rmovs`** with my real
-   password: the config keeps it. Choosing "No desktop" saves time.
-2. On the new system, run the bootstrap script, one of these three ways
-   (no GitHub account or login needed):
+   swap, encryption all fine). Create your user, with any name and your
+   real password: the config keeps both (that account becomes the
+   machine's main user). Choosing "No desktop" saves time. An existing
+   NixOS system works too: use your existing user.
+2. On the new system, logged in as that user (not root), run the
+   bootstrap script, one of these three ways (no GitHub account or login
+   needed):
    ```sh
    # a) the script straight from GitHub
    curl -fsSL https://raw.githubusercontent.com/RubenMovsesyan/NixConfig/main/bootstrap.sh | bash
@@ -73,6 +76,12 @@ Secure Boot off).
    `$NIXCONFIG` holds the path). Pushing from the clone goes over SSH: the
    script makes a key if needed and shows it, to add on GitHub once.
    (`--accept-flake-config` uses the repo's binary caches without asking.)
+   It writes the account's name to the machine's settings (`my.user.name`)
+   and asks for your full name (git, the account's description).
+
+   SSH works right away with your user's password (no root login). To log
+   in with a key instead, add the public key to that machine's
+   `~/.ssh/authorized_keys`: no rebuild needed.
    `bootstrap.sh` asks for the machine's name and its choices (default
    kernel, theme, git email), writes them to `/etc/nixos/settings.nix`,
    writes a hardware report next to the installer's files
@@ -99,15 +108,15 @@ mkfs.fat -F 32 -n boot /dev/<efi-partition>
 mkfs.ext4 -L nixos /dev/<root-partition>
 mount /dev/disk/by-label/nixos /mnt
 mount --mkdir /dev/disk/by-label/boot /mnt/boot
-git clone https://github.com/RubenMovsesyan/NixConfig /mnt/home/rmovs/.local/share/nixconfig
-cd /mnt/home/rmovs/.local/share/nixconfig
+git clone https://github.com/RubenMovsesyan/NixConfig /mnt/home/<user>/.local/share/nixconfig
+cd /mnt/home/<user>/.local/share/nixconfig
 sudo mkdir -p /mnt/etc/nixos
-echo '{ networking.hostName = "<host>"; }' | sudo tee /mnt/etc/nixos/settings.nix
+echo '{ networking.hostName = "<host>"; my.user.name = "<user>"; }' | sudo tee /mnt/etc/nixos/settings.nix
 sudo nix run nixpkgs#nixos-facter -- -o /mnt/etc/nixos/facter.json
 sudo nixos-install --flake .#machine --override-input machine path:/mnt/etc/nixos \
   --accept-flake-config                                     # asks for a root password
-sudo nixos-enter --root /mnt -c 'passwd rmovs'              # my password (SSH is key-only)
-sudo chown -R 1000:100 /mnt/home/rmovs                       # rmovs:users
+sudo nixos-enter --root /mnt -c 'passwd <user>'             # the user's password
+sudo chown -R 1000:100 /mnt/home/<user>                      # <user>:users (the first user is 1000)
 ```
 
 After the first boot, either way: `sudo tailscale up`.
@@ -145,8 +154,8 @@ building on the machine (it updates the machine's repo copy too, for live
 dotfiles; only committed work is sent):
 
 ```sh
-./deploy.sh rmovs@<address>          # fetch its /etc/nixos, build, copy, switch
-./deploy.sh rmovs@<address> test     # try it; reboot = old one
+./deploy.sh <user>@<address>         # fetch its /etc/nixos, build, copy, switch
+./deploy.sh <user>@<address> test    # try it; reboot = old one
 ```
 
 The machine needs this config once already (for `trusted-users`) and SSH

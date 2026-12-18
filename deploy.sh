@@ -3,7 +3,7 @@
 # over SSH, so the machine itself doesn't have to build anything.
 #
 #   ./deploy.sh <user@address> [switch|boot|test]
-#   ./deploy.sh rmovs@laptop.local
+#   ./deploy.sh <user>@laptop.local
 #
 #   switch (default)  activate now and make it the boot default
 #   boot              only make it the boot default (next reboot)

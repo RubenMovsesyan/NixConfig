@@ -1,6 +1,6 @@
 # Home Manager as part of NixOS: one `nixos-rebuild switch` updates the
 # system and my dotfiles together. The user setup itself is in home/.
-{ inputs, ... }:
+{ config, inputs, ... }:
 
 {
   imports = [ inputs.home-manager.nixosModules.home-manager ];
@@ -16,6 +16,7 @@
     # A path, not `import ../../home`: given the file, the module system
     # knows where each option is declared (error messages, the skills'
     # options list); an imported function has lost its file name.
-    users.rmovs = ../../home;
+    # For the main user, whatever its name (modules/system/users.nix).
+    users.${config.my.user.name} = ../../home;
   };
 }

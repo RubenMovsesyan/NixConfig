@@ -5,7 +5,7 @@
   options.my.ssh.enable = lib.mkOption {
     type = lib.types.bool;
     default = true;
-    description = "Run an SSH server (key login only).";
+    description = "Run an SSH server (the user's password or a key; no root login).";
   };
 
   config = {
@@ -28,24 +28,23 @@
 
     # Tailscale. First time on each machine: `sudo tailscale up`.
     services.tailscale.enable = true;
-    # Let my user run `tailscale up` / `tailscale down` without sudo (the bar's
-    # network widget has a Tailscale switch). Applied with `tailscale set`.
-    services.tailscale.extraSetFlags = [ "--operator=rmovs" ];
+    # Let the main user run `tailscale up` / `tailscale down` without sudo
+    # (the bar's network widget has a Tailscale switch). Applied with
+    # `tailscale set`.
+    services.tailscale.extraSetFlags = [ "--operator=${config.my.user.name}" ];
 
-    # SSH server: keys only, no passwords, no root login. The firewall port
-    # opens automatically.
+    # SSH server: the user's password or a key, no root login. Passwords so
+    # a new machine can be reached right away; keys, when wanted, go in that
+    # machine's ~/.ssh/authorized_keys (no rebuild: sshd reads the file
+    # itself). No keys are in this repo. The firewall port opens
+    # automatically.
     services.openssh = lib.mkIf config.my.ssh.enable {
       enable = true;
       settings = {
-        PasswordAuthentication = false;
-        KbdInteractiveAuthentication = false;
+        PasswordAuthentication = true;
+        KbdInteractiveAuthentication = false; # the password prompt is enough
         PermitRootLogin = "no";
       };
     };
-
-    # Public keys allowed to log in as me (public keys are safe to publish).
-    users.users.rmovs.openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILP59f3lME9sbPue3lan0fAFldkptJAdeBTgpu/PtiBI rmovs@rmdesk"
-    ];
   };
 }
