@@ -712,7 +712,7 @@ per-laptop hardware fixes (facter covers them).
      (satty), a "saved" pill that opens it.
      **decided** (2026-12-17): Super+Ctrl+P = the selection tool (drag a
      region or click a window; Escape cancels); Super+Shift+P = a capture
-     menu (Region / Window / Screen, "Include the pointer", room for
+     menu (moved to Super+Alt+P on 2026-12-18: Zen's private window) (Region / Window / Screen, "Include the pointer", room for
      recording from step 6). The screen freezes while selecting (wayfreeze).
      Copy to the clipboard only; the menu has an "Also save" switch that
      resets each time. Afterwards a thumbnail slides in at the bottom-right
@@ -996,8 +996,15 @@ replaces:
   shortcuts are set; ones changed in Zen itself stay. See the flake's
   `examples/11-keyboard-shortcuts.nix`. Catch: Zen reads the file at start
   and locks it while running, so close Zen before a rebuild that changes
-  them. **open**: which shortcuts; switching from the bare package to the
-  HM module (it also manages the profile); with the other Zen defaults.
+  them.
+  **decided** (2026-12-18): Zen through its HM module (home/zen.nix: it
+  installs Zen and manages the profile, "default" in ~/.config/zen/default),
+  with Super shortcuts REPLACING Zen's Ctrl ones: Super+T new tab, Super+L
+  address bar, Super+W close tab, Super+Shift+T reopen closed tab,
+  Super+Shift+P private window. Hyprland gives those keys up: btop moves to
+  Super+Alt+T (Super+Ctrl+T is screen text), the capture menu to
+  Super+Alt+P. A machine that ran Zen before: move its profile folder to
+  ~/.config/zen/default once, with Zen closed.
 - **later**: password manager, none for now. Considered: Bitwarden
   (recommended: open source, everywhere, SSH keys), 1Password, KeePassXC.
 - **later**: everything else.

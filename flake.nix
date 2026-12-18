@@ -40,6 +40,9 @@
     # Zen browser (not in nixpkgs). Repackages Zen's release binaries.
     zen-browser.url = "github:0xc000022070/zen-browser-flake";
     zen-browser.inputs.nixpkgs.follows = "nixpkgs";
+    # Its Home Manager module (home/zen.nix) is built on Home Manager's
+    # Firefox module: use our Home Manager for it, not a second copy.
+    zen-browser.inputs.home-manager.follows = "home-manager";
 
     # Claude Code, checked for new releases hourly. Has a binary cache.
     claude-code.url = "github:sadjow/claude-code-nix";
@@ -161,12 +164,9 @@
       # (agents/check-skills.sh says what it checks). runCommand: a build
       # step that succeeds only if the script does.
       checks.x86_64-linux.skills =
-        let
-          pkgs = nixpkgs.legacyPackages.x86_64-linux;
-          reference = import ./agents/reference.nix { inherit lib; };
+        let pkgs = nixpkgs.legacyPackages.x86_64-linux;
         in
-        pkgs.runCommand "check-skills"
-          { GENERATED = toString reference.generated; }
+        pkgs.runCommand "check-skills" { }
           ''
             ${pkgs.bash}/bin/bash ${./agents/check-skills.sh} ${./agents/skills} ${./.agents/skills}
             touch $out

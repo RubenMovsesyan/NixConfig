@@ -1,4 +1,4 @@
-// The capture menu (Super+Shift+P): a small card under the bar's clock on
+// The capture menu (Super+Alt+P): a small card under the bar's clock on
 // the screen in use.
 //   Screenshot: Region / Window / Screen (R / W / S), "Also save",
 //               "Include the pointer".

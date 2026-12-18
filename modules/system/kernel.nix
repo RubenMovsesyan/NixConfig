@@ -28,6 +28,11 @@ in
   };
 
   config = {
+    # /tmp is for things that needn't survive a boot (~/Scratch is for
+    # things that should, for a while): empty it at every boot. It stays on
+    # the disk (not tmpfs in RAM), so big files there don't use memory.
+    boot.tmp.cleanOnBoot = true;
+
     boot.kernelPackages = kernels.${cfg.default};
 
     # One specialisation per OTHER kernel. lib.filterAttrs keeps the entries

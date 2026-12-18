@@ -24,8 +24,15 @@ in
   # exists. It lands in the repo through the live link; .gitignore skips it.
   # home.activation: commands run on every switch; entryAfter orders them.
   home.activation.quickshellQmlls = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    # Quickshell turns the file into a link into /run/user/<uid>/, which
+    # only exists while I'm logged in: at boot the link dangles, `-e` says
+    # it's missing, and touch fails through it. So: missing = neither a
+    # file nor a link (-L). A failing command here would stop the whole
+    # activation, and every step after it.
     qmlls_ini="$HOME/.config/quickshell/.qmlls.ini"
-    [ -e "$qmlls_ini" ] || run touch "$qmlls_ini"
+    if [ -d "$HOME/.config/quickshell/" ] && [ ! -e "$qmlls_ini" ] && [ ! -L "$qmlls_ini" ]; then
+      run touch "$qmlls_ini"
+    fi
   '';
 
   # The "Fingerprints" launcher entry isn't here: Quickshell writes it at

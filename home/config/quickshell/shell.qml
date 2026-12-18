@@ -24,7 +24,7 @@ import qs.osd
 ShellRoot {
     Bar {}
     Osd {}     // volume / brightness popup (osd/Osd.qml)
-    CaptureMenu {}  // screenshots: Super+Shift+P (capture/)
+    CaptureMenu {}  // screenshots: Super+Alt+P (capture/)
     Thumbnail {}
     Popups {}  // notification popups (notifications/); the bell opens the history
     FingerprintDialog {}   // `qs ipc call fingerprint open` (fingerprint/)

@@ -135,6 +135,25 @@ def shot(d, out):
     print(out if os.path.exists(out) else "screendump failed")
 
 
+def stop(d, wait=60):
+    """Quit QEMU and wait until it has exited: starting another VM on the
+    same disk image while the old one still runs would corrupt it."""
+    try:
+        pid = int(open(os.path.join(d, "vm.pid")).read())
+    except (OSError, ValueError):
+        pid = None
+    try:
+        mon(d, "quit")
+    except OSError:
+        pass  # no monitor socket: not running
+    for _ in range(wait * 2):
+        if pid is None or not os.path.exists(f"/proc/{pid}"):
+            print("stopped")
+            return
+        time.sleep(0.5)
+    sys.exit(f"still running after {wait} s (pid {pid})")
+
+
 def main(a):
     if len(a) < 3:
         sys.exit(__doc__)
@@ -156,7 +175,7 @@ def main(a):
     elif mode == "mon":
         print(mon(d, a[3]))
     elif mode == "stop":
-        mon(d, "quit")
+        stop(d)
     else:
         sys.exit(__doc__)
 

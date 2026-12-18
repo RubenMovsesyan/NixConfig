@@ -15,8 +15,8 @@ description: >
 The bar and its popups are Quickshell (QML), live from
 `$NIXCONFIG/home/config/quickshell/` (`~/.config/quickshell`). Each part
 listens for commands with `qs ipc call <target> <function> [args...]`.
-Every current target and function: [ipc.md](ipc.md) (generated from the
-QML at the last rebuild); live list: `qs ipc show`.
+Every current target and function: `~/.agents/skills/this-machine/ipc.md`
+(generated from the QML at the last rebuild); live list: `qs ipc show`.
 
 ## Telling the user something
 

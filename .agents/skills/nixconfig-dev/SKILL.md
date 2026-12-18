@@ -70,6 +70,8 @@ for addresses and serials before committing anything machine-related.
 - HM options in Nix (`home/*.nix`); everything else a live file in
   `home/config/` (`live "config/..."`).
 - VM-only settings in `modules/vm.nix`.
-- System skills: `agents/skills/<name>/` (SKILL.md + topic files; generated
-  files come from `home/agents.nix`). Repo-only skills: `.agents/skills/`.
+- System skills: `agents/skills/<name>/` (SKILL.md + topic files), each
+  folder linked live. Generated facts go in the `this-machine` skill
+  (`home/agents.nix`): never machine data in `agents/skills`. Repo-only
+  skills: `.agents/skills/`.
 - Never bump `stateVersion`.

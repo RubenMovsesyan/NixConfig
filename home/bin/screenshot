@@ -8,7 +8,7 @@
 #   region  drag a region
 #   window  click a window
 #   screen  click a screen (with one screen: that one, no click)
-#   --save     also save it to ~/Pictures/Screenshots (for now: NOTES.md)
+#   --save     also save it to ~/Pictures/Screenshots (home/folders.nix)
 #   --pointer  keep the mouse pointer in the picture
 #
 # Escape while selecting cancels. Tools: wayfreeze (freeze), select-area

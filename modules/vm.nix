@@ -64,6 +64,13 @@ in
     # power widget; change it in /sys/module/test_power/parameters/.
     boot.kernelModules = [ "9p" "9pnet_virtio" "mac80211_hwsim" "test_power" ];
     home-manager.users.rmovs.my.dotfiles.repo = "/mnt/nixconfig";
+    # Home Manager's activation at boot (a system service) links into the
+    # repo: start it once the shared folder is mounted. The mount's unit is
+    # named after its path (/mnt/nixconfig -> mnt-nixconfig.mount).
+    systemd.services.home-manager-rmovs = {
+      after = [ "mnt-nixconfig.mount" ];
+      wants = [ "mnt-nixconfig.mount" ];
+    };
 
     # Simulated Wi-Fi, to test the bar's network widget without hardware.
     # mac80211_hwsim creates fake radios that hear each other: wlan0 is the

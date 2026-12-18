@@ -3,25 +3,27 @@
 # use it, then how) and topic files (agents/skills/ in the repo; NOTES.md,
 # "Agent skills").
 #
-# Every file is linked live into both places agents look:
-#   ~/.agents/skills/<skill>/   (Codex, and the shared convention)
-#   ~/.claude/skills/<skill>/   (Claude Code)
-# File by file, not whole folders, so that
-#   - the generated files below can sit in the same folders, and
-#   - skills installed from elsewhere can sit next to ours.
-# Editing a skill applies at once (live links); a NEW file needs a rebuild
-# to get its link.
+# Each skill folder is linked live, as a whole, into both places agents
+# look:
+#   ~/.agents/skills/<skill>  (Codex, and the shared convention)
+#   ~/.claude/skills/<skill>  (Claude Code)
+# so editing or adding a file in the repo applies at once. Skills
+# installed from elsewhere sit next to them.
+#
+# Plus one skill made here at each rebuild, `this-machine`: facts generated
+# from the configuration (the my.* options and this machine's values, the
+# theme, the bar's commands, the home folders). It lists this machine's
+# settings, so it can't live in the (public) repo: it's a folder in the
+# Nix store, linked the same way.
 { config, lib, pkgs, options, osConfig, liveRepo, ... }:
 
 let
   reference = import ../agents/reference.nix { inherit lib; };
 
-  skills = ../agents/skills;
-  # Every file under agents/skills, as "nixos-system/SKILL.md".
-  #   lib.filesystem.listFilesRecursive: every file in a folder, as paths.
-  #   toString turns a path into text, so the folder's part can be cut off.
-  files = map (path: lib.removePrefix "${toString skills}/" (toString path))
-    (lib.filesystem.listFilesRecursive skills);
+  # The skill folders in agents/skills: builtins.readDir gives
+  # { name = "directory" | "regular" | ...; }, keep the folders' names.
+  skills = lib.attrNames
+    (lib.filterAttrs (_: kind: kind == "directory") (builtins.readDir ../agents/skills));
 
   theme = osConfig.my.themeSettings;
   roles = {
@@ -35,7 +37,7 @@ let
   # The bar's IPC commands, read from the QML: every `IpcHandler` block's
   # target and functions. runCommand: a build step that runs a shell script
   # and keeps what it writes to $out (here a Markdown file).
-  ipc = pkgs.runCommand "quickshell-ipc.md" { qml = ./config/quickshell; } ''
+  ipc = pkgs.runCommand "ipc.md" { qml = ./config/quickshell; } ''
     {
       echo "# Quickshell IPC commands (generated from the QML at the last rebuild)"
       echo
@@ -69,62 +71,103 @@ let
     } > $out
   '';
 
-  # path under agents/skills -> a home.file entry. Checked against the list
-  # in agents/reference.nix (the flake's skills check uses it).
-  generated = {
-    "nixos-system/options.md".text = ''
-      # The my.* options (generated at the last rebuild)
+  dirs = config.xdg.userDirs;
 
-      Set them for this machine in /etc/nixos/settings.nix (sudo: ask the
-      user), or change their defaults in the file that declares them.
-      **here** is the value on this machine.
+  # The generated skill's files. pkgs.writeText: a file in the Nix store
+  # with this text; pkgs.linkFarm: a folder of links to such files.
+  thisMachine = pkgs.linkFarm "this-machine-skill" [
+    {
+      name = "SKILL.md";
+      path = pkgs.writeText "SKILL.md" ''
+        ---
+        name: this-machine
+        description: >
+          Facts about this particular machine, generated from its NixOS
+          configuration at the last rebuild: every my.* option with its value
+          here, the current theme's colours and settings, the desktop bar's
+          IPC commands, and the home folders (what Scratch, Projects and Games
+          are for). Read alongside nixos-system, theming and shell-ipc when
+          the exact current value matters.
+        ---
 
-      ## System (NixOS)
+        # This machine (generated at the last rebuild: don't edit)
 
-      ${osConfig.my.agents.systemOptions}
-      ## The user's (Home Manager)
+        Host `${osConfig.networking.hostName}`, NixOS ${osConfig.system.nixos.release},
+        config checked out at `${config.my.dotfiles.repo}` ($NIXCONFIG).
 
-      ${reference.options options.my config}
-    '';
+        - [options.md](options.md): every `my.*` option, its default, where
+          it's declared, and its value here.
+        - [theme.md](theme.md): the current theme.
+        - [ipc.md](ipc.md): the bar's `qs ipc call` commands.
 
-    "theming/current.md".text = ''
-      # The current theme (generated at the last rebuild)
+        ## Home folders
 
-      `my.theme = "${osConfig.my.theme}"`: ${theme.name or osConfig.my.theme}, ${theme.polarity}.
-      Available: ${lib.concatMapStringsSep ", " (t: "`${t}`")
-        (lib.attrNames (lib.filterAttrs (_: kind: kind == "directory") (builtins.readDir ../themes)))}.
+        | Folder | For |
+        |---|---|
+        | `${dirs.documents}` | documents |
+        | `${dirs.download}` | downloads (browsers save here) |
+        | `${dirs.pictures}` | pictures; screenshots in `Screenshots/` |
+        | `${dirs.videos}` | videos; screen recordings in `Recordings/` |
+        | `${dirs.projects}` | projects and code: where they usually go (not a rule) |
+        | `${dirs.extraConfig.SCRATCH}` | things to keep across boots for a while that **may be wiped any time**: put temporary work you want to survive a reboot here. Never cleaned automatically, but nothing here is precious. |
+        | `${dirs.extraConfig.GAMES}` | game installs (Heroic, Lutris) |
+        | `/tmp` | things that needn't survive a boot (cleared at boot) |
 
-      | Slot | Colour | Role |
-      |---|---|---|
-      ${lib.concatMapStrings (slot: "| ${slot} | #${theme.colors.${slot}} | ${roles.${slot}} |\n")
-        (lib.attrNames roles)}
-      Fonts: ${lib.concatStringsSep "; " (lib.mapAttrsToList (k: f: "${k} ${f.name}")
-        (lib.filterAttrs (_: f: f ? name) theme.fonts))}.
-      Sizes: ${builtins.toJSON theme.fonts.sizes}.
-      Look: ${builtins.toJSON theme.look}.
-      Opacity: ${builtins.toJSON theme.opacity}.
-    '';
+        Shell variables: `$XDG_DOCUMENTS_DIR`, `$XDG_DOWNLOAD_DIR`,
+        `$XDG_PICTURES_DIR`, `$XDG_VIDEOS_DIR`, `$XDG_PROJECTS_DIR`,
+        `$XDG_SCRATCH_DIR`, `$XDG_GAMES_DIR`.
+      '';
+    }
+    {
+      name = "options.md";
+      path = pkgs.writeText "options.md" ''
+        # The my.* options (generated at the last rebuild)
 
-    "shell-ipc/ipc.md".source = ipc;
-  };
+        Set them for this machine in /etc/nixos/settings.nix (sudo: ask the
+        user), or change their defaults in the file that declares them.
+        **here** is the value on this machine.
+
+        ## System (NixOS)
+
+        ${osConfig.my.agents.systemOptions}
+        ## The user's (Home Manager)
+
+        ${reference.options options.my config}
+      '';
+    }
+    {
+      name = "theme.md";
+      path = pkgs.writeText "theme.md" ''
+        # The current theme (generated at the last rebuild)
+
+        `my.theme = "${osConfig.my.theme}"`: ${theme.name or osConfig.my.theme}, ${theme.polarity}.
+        Available: ${lib.concatMapStringsSep ", " (t: "`${t}`")
+          (lib.attrNames (lib.filterAttrs (_: kind: kind == "directory") (builtins.readDir ../themes)))}.
+
+        | Slot | Colour | Role |
+        |---|---|---|
+        ${lib.concatMapStrings (slot: "| ${slot} | #${theme.colors.${slot}} | ${roles.${slot}} |\n")
+          (lib.attrNames roles)}
+        Fonts: ${lib.concatStringsSep "; " (lib.mapAttrsToList (k: f: "${k} ${f.name}")
+          (lib.filterAttrs (_: f: f ? name) theme.fonts))}.
+        Sizes: ${builtins.toJSON theme.fonts.sizes}.
+        Look: ${builtins.toJSON theme.look}.
+        Opacity: ${builtins.toJSON theme.opacity}.
+      '';
+    }
+    { name = "ipc.md"; path = ipc; }
+  ];
 
   destinations = [ ".agents/skills" ".claude/skills" ];
 in
 {
-  # The list in agents/reference.nix and the files made here must agree.
-  assertions = [{
-    assertion = lib.sort lib.lessThan (lib.attrNames generated)
-      == lib.sort lib.lessThan reference.generated;
-    message = "home/agents.nix and agents/reference.nix list different generated skill files.";
-  }];
-
-  # One entry per file and destination:
-  #   ".agents/skills/desktop/SKILL.md" = { source = <live link>; };
+  # One entry per skill and destination:
+  #   ".agents/skills/desktop" = { source = <live link to the repo's folder>; };
   # lib.listToAttrs turns [ { name; value; } ... ] into an attribute set;
   # lib.concatMap runs the function for each destination and joins the lists.
   home.file = lib.listToAttrs (lib.concatMap
     (dir:
-      map (f: lib.nameValuePair "${dir}/${f}" { source = liveRepo "agents/skills/${f}"; }) files
-      ++ lib.mapAttrsToList (f: entry: lib.nameValuePair "${dir}/${f}" entry) generated)
+      map (skill: lib.nameValuePair "${dir}/${skill}" { source = liveRepo "agents/skills/${skill}"; }) skills
+      ++ [ (lib.nameValuePair "${dir}/this-machine" { source = thisMachine; }) ])
     destinations);
 }

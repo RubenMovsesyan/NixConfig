@@ -1,5 +1,5 @@
 -- TUI quick-launch (float-or-focus via launch-tui.sh)
-my.bind("SUPER + SHIFT + T", "Apps: System monitor (btop)", hl.dsp.exec_cmd("launch-tui.sh btop"))
+my.bind("SUPER + ALT + T", "Apps: System monitor (btop)", hl.dsp.exec_cmd("launch-tui.sh btop"))
 -- Audio, Bluetooth and Wi-Fi controls: Quickshell, later. (nmtui, part of
 -- NetworkManager, still works for Wi-Fi when run in a terminal.)
 
@@ -19,7 +19,7 @@ my.bind("SUPER + CTRL + P", "Capture: Screenshot (drag a region or click a windo
 my.bind("SUPER + CTRL + R", "Capture: Record / stop recording",     hl.dsp.exec_cmd("record toggle"))             -- record a region or window / stop
 my.bind("SUPER + CTRL + T", "Capture: Text or QR code from the screen (copies it)", hl.dsp.exec_cmd("screen-text"))
 my.bind("SUPER + CTRL + C", "Capture: Colour picker (copies the hex code)", hl.dsp.exec_cmd("colorpicker"))
-my.bind("SUPER + SHIFT + P", "Capture: Capture menu",    hl.dsp.exec_cmd("qs ipc call capture menu"))  -- capture menu
+my.bind("SUPER + ALT + P", "Capture: Capture menu",     hl.dsp.exec_cmd("qs ipc call capture menu"))  -- capture menu
 
 -- Notifications
 my.bind("SUPER + comma", "Notifications: Dismiss the newest",         hl.dsp.exec_cmd("qs ipc call notifications dismiss"),    {}) -- newest popup

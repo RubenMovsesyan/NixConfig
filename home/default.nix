@@ -19,6 +19,8 @@
     ./scripts.nix
     ./desktop.nix
     ./apps.nix
+    ./folders.nix # Documents, Downloads, ..., Scratch, Games
+    ./zen.nix # Zen browser and its settings (keyboard shortcuts)
     ./agents.nix # agent skills (agents/skills), linked for every agent
   ];
 

@@ -36,8 +36,13 @@ home/                        Home Manager (my user). default.nix lists them all.
                              Quickshell (theme.json), Hyprland's look + lock
                              screen, Walker; the wallpaper (swaybg)
   apps.nix                   viewers/players + which app opens what (mimeapps)
-  agents.nix                 links agents/skills into ~/.agents/skills and
-                             ~/.claude/skills + the generated references
+  agents.nix                 links each agents/skills folder into
+                             ~/.agents/skills and ~/.claude/skills, and makes
+                             the generated `this-machine` skill
+  folders.nix                Documents Downloads Pictures Videos Projects
+                             Scratch Games (xdg.userDirs) + sidebar bookmarks
+  zen.nix                    Zen browser via its flake's HM module: profile
+                             "default", keyboard shortcuts
   config/                    plain config files, linked LIVE into ~/.config
     quickshell/              the bar and widgets (QML): shell.qml, Theme.qml
                              (colours etc. from theming/'s theme.json), bar/,

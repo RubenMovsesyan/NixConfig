@@ -8,8 +8,8 @@
 #   record pause       pause / resume (gpu-screen-recorder only)
 #   record gif FILE    make FILE.gif next to a recording
 #
-# Recordings go to ~/Videos/Recordings for now (home folder layout:
-# NOTES.md). In the VM (no GPU) wf-recorder records instead, without pause.
+# Recordings go to ~/Videos/Recordings (home/folders.nix).
+# In the VM (no GPU) wf-recorder records instead, without pause.
 
 set -u
 state="${XDG_RUNTIME_DIR:-/tmp}/recording"

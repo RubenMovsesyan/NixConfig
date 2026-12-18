@@ -15,8 +15,10 @@ home/                   Home Manager (the user); default.nix imports them all
   theming/              theme for what Stylix doesn't cover
   config/<app>/         plain config files, linked LIVE into ~/.config
   bin/                  scripts, linked live into ~/.local/bin
-agents/skills/          these skills (linked into ~/.agents/skills and
-                        ~/.claude/skills)
+agents/skills/          these skills (each folder linked into
+                        ~/.agents/skills and ~/.claude/skills; the
+                        generated this-machine skill comes from
+                        home/agents.nix)
 themes/<name>/          one theme each (theming skill)
 templates/              project templates (projects skill)
 machine/                empty stand-in; the real one is /etc/nixos

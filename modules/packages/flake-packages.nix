@@ -17,7 +17,7 @@ let
 in
 {
   environment.systemPackages = [
-    inputs.zen-browser.packages.${system}.default
+    # Zen is installed by its Home Manager module instead (home/zen.nix).
     inputs.claude-code.packages.${system}.claude-code
     inputs.llm-agents.packages.${system}.codex
     inputs.herdr.packages.${system}.herdr

@@ -8,7 +8,8 @@
 #   - description: is there, at most 1024 characters (agents read it to
 #     decide when to use the skill)
 #   - every link to a local file ([text](file.md)) points at a file that
-#     exists, or one the rebuild generates ($GENERATED: "skill/file ...")
+#     exists (links to ~/... are left alone: the generated this-machine
+#     skill isn't in the repo)
 set -euo pipefail
 
 fail=0
@@ -43,7 +44,6 @@ for root in "$@"; do
       grep -o '](\([A-Za-z0-9_./-]*\.[a-z]*\))' "$md" | sed 's/^](//; s/)$//' | while read -r target; do
         case "$target" in http*|/*) continue ;; esac
         [ -e "$dir/$target" ] && continue
-        case " ${GENERATED:-} " in *" $skill/$target "*) continue ;; esac
         echo "$skill: $(basename "$md") links to $target, which doesn't exist" >&2
         echo fail
       done | grep -q fail && fail=1 || true

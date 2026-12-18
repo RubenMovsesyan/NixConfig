@@ -1,5 +1,5 @@
-# The system's my.* options, written out for the agent skills
-# (agents/skills/nixos-system/options.md, linked by home/agents.nix).
+# The system's my.* options, written out for the agent skills (the
+# generated `this-machine` skill's options.md, made by home/agents.nix).
 #
 # Every NixOS module can take `options`: all declared options, with their
 # types, defaults, descriptions and where they're declared. Home Manager

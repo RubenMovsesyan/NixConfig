@@ -17,8 +17,8 @@ code (`home/theming/`) themes Hyprland (borders, gaps, animations, lock
 screen), Quickshell (the bar, via `theme.json`) and Walker. Neovim keeps its
 own colour scheme.
 
-The current theme and its colours: [current.md](current.md) (generated at
-the last rebuild).
+The current theme and its colours: `~/.agents/skills/this-machine/theme.md`
+(generated at the last rebuild).
 
 ## Files
 

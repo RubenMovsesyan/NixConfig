@@ -6,7 +6,7 @@
 //
 //   Super+Ctrl+P   screenshot: drag a region or click a window
 //   Super+Ctrl+R   record the same way; again = stop
-//   Super+Shift+P  the capture menu (CaptureMenu.qml)
+//   Super+Alt+P    the capture menu (CaptureMenu.qml)
 // Afterwards a thumbnail (Thumbnail.qml). While recording: a red dot and
 // timer by the clock (bar/RecordIndicator.qml).
 

@@ -1,7 +1,7 @@
-# Writes the generated parts of the agent skills: text made from the
-# configuration itself, so it can't fall behind the code. Used by
-# modules/system/agents.nix (the system's my.* options) and home/agents.nix
-# (everything else, and the links).
+# Writes the my.* options list for the generated `this-machine` skill: text
+# made from the configuration itself, so it can't fall behind the code.
+# Used by modules/system/agents.nix (the system's options) and
+# home/agents.nix (the user's, and the rest of the skill).
 #
 # A file holding a function: `import ./reference.nix { inherit lib; }`
 # gives the attribute set below.
@@ -40,11 +40,6 @@ let
     if loc == [ ] || lib.head loc == "my" then loc else fromMy (lib.tail loc);
 in
 {
-  # The generated files, by their path under agents/skills/. The flake's
-  # skills check uses this list: links to these files are fine even though
-  # they aren't in the repo.
-  generated = [ "nixos-system/options.md" "theming/current.md" "shell-ipc/ipc.md" ];
-
   # Markdown list of every visible option under `opts` (e.g. options.my),
   # with its type, default, description, where it's declared, and its value
   # in `config` (this machine).
