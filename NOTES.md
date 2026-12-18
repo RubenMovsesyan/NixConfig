@@ -724,6 +724,13 @@ per-laptop hardware fixes (facter covers them).
      (QEMU sendkey, wtype); test the actions with `hyprctl dispatch` /
      `hyprctl eval` instead.
   8. key bindings cheat sheet (Super+K), searchable.
+     **decided** (2026-12-17): no animations that weren't asked for. Layers
+     (panels, Walker, cheat sheet, popups, thumbnail) appear at once:
+     Hyprland's layer animations are off in hypr/lookandfeel.lua, for every
+     theme. Removed from Quickshell: the thumbnail slide, the tray's width
+     slide, the switch knob. Kept (asked for): notification popups sliding
+     in, the status pill from the clock. Kept for now: the blinking
+     "in progress" indicators (connecting, recording paused, fingerprint).
      **done** (2026-12-17): every binding is made with `my.bind(keys,
      "Section: what it does", action)` (hypr/bindings/bind.lua), which sets
      Hyprland's description and remembers the action. The sheet

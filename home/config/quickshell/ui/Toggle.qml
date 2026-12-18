@@ -25,7 +25,6 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         x: toggle.checked ? parent.width - width - 3 : 3
         color: toggle.checked ? Theme.background : Theme.foreground
-        Behavior on x { NumberAnimation { duration: 120 } }
     }
 
     MouseArea {

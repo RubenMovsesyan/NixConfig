@@ -1,5 +1,5 @@
 // System tray (Discord, Steam, ...), hidden like waybar's tray drawer: hover
-// the empty spot left of the Bluetooth icon and the tray slides open; it
+// the empty spot left of the Bluetooth icon and the tray opens; it
 // closes when the mouse leaves. Left click an icon to open the app, right
 // click for its menu.
 
@@ -32,7 +32,7 @@ Item {
         font.pixelSize: Theme.fontSize
     }
 
-    // The icons, in a clipped box whose width slides between 0 and full.
+    // The icons, in a clipped box that is 0 wide when closed.
     Item {
         id: drawer
         anchors.left: handle.right
@@ -41,9 +41,6 @@ Item {
         anchors.bottom: parent.bottom
         clip: true
         width: tray.open && icons.implicitWidth > 0 ? icons.implicitWidth + 16 : 0   // 16: waybar margin
-        Behavior on width {
-            NumberAnimation { duration: 600; easing.type: Easing.OutCubic }
-        }
 
         Row {
             id: icons

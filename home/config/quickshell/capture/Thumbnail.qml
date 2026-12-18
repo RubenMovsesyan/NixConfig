@@ -1,4 +1,4 @@
-// After a screenshot or a recording: a thumbnail slides in at the
+// After a screenshot or a recording: a thumbnail appears at the
 // bottom-right of the screen in use for a few seconds (the pointer over it
 // holds it).
 //   screenshot: click it or Edit: Satty. Save: into Pictures/Screenshots.
@@ -23,7 +23,7 @@ Variants {
         property bool shown: false
         onShownChanged: if (here) Capture.thumbnailShown = shown
         readonly property bool here: modelData.name === Hyprland.focusedMonitor?.name
-        visible: here && (shown || slide.running)
+        visible: here && shown
 
         anchors.bottom: true
         anchors.right: true
@@ -49,11 +49,6 @@ Variants {
             id: card
             width: parent.width
             height: col.implicitHeight + 16
-            // Off to the right when hidden. win.implicitWidth, not width:
-            // the width changes with visibility, which waits for this slide
-            // (a binding loop).
-            x: win.shown ? 0 : win.implicitWidth + 20
-            Behavior on x { NumberAnimation { id: slide; duration: 260; easing.type: Easing.OutCubic } }
             radius: 8
             color: Theme.background
             border.color: Theme.surface
