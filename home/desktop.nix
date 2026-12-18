@@ -52,6 +52,15 @@ in
     categories = [ "System" ];
   };
 
+  # The colour picker in the launcher.
+  xdg.desktopEntries.colorpicker = {
+    name = "Colour picker";
+    comment = "Pick a colour on the screen; its hex code is copied";
+    exec = "colorpicker";
+    icon = "color-select";
+    categories = [ "Graphics" ];
+  };
+
   home.activation.userApplications = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     run mkdir -p "$HOME/.local/share/applications"
   '';
@@ -76,6 +85,7 @@ in
     slurp # selects a region or a window
     wayfreeze # freezes the screen while selecting
     satty # draws on a screenshot (arrows, boxes, text, blur)
+    hyprpicker # colour picker (home/bin/colorpicker, Super+Ctrl+C)
     glib # `gio trash`: Delete on a recording's thumbnail (to the trash)
     hyprsunset # night light
     wl-clipboard

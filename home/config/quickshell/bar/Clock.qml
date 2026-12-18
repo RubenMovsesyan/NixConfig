@@ -82,7 +82,19 @@ Text {
                 id: row
                 anchors.centerIn: parent
                 spacing: 6
+                // A colour (from the colour picker): a dot of it.
+                Rectangle {
+                    visible: (Status.current?.swatch ?? "") !== ""
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 12
+                    height: 12
+                    radius: 6
+                    color: Status.current?.swatch || "transparent"
+                    border.color: Theme.foreground
+                    border.width: 1
+                }
                 Text {
+                    visible: text !== ""
                     text: Status.current?.icon ?? ""
                     color: Status.current?.warn ? Theme.warm : Theme.accent
                     font.family: Theme.font

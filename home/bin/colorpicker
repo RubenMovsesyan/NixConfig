@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Colour picker (Super+Ctrl+C, or "Colour picker" in the launcher): the
+# screen freezes with a magnifier at the pointer; click a pixel and its hex
+# code (#c9900f) is copied, and the clock's pill shows it with a dot of
+# the colour. Escape or right click cancels.
+set -euo pipefail
+
+# Not --quiet: in hyprpicker 0.4.8 it also hides the picked colour. The
+# colour is the last line of its output (empty when cancelled).
+color=$(hyprpicker --format=hex --lowercase-hex --no-fancy --render-inactive 2>/dev/null | tail -n 1) || exit 0
+[[ $color =~ ^#[0-9a-f]{6}$ ]] || exit 0
+
+wl-copy -- "$color"
+qs ipc call status color "$color"

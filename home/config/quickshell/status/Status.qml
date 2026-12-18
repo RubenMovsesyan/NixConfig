@@ -6,6 +6,8 @@
 //   Status.show("󰖩", "Connected to TestNet")       from QML
 //   Status.show("󰀦", "Couldn't join", true)         warn: in the warm color
 //   qs ipc call status message 󰖔 "Night light on"  from scripts
+//   qs ipc call status color "#c9900f"             a colour dot + "Copied #c9900f"
+//                                                  (home/bin/colorpicker)
 
 pragma Singleton
 
@@ -17,11 +19,12 @@ Singleton {
     id: status
 
     property var queue: []
-    property var current: null      // { icon, text, warn }
+    property var current: null      // { icon, text, warn, swatch }
     property bool shown: false      // out (the pill slides on this)
 
-    function show(icon, text, warn) {
-        const m = { icon: icon, text: text, warn: warn === true };
+    // swatch: a colour, shown as a dot instead of the icon.
+    function show(icon, text, warn, swatch) {
+        const m = { icon: icon, text: text, warn: warn === true, swatch: swatch ?? "" };
         // The same message twice in a row is once.
         if (current && current.text === text || queue.some(q => q.text === text)) return;
         queue = queue.concat([m]);
@@ -45,5 +48,6 @@ Singleton {
     IpcHandler {
         target: "status"
         function message(icon: string, text: string): void { status.show(icon, text, false); }
+        function color(hex: string): void { status.show("", "Copied " + hex, false, hex); }
     }
 }

@@ -785,6 +785,13 @@ per-laptop hardware fixes (facter covers them).
       panel rule in hyprland.lua).
 - **then**:
   11. colour picker (hyprpicker).
+      **done** (2026-12-17): Super+Ctrl+C or "Colour picker" in the
+      launcher (home/bin/colorpicker): screens freeze with a magnifier,
+      click copies the hex code (lower case), the clock's pill shows it
+      with a dot of the colour (`qs ipc call status color`). **learned**:
+      hyprpicker 0.4.8's --quiet also hides the picked colour.
+      **later, maybe**: a history of picked colours (last few, e.g. in the
+      capture menu).
   12. text from the screen (OCR); QR codes (scan from screen, Wi-Fi password
       as a QR for a phone).
   13. theme and wallpaper switching from a menu (with Stylix and the theme's
