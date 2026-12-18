@@ -65,10 +65,13 @@ Secure Boot off).
 
    # c) from a clone (git isn't installed yet: borrow it from nixpkgs)
    nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#git \
-     -c git clone https://github.com/RubenMovsesyan/NixConfig ~/Projects/NixConfig
-   ~/Projects/NixConfig/bootstrap.sh
+     -c git clone https://github.com/RubenMovsesyan/NixConfig ~/.local/share/nixconfig
+   ~/.local/share/nixconfig/bootstrap.sh
    ```
-   a) and b) clone the repo to `~/Projects/NixConfig` themselves.
+   a) and b) clone the repo to `~/.local/share/nixconfig` themselves (the
+   config expects it there: live dotfiles and agent skills link into it;
+   `$NIXCONFIG` holds the path). Pushing from the clone goes over SSH: the
+   script makes a key if needed and shows it, to add on GitHub once.
    (`--accept-flake-config` uses the repo's binary caches without asking.)
    `bootstrap.sh` asks for the machine's name and its choices (default
    kernel, theme, git email), writes them to `/etc/nixos/settings.nix`,
@@ -96,8 +99,8 @@ mkfs.fat -F 32 -n boot /dev/<efi-partition>
 mkfs.ext4 -L nixos /dev/<root-partition>
 mount /dev/disk/by-label/nixos /mnt
 mount --mkdir /dev/disk/by-label/boot /mnt/boot
-git clone https://github.com/RubenMovsesyan/NixConfig /mnt/home/rmovs/Projects/NixConfig
-cd /mnt/home/rmovs/Projects/NixConfig
+git clone https://github.com/RubenMovsesyan/NixConfig /mnt/home/rmovs/.local/share/nixconfig
+cd /mnt/home/rmovs/.local/share/nixconfig
 sudo mkdir -p /mnt/etc/nixos
 echo '{ networking.hostName = "<host>"; }' | sudo tee /mnt/etc/nixos/settings.nix
 sudo nix run nixpkgs#nixos-facter -- -o /mnt/etc/nixos/facter.json
@@ -139,6 +142,6 @@ with my key. Works from any Linux with Nix, not only NixOS.
 ## New project environment
 
 ```sh
-nix flake init -t ~/Projects/NixConfig#cpp   # or #python, #rust
+nix flake init -t $NIXCONFIG#cpp   # or #python, #rust
 direnv allow
 ```

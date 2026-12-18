@@ -18,7 +18,7 @@
 #   3. copy it (and everything it needs) into the machine's /nix/store;
 #      the machine must trust my user for that (nix.settings.trusted-users
 #      in modules/system/nix.nix: the wheel group)
-#   4. update the machine's copy of this repo (~/Projects/NixConfig) with
+#   4. update the machine's copy of this repo (~/.local/share/nixconfig) with
 #      git push, because live dotfiles (home/config) are linked from there;
 #      only committed work is sent
 #   5. activate it there (sudo asks for the machine's password; for
@@ -56,13 +56,13 @@ echo "==> Copying to $addr"
 # it trusts our user (nix.settings.trusted-users in modules/system/nix.nix).
 nix copy --no-check-sigs --to "ssh-ng://$addr" "$out"
 
-echo "==> Updating $addr:~/Projects/NixConfig"
+echo "==> Updating $addr:~/.local/share/nixconfig"
 [ -z "$(git status --porcelain --untracked-files=no)" ] ||
   echo "    (uncommitted changes here are not sent)"
 # updateInstead: the machine's checked-out files follow the push (it
 # refuses if someone changed files there, rather than overwrite them).
-ssh "$addr" 'git -C ~/Projects/NixConfig config receive.denyCurrentBranch updateInstead'
-git push --quiet "$addr:Projects/NixConfig" HEAD:main
+ssh "$addr" 'git -C ~/.local/share/nixconfig config receive.denyCurrentBranch updateInstead'
+git push --quiet "$addr:.local/share/nixconfig" HEAD:main
 
 echo "==> Activating ($action)"
 activate="$out/bin/switch-to-configuration $action"

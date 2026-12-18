@@ -19,11 +19,16 @@
     ./scripts.nix
     ./desktop.nix
     ./apps.nix
+    ./agents.nix # agent skills (agents/skills), linked for every agent
   ];
 
+  # Where this repo is checked out. Every machine needs the checkout: live
+  # dotfiles, scripts and agent skills are links into it. It lives with the
+  # system's own data, out of the way of my projects (NOTES.md, "Agent
+  # skills"); bootstrap.sh clones it here.
   options.my.dotfiles.repo = lib.mkOption {
     type = lib.types.str;
-    default = "${config.home.homeDirectory}/Projects/NixConfig";
+    default = "${config.home.homeDirectory}/.local/share/nixconfig";
     description = "Where this repo is checked out on the machine.";
   };
 
@@ -34,6 +39,13 @@
     # copy in /nix/store.
     _module.args.live = path:
       config.lib.file.mkOutOfStoreSymlink "${config.my.dotfiles.repo}/home/${path}";
+    # The same for a path from the repo's top (e.g. "agents/skills/...").
+    _module.args.liveRepo = path:
+      config.lib.file.mkOutOfStoreSymlink "${config.my.dotfiles.repo}/${path}";
+
+    # $NIXCONFIG: the checkout, for scripts (rebuild, dotfiles) and for me:
+    # `cd $NIXCONFIG`, `nix flake init -t $NIXCONFIG#cpp`.
+    home.sessionVariables.NIXCONFIG = config.my.dotfiles.repo;
 
     # Same meaning as system.stateVersion, for Home Manager. Never bump it.
     home.stateVersion = "26.11";

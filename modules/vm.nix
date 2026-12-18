@@ -41,8 +41,13 @@ in
     # unprivileged here and can't create files as my user, so the folder was
     # effectively read-only. With 9p's security_model=none, files are written
     # by QEMU as my host user, and appear as my user (uid 1000) in the VM.
+    #
+    # Which folder: the host's checkout, $NIXCONFIG on a machine running this
+    # config, else ~/Projects/NixConfig (a working copy on another distro).
+    # The run script expands it when the VM starts; `\${` keeps Nix from
+    # reading `${...}` as its own interpolation.
     virtualisation.qemu.options = [
-      "-virtfs local,path=$HOME/Projects/NixConfig,mount_tag=nixconfig,security_model=none"
+      "-virtfs local,path=\${NIXCONFIG:-$HOME/Projects/NixConfig},mount_tag=nixconfig,security_model=none"
       # A sound card (speaker + mic) that plays into nothing, so the audio
       # widget has a real output and input to work with.
       "-audiodev none,id=snd0"

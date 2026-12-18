@@ -1,0 +1,78 @@
+---
+name: vm-testing
+description: >
+  Testing changes to this NixOS config in the VM before real hardware:
+  building and booting the VM headless, running commands in it, typing,
+  taking screenshots, and using its simulated hardware (Wi-Fi access
+  points, sound card, battery, Bluetooth, fingerprint reader). Use after
+  every change to the config, and to check something visible (the bar,
+  popups, Walker, themes).
+---
+
+# Testing in the VM
+
+`.#vm` is the same configuration as every machine, plus `modules/vm.nix`.
+It mounts the host's checkout at `/mnt/nixconfig` and links the live
+dotfiles from there, so edits on the host show in the VM (and the other
+way round).
+
+## Build and boot
+
+```sh
+nix flake check
+nix build .#nixosConfigurations.vm.config.system.build.vm -o /tmp/<scratch>/vmresult
+python3 .agents/skills/vm-testing/vmctl.py start /tmp/<scratch>/vm /tmp/<scratch>/vmresult
+# wait for the login prompt (~60 s; `shot` shows it), then:
+python3 .agents/skills/vm-testing/vmctl.py login /tmp/<scratch>/vm   # starts Hyprland
+```
+
+The disk image (`vm.qcow2`) keeps state between boots; delete it for a
+fresh machine. Interactive instead: `nix run .#nixosConfigurations.vm.config.system.build.vm`
+(a window; log in as rmovs / test).
+
+After the build changes, stop the VM and start it again: a running VM
+keeps its old system.
+
+## Drive it (`vmctl.py`; run it without arguments for its usage)
+
+```sh
+V=/tmp/<scratch>/vm
+vmctl.py sh   $V 'hyprctl configerrors; systemctl --user --failed'
+vmctl.py sh   $V 'qs ipc call status message 󰄬 hello'
+vmctl.py shot $V /tmp/<scratch>/screen.png      # then look at it
+vmctl.py key  $V meta_l-space                   # Super+Space (Walker)
+vmctl.py keys $V 'firefox\n'
+vmctl.py stop $V
+```
+
+- The first `sh` after boot logs in on the serial console; its output can
+  be lost: run a harmless command first.
+- The repo is shared with 9p and `cache=loose`: an edit made on the host
+  can take a while to show inside the VM, and programs there get no change
+  events. Edit inside the VM (`/mnt/nixconfig`) to test live reloading.
+  Quickshell won't reload by itself; restart it,
+  `vmctl.py sh $V 'qs kill; hyprctl dispatch "hl.dsp.exec_cmd(\"qs\")"'`.
+- Walker toggles: a second Super+Space closes it.
+- `sudo` in the VM: password `test` (`echo test | sudo -S ...`). That is
+  the VM, not the host: no need to ask.
+
+## Simulated hardware
+
+| What | How |
+|---|---|
+| Wi-Fi | `TestNet` (WPA2, `testpass123`, no internet), `OpenCafe` (open, captive portal) |
+| Sound | a card with speaker + mic, and a second virtual output |
+| Battery | `test_power`: `/sys/module/test_power/parameters/` (capacity, ac_online, battery_status) |
+| Bluetooth | BlueZ `btvirt` controllers |
+| Fingerprint | libfprint's virtual device (`fp-virtual`) |
+
+## Trying a variant without editing the repo
+
+```sh
+nix build --impure --expr '((builtins.getFlake (toString ./.)).nixosConfigurations.vm.extendModules { modules = [{ my.theme = "yosemite"; }]; }).config.system.build.vm'
+```
+
+## Then real hardware
+
+Only after the VM: `./deploy.sh rmovs@<address> test` from the host (see
+the nixconfig-dev skill). Never pull and build on the laptop itself.

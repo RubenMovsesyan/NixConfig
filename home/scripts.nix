@@ -19,6 +19,6 @@ in
   home.file = lib.genAttrs (map (name: ".local/bin/${name}") scripts)
     (target: { source = live "bin/${baseNameOf target}"; });
 
+  # It finds the repo through $NIXCONFIG (home/default.nix).
   home.packages = [ dotfiles ];
-  home.sessionVariables.DOTFILES_REPO = config.my.dotfiles.repo;
 }

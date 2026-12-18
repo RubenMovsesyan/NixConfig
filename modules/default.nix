@@ -15,6 +15,7 @@
     ./system/peripherals.nix
     ./system/networking.nix
     ./system/security.nix
+    ./system/agents.nix # my.* options written out for the agent skills
 
     ./desktop
 

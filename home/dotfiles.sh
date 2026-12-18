@@ -13,7 +13,7 @@
 # (Packaged by home/scripts.nix with writeShellApplication, which adds
 # `set -euo pipefail` and checks this script with shellcheck.)
 
-repo="${DOTFILES_REPO:-$HOME/Projects/NixConfig}"
+repo="${NIXCONFIG:-$HOME/.local/share/nixconfig}"
 state="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles"
 mkdir -p "$state"
 

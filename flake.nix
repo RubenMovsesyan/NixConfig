@@ -156,8 +156,24 @@
           ''exec ${nixpkgs.legacyPackages.x86_64-linux.bash}/bin/bash ${./bootstrap.sh} "$@"'');
       };
 
+      # `nix flake check` builds these too (next to every configuration):
+      # here, that every agent skill's SKILL.md is well-formed
+      # (agents/check-skills.sh says what it checks). runCommand: a build
+      # step that succeeds only if the script does.
+      checks.x86_64-linux.skills =
+        let
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          reference = import ./agents/reference.nix { inherit lib; };
+        in
+        pkgs.runCommand "check-skills"
+          { GENERATED = toString reference.generated; }
+          ''
+            ${pkgs.bash}/bin/bash ${./agents/check-skills.sh} ${./agents/skills} ${./.agents/skills}
+            touch $out
+          '';
+
       # Starting points for project environments:
-      #   nix flake init -t ~/Projects/NixConfig#cpp
+      #   nix flake init -t $NIXCONFIG#cpp
       # writes flake.nix, .envrc and .gitignore into the current folder; then
       # `direnv allow`. Projects can also write their own flake.nix, or point
       # their .envrc at any other flake's devShell (`use flake <ref>#<name>`).

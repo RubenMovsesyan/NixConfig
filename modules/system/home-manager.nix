@@ -13,6 +13,9 @@
     # edit` and forgotten), move it aside as <file>.hm-backup instead of
     # failing the rebuild.
     backupFileExtension = "hm-backup";
-    users.rmovs = import ../../home;
+    # A path, not `import ../../home`: given the file, the module system
+    # knows where each option is declared (error messages, the skills'
+    # options list); an imported function has lost its file name.
+    users.rmovs = ../../home;
   };
 }

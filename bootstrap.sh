@@ -4,10 +4,11 @@
 # After a normal NixOS install (graphical installer, user `rmovs`), any of:
 #   curl -fsSL https://raw.githubusercontent.com/RubenMovsesyan/NixConfig/main/bootstrap.sh | bash
 #   nix --extra-experimental-features 'nix-command flakes' run --accept-flake-config github:RubenMovsesyan/NixConfig#bootstrap
-#   ~/Projects/NixConfig/bootstrap.sh          (from a clone)
+#   ~/.local/share/nixconfig/bootstrap.sh      (from a clone)
 #
-# It clones the repo to ~/Projects/NixConfig if it isn't running from a
-# clone, asks a few questions, then:
+# It clones the repo to ~/.local/share/nixconfig (where the config expects
+# it: my.dotfiles.repo) if it isn't running from a clone, asks a few
+# questions, then:
 #   1. writes the answers to /etc/nixos/settings.nix (this machine's own
 #      choices: hostname, kernel, theme, git email)
 #   2. writes a hardware report to /etc/nixos/facter.json (nixos-facter:
@@ -15,6 +16,9 @@
 #      hardware-configuration.nix (disks)
 #   3. builds this config with that folder as the next boot (Limine,
 #      Hyprland, everything)
+#   4. makes the clone pushable: fetching stays HTTPS (no login needed),
+#      pushing goes over SSH; it makes an SSH key if there is none and shows
+#      the public key to add to GitHub
 # Then reboot. The machine's files stay in /etc/nixos, not in the repo.
 # Safe to run again: it keeps files that already exist, and asks before
 # replacing settings.nix.
@@ -28,7 +32,8 @@
 set -euo pipefail
 
 url=${NIXCONFIG_URL:-https://github.com/RubenMovsesyan/NixConfig}
-repo=${NIXCONFIG_REPO:-$HOME/Projects/NixConfig}
+repo=${NIXCONFIG_REPO:-$HOME/.local/share/nixconfig}
+push_url=git@github.com:RubenMovsesyan/NixConfig.git
 machine=${NIXCONFIG_MACHINE:-/etc/nixos}
 action=${BOOTSTRAP_ACTION:-boot}
 
@@ -167,6 +172,24 @@ sudo nixos-rebuild "$action" --flake ".#machine" \
   --override-input machine "path:$machine" \
   --option extra-experimental-features 'nix-command flakes' \
   --option accept-flake-config true
+
+# ---------------------------------------------------- pushing from here
+# Fetch over HTTPS (works for anyone), push over SSH (needs this machine's
+# key on GitHub). pushurl only changes where `git push` goes.
+nix shell nixpkgs#git -c git config remote.origin.pushurl "$push_url"
+key=$HOME/.ssh/id_ed25519
+if [ ! -e "$key" ]; then
+  echo "making an SSH key for pushing to GitHub ($key)"
+  mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
+  ssh-keygen -t ed25519 -N "" -C "$(whoami)@$(hostname)" -f "$key" -q
+fi
+cat <<EOF
+
+To push changes to GitHub from this machine, add this key at
+https://github.com/settings/ssh/new (once per machine):
+
+  $(cat "$key.pub")
+EOF
 
 if [ "$action" = boot ]; then
   cat <<EOF

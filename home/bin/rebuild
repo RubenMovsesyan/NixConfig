@@ -13,7 +13,7 @@
 # Building this machine from another one: deploy.sh there.
 set -euo pipefail
 
-repo=${NIXCONFIG_REPO:-$HOME/Projects/NixConfig}
+repo=${NIXCONFIG:-$HOME/.local/share/nixconfig}
 action=${1:-switch}
 [ $# -gt 0 ] && shift
 
