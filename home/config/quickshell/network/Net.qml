@@ -129,6 +129,30 @@ Singleton {
         else network.connect();
     }
     function leave(network) { network.disconnect(); }
+
+    // ---- Sharing the connected Wi-Fi as a QR code (home/bin/wifi-qr) ----
+    property string shareName: ""      // the network being shown, "" = none
+    property string sharePassword: ""
+    property string shareImage: ""
+    property int shareSerial: 0        // a new picture (the Image reloads)
+    function share() { shareProc.running = true; }
+    function stopSharing() {
+        if (shareImage) Quickshell.execDetached(["rm", "-f", shareImage]);
+        shareName = ""; sharePassword = ""; shareImage = "";
+    }
+    Process {
+        id: shareProc
+        command: ["wifi-qr", net.wifiDevice?.name ?? ""]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const l = text.split("\n");
+                if (l.length < 3 || !l[2]) return;
+                net.shareName = l[0]; net.sharePassword = l[1]; net.shareImage = l[2];
+                net.shareSerial++;
+            }
+        }
+        onExited: code => { if (code !== 0) Status.show("󰖪", "Couldn't read the Wi-Fi password", true); }
+    }
     function forget(network) { setFailure(network.name, ""); network.forget(); }
 
     // ---- nmcli: hidden networks and hotspot ----

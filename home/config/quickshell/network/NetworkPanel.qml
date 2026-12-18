@@ -17,6 +17,7 @@ BarPopup {
     // Scanning, speeds and Tailscale polling run while a popup is open.
     onOpenChanged: {
         Net.viewers += open ? 1 : -1;
+        if (!open) Net.stopSharing();      // the QR code and password go away
         Net.speedViewers += open ? 1 : -1;
     }
     Component.onDestruction: if (open) { Net.viewers -= 1; Net.speedViewers -= 1; }
@@ -261,10 +262,13 @@ BarPopup {
         id: networksBox
         visible: Net.wifiEnabled && Net.wifiDevice !== null && !Net.hotspotOn
         Layout.fillWidth: true
-        Layout.preferredHeight: 6 * 28    // room for six networks; scrolls past that
+        // Room for six networks (scrolls past that); while sharing, as tall
+        // as the QR code needs.
+        Layout.preferredHeight: Net.shareName !== "" ? Math.max(6 * 28, shareCard.implicitHeight) : 6 * 28
 
         ListView {
             id: list
+            visible: Net.shareName === ""
             anchors.fill: parent
             clip: true
             spacing: 2
@@ -277,9 +281,52 @@ BarPopup {
         }
         Label {
             anchors.centerIn: parent
-            visible: Net.networks.length === 0
+            visible: Net.networks.length === 0 && Net.shareName === ""
             text: "Scanning…"
             opacity: 0.6
+        }
+
+        // Sharing the connected Wi-Fi (its row's Share button): the QR code
+        // for a phone's camera, and the password, hidden until clicked.
+        ColumnLayout {
+            id: shareCard
+            visible: Net.shareName !== ""
+            anchors.left: parent.left
+            anchors.right: parent.right
+            spacing: 6
+            onVisibleChanged: shownPassword.reveal = false
+            Label {
+                Layout.fillWidth: true
+                horizontalAlignment: Text.AlignHCenter
+                text: "Join " + Net.shareName + ": scan with a phone's camera"
+                opacity: 0.8
+            }
+            Image {
+                // At its own size (wifi-qr makes it ~200 px): scaling makes
+                // the squares uneven, which cameras read worse.
+                Layout.alignment: Qt.AlignHCenter
+                source: Net.shareImage ? "file://" + Net.shareImage + "?" + Net.shareSerial : ""
+                smooth: false
+                cache: false
+            }
+            Label {
+                id: shownPassword
+                property bool reveal: false
+                visible: Net.sharePassword !== ""
+                Layout.alignment: Qt.AlignHCenter
+                text: reveal ? "Password: " + Net.sharePassword : "󰈈 Show the password"
+                opacity: reveal ? 1 : 0.7
+                MouseArea {
+                    anchors.fill: parent
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: shownPassword.reveal = !shownPassword.reveal
+                }
+            }
+            PillButton {
+                Layout.alignment: Qt.AlignHCenter
+                text: "Hide code"
+                onClicked: Net.stopSharing()
+            }
         }
     }
     // -- Hidden network --

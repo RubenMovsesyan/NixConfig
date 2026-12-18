@@ -47,6 +47,13 @@ Singleton {
     }
     Timer { id: later; property var args: []; interval: 250; onTriggered: Quickshell.execDetached(args) }
 
+    // Text or a QR code from the screen (home/bin/screen-text).
+    function readText() {
+        menuOpen = false;
+        later.args = ["screen-text"];
+        later.restart();
+    }
+
     // ---- The last shot or recording (the thumbnail shows it) ----
     property string kind: "image"   // or "video"
     property string file: ""        // the picture (in $XDG_RUNTIME_DIR/screenshots) or the video

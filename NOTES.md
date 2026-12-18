@@ -794,6 +794,19 @@ per-laptop hardware fixes (facter covers them).
       capture menu).
   12. text from the screen (OCR); QR codes (scan from screen, Wi-Fi password
       as a QR for a phone).
+      **done** (2026-12-17): one tool, home/bin/screen-text (Super+Ctrl+T,
+      the capture menu's Text (T), or "Text from screen" in the launcher):
+      freeze, drag an area or click a window; a QR code in it is copied
+      (a link: the pill offers Open; a Wi-Fi code: the password is copied
+      and the pill offers Join), otherwise Tesseract (English only) reads
+      the text, which is copied. The pill can carry a button now
+      (`qs ipc call status offer icon text label command`; 8 s, stays while
+      hovered). Sharing: the connected network's row in the Wi-Fi popup has
+      Share: the networks box shows its QR code (home/bin/wifi-qr, from
+      NetworkManager's saved password) and the password, hidden until
+      clicked. **learned**: a QR code on screen must not be scaled (uneven
+      squares) and needs the standard 4-square white border, or readers
+      fail; the picture is shown at its own size.
   13. theme and wallpaper switching from a menu (with Stylix and the theme's
       animation style, see Notifications "later").
   14. calendar (and weather) from the clock.

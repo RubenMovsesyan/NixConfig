@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# Text from the screen (Super+Ctrl+T, the capture menu's "Text", or the
+# launcher): freeze the screen, drag an area (or click a window), and
+#   - a QR code in it: its content is copied. A link: the clock's pill
+#     offers Open. A Wi-Fi code: the password is copied and the pill offers
+#     Join.
+#   - otherwise the text in it is read (Tesseract, English) and copied.
+# Escape while selecting cancels.
+#
+#   screen-text            select and read
+#   screen-text join-wifi  join the Wi-Fi from the last scanned code (the
+#                          pill's Join runs this)
+#   screen-text open-link  open the last scanned link (the pill's Open)
+# Tools: wayfreeze, select-area, grim, zbarimg (QR), tesseract (text).
+
+set -u
+dir="${XDG_RUNTIME_DIR:-/tmp}/screen-text"
+mkdir -p "$dir"
+chmod 700 "$dir"           # a scanned Wi-Fi password is kept here
+
+pill()  { qs ipc call status message "$1" "$2" >/dev/null 2>&1 || true; }
+
+# ---- Joining a scanned Wi-Fi network ----
+if [ "${1:-}" = join-wifi ]; then
+    [ -f "$dir/wifi" ] || exit 0
+    { IFS= read -r ssid; IFS= read -r pass; } < "$dir/wifi"
+    rm -f "$dir/wifi"
+    pill "󰖩" "Joining $ssid…"
+    if [ -n "$pass" ]; then
+        out=$(nmcli device wifi connect "$ssid" password "$pass" 2>&1)
+    else
+        out=$(nmcli device wifi connect "$ssid" 2>&1)
+    fi
+    if [ $? -eq 0 ]; then pill "󰖩" "Connected to $ssid"
+    else pill "󰖪" "Couldn't join $ssid: ${out##*Error: }"; fi
+    exit 0
+fi
+
+if [ "${1:-}" = open-link ]; then
+    [ -f "$dir/link" ] && xdg-open "$(cat "$dir/link")"
+    exit 0
+fi
+
+# ---- Select and capture ----
+exec 9>"$dir/lock"
+flock -n 9 || exit 0       # one at a time
+
+[ "$(qs ipc call capture hide 2>/dev/null)" = true ] && sleep 0.3
+wayfreeze --hide-cursor & freeze=$!
+sleep 0.15
+unfreeze() { kill "$freeze" 2>/dev/null; wait "$freeze" 2>/dev/null; }
+trap unfreeze EXIT
+
+geom=$(select-area smart) || exit 0      # cancelled
+# Twice the size: Tesseract reads small screen text much better enlarged.
+grim -s 2 -g "$geom" "$dir/area.png" || exit 1
+unfreeze
+
+copy() { printf '%s' "$1" | wl-copy 9>&-; }   # (not keeping the lock, fd 9)
+short() { local s=${1//$'\n'/ }; [ ${#s} -gt 48 ] && s="${s:0:47}…"; printf '%s' "$s"; }
+
+# ---- A QR code? ----
+qr=$(zbarimg --raw --quiet -Sdisable -Sqrcode.enable "$dir/area.png" 2>/dev/null | head -c 4096)
+[ -n "$qr" ] && rm -f "$dir/area.png"
+if [ -n "$qr" ]; then
+    case "$qr" in
+    WIFI:*)
+        # WIFI:T:WPA;S:name;P:password;H:false;;  (\ escapes ; , : " \)
+        field() {
+            printf '%s' "${qr#WIFI:}" | sed -E 's/\\(.)/\x01\1/g' | tr ';' '\n' \
+                | sed -n "s/^$1://p" | head -n1 | sed -E 's/\x01(.)/\1/g'
+        }
+        ssid=$(field S) pass=$(field P)
+        printf '%s\n%s\n' "$ssid" "$pass" > "$dir/wifi"
+        [ -n "$pass" ] && copy "$pass"
+        qs ipc call status offer "󰖩" "Wi-Fi: $(short "$ssid")" "Join" "screen-text join-wifi" >/dev/null 2>&1
+        ;;
+    http://*|https://*)
+        copy "$qr"
+        printf '%s' "$qr" > "$dir/link"
+        qs ipc call status offer "󰐲" "$(short "$qr")" "Open" "screen-text open-link" >/dev/null 2>&1
+        ;;
+    *)
+        copy "$qr"
+        pill "󰐲" "Copied QR code: $(short "$qr")"
+        ;;
+    esac
+    exit 0
+fi
+
+# ---- Otherwise, text ----
+# Trailing spaces off; lines that are one stray symbol (a text cursor, a
+# border) dropped; no empty lines at the end.
+text=$(tesseract "$dir/area.png" - -l eng --psm 6 2>/dev/null \
+       | sed -e 's/[[:space:]]*$//' -e '/^[^[:alnum:]]$/d' | sed -e :a -e '/^\n*$/{$d;N;ba' -e '}')
+rm -f "$dir/area.png"
+if [ -z "${text//[[:space:]]/}" ]; then
+    qs ipc call status message "󱄺" "No text found" >/dev/null 2>&1
+    exit 0
+fi
+copy "$text"
+pill "󱄺" "Copied: $(short "$text")"

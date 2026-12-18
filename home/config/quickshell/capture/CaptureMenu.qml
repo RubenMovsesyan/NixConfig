@@ -2,6 +2,7 @@
 // the screen in use.
 //   Screenshot: Region / Window / Screen (R / W / S), "Also save",
 //               "Include the pointer".
+//   Text:       read text or a QR code from an area (T; home/bin/screen-text).
 //   Record:     Region / Window / Screen (Shift+R / W / S), desktop sound,
 //               microphone; while recording: the time, Pause, Stop.
 // The switches reset every time it opens. Escape closes.
@@ -100,6 +101,7 @@ Variants {
                 const shift = e.modifiers & Qt.ShiftModifier;
                 const mode = e.key === Qt.Key_R ? "region" : e.key === Qt.Key_W ? "window" : e.key === Qt.Key_S ? "screen" : "";
                 if (e.key === Qt.Key_Escape) Capture.menuOpen = false;
+                else if (e.key === Qt.Key_T && !shift) Capture.readText();
                 else if (mode && shift && !Capture.recording) Capture.record(mode);
                 else if (mode && !shift) Capture.take(mode);
             }
@@ -128,6 +130,15 @@ Variants {
                 }
                 Switch { text: "Also save to Pictures/Screenshots"; checked: Capture.alsoSave; onToggled: on => Capture.alsoSave = on }
                 Switch { text: "Include the pointer"; checked: Capture.pointer; onToggled: on => Capture.pointer = on }
+
+                // ---- Text and QR codes ----
+                Heading { text: "Text"; Layout.topMargin: 6 }
+                ModeButton {
+                    icon: "󱄺"
+                    text: "Text or QR code"
+                    key: "T"
+                    onPicked: Capture.readText()
+                }
 
                 // ---- Record ----
                 Heading { text: "Record"; Layout.topMargin: 6 }

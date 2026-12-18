@@ -17,6 +17,7 @@ my.bind("SUPER + CTRL + L", "System: Lock",     hl.dsp.exec_cmd("loginctl lock-s
 my.bind("SUPER + CTRL + V", "Clipboard: History",     hl.dsp.exec_cmd("walker -m clipboard"))
 my.bind("SUPER + CTRL + P", "Capture: Screenshot (drag a region or click a window)",     hl.dsp.exec_cmd("screenshot smart"))          -- drag a region or click a window
 my.bind("SUPER + CTRL + R", "Capture: Record / stop recording",     hl.dsp.exec_cmd("record toggle"))             -- record a region or window / stop
+my.bind("SUPER + CTRL + T", "Capture: Text or QR code from the screen (copies it)", hl.dsp.exec_cmd("screen-text"))
 my.bind("SUPER + CTRL + C", "Capture: Colour picker (copies the hex code)", hl.dsp.exec_cmd("colorpicker"))
 my.bind("SUPER + SHIFT + P", "Capture: Capture menu",    hl.dsp.exec_cmd("qs ipc call capture menu"))  -- capture menu
 

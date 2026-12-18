@@ -157,14 +157,25 @@ ColumnLayout {
                 text: "Forget"
                 onClicked: { Net.forget(row.network); row.expanded = false; }
             }
+            PillButton {
+                visible: (row.network?.connected ?? false)
+                text: row.sharing ? "Hide code" : "󰐲 Share"
+                onClicked: row.sharing ? Net.stopSharing() : Net.share()
+            }
         }
+
     }
+
+    // This row's network is being shared (Net.share): the networks box
+    // shows its QR code (NetworkPanel.qml).
+    readonly property bool sharing: Net.shareName !== "" && Net.shareName === (network?.name ?? "")
+                                    && (network?.connected ?? false)
 
     required property int index
 
     // Opening a row scrolls the list so all of it shows, and puts the
     // cursor in the password box if there is one.
-    onExpandedChanged: if (expanded) {
+    onExpandedChanged: if (!expanded && sharing) Net.stopSharing(); else if (expanded) {
         Qt.callLater(() => row.ListView.view?.positionViewAtIndex(row.index, ListView.Contain));
         if (needsPassword) password.focusInput();
     }

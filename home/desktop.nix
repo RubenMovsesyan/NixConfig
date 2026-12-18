@@ -52,6 +52,15 @@ in
     categories = [ "System" ];
   };
 
+  # Text or a QR code from the screen, in the launcher.
+  xdg.desktopEntries.screen-text = {
+    name = "Text from screen";
+    comment = "Copy the text or QR code in an area of the screen";
+    exec = "screen-text";
+    icon = "edit-paste";
+    categories = [ "Utility" ];
+  };
+
   # The colour picker in the launcher.
   xdg.desktopEntries.colorpicker = {
     name = "Colour picker";
@@ -86,6 +95,13 @@ in
     wayfreeze # freezes the screen while selecting
     satty # draws on a screenshot (arrows, boxes, text, blur)
     hyprpicker # colour picker (home/bin/colorpicker, Super+Ctrl+C)
+    # Text and QR codes from the screen (home/bin/screen-text, Super+Ctrl+T)
+    # and the Wi-Fi popup's Share code (home/bin/wifi-qr).
+    # `.override { ... }` builds a package with different options: here
+    # Tesseract with only the English language data (all of them: ~650 MB).
+    (tesseract.override { enableLanguages = [ "eng" ]; })
+    zbar # reads QR codes and barcodes (zbarimg)
+    qrencode # makes QR codes
     glib # `gio trash`: Delete on a recording's thumbnail (to the trash)
     hyprsunset # night light
     wl-clipboard

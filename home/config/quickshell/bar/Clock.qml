@@ -102,13 +102,39 @@ Text {
                 }
                 Text {
                     // Long ones end in "…" rather than run over the bar's icons.
-                    width: Math.min(implicitWidth, 340)
+                    // (a bit shorter with a button)
+                    width: Math.min(implicitWidth, Status.current?.label ? 280 : 340)
                     elide: Text.ElideRight
                     text: Status.current?.text ?? ""
                     color: Theme.foreground
                     font.family: Theme.font
                     font.pixelSize: Theme.fontSize
                 }
+                // The button (Open, Join, ...): the whole pill is clickable.
+                Rectangle {
+                    visible: (Status.current?.label ?? "") !== ""
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: buttonText.implicitWidth + 14
+                    height: 16
+                    radius: 8
+                    color: Theme.accent
+                    Text {
+                        id: buttonText
+                        anchors.centerIn: parent
+                        text: Status.current?.label ?? ""
+                        color: Theme.background
+                        font.family: Theme.font
+                        font.pixelSize: Theme.fontSize - 1
+                    }
+                }
+            }
+            MouseArea {
+                anchors.fill: parent
+                enabled: (Status.current?.command ?? "") !== ""
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onContainsMouseChanged: Status.hovered = containsMouse
+                onClicked: Status.activate()
             }
         }
     }
