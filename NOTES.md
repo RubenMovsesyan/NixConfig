@@ -1050,6 +1050,29 @@ replaces:
 - **open**: project services (databases etc.) without Docker, e.g. devenv.
 - **open**: secrets for projects (a git-ignored `.env` loaded by direnv?).
 
+## Agent skills (decided 2026-12-17)
+- **decided**: the system comes with skills (the Agent Skills format,
+  `SKILL.md` + topic files) so agents (Claude Code, Codex) can work with
+  the OS. All seven: nixos-system (how this machine is built, applying and
+  rolling back changes, privacy rules), software (try/find/add packages, no
+  global toolchains), desktop (Hyprland via hyprctl, windows, monitors,
+  capture scripts, clipboard), shell-ipc (`qs ipc`: pills, offers,
+  notifications, display, theme), theming (themes/ format, new themes,
+  switching), diagnose (logs, services, failed rebuilds, hardware, network,
+  audio, Bluetooth, power), projects (templates, devShells, direnv).
+- **decided**: agents may do anything, except that sudo (and so activating
+  a system, /etc/nixos, deleting generations) needs my OK.
+- **decided**: system skills in `agents/skills/` (repo), linked live into
+  `~/.agents/skills/` (Codex, Omarchy's convention) and `~/.claude/skills/`
+  (Claude Code), one folder per skill so skills installed from elsewhere sit
+  next to them. Repo-only skills (nixconfig-dev, vm-testing) in
+  `.agents/skills/`.
+- **decided**: generated reference files next to the hand-written ones
+  (the `my.*` options from the module system, the current theme, Quickshell
+  IPC targets), and a `nix flake check` test of every skill's frontmatter.
+- **open**: where the repo lives on a machine (it must be there: live
+  dotfiles and skills link into it). Now `~/Projects/NixConfig`.
+
 ## Our own apps (later, decided 2026-12-16)
 
 A part of this repo for apps we write ourselves, for my specific needs in
