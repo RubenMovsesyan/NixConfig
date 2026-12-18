@@ -49,7 +49,10 @@ Variants {
             id: card
             width: parent.width
             height: col.implicitHeight + 16
-            x: win.shown ? 0 : width + 20
+            // Off to the right when hidden. win.implicitWidth, not width:
+            // the width changes with visibility, which waits for this slide
+            // (a binding loop).
+            x: win.shown ? 0 : win.implicitWidth + 20
             Behavior on x { NumberAnimation { id: slide; duration: 260; easing.type: Easing.OutCubic } }
             radius: 8
             color: Theme.background
