@@ -692,9 +692,8 @@ per-laptop hardware fixes (facter covers them).
      would need our own derivation + its colors.toml from our theme),
      Thunar, Nemo, Dolphin. Bookmarks: Nix writes the list once and
      Nautilus can change it, none yet.
-     **open**: the home folder's layout (which standard folders: Documents,
-     Pictures, Music, Videos, ...; xdg.userDirs) and the sidebar bookmarks
-     that go with it. Today's folders are temporary.
+     **done** (2026-12-18): the home folder's layout and the sidebar
+     bookmarks: see "Home folder layout".
   4. default apps: what opens PDFs, images, video, links, folders.
      **done** (2026-12-17, `home/apps.nix`): folders Nautilus, PDFs/ebooks
      Zathura (theme colors from Stylix; Ctrl+R recolors pages), images
@@ -1117,10 +1116,14 @@ replaces:
 - **decided**: no impermanence (wiping home at boot): /tmp does that job.
 - **decided**: ~/Projects is where projects usually go, but it's not a
   rule: nothing enforces it.
-- **open**: whether Scratch cleans itself (e.g. files untouched for N days).
-- **open**: hidden files at the top of home: leave them, or move some.
-- **open**: agent skills linked as whole folders instead of file by file;
-  where the generated files go then.
+- **decided**: Scratch never cleans itself; the skills (this-machine,
+  nixos-system) tell agents what it's for.
+- **decided**: hidden files at the top of home stay where programs put
+  them (they're hidden for a reason).
+- **decided**: agent skills are linked as whole folders; generated facts
+  are a separate `this-machine` skill made by Nix.
+- **built** (2026-12-18): home/folders.nix; /tmp emptied at boot
+  (`boot.tmp.cleanOnBoot`; NixOS didn't before).
 - **todo**: delete the laptop's leftovers (~/.config/mimeapps.list.hm-backup,
   ~/.local/share/my-theme, ~/Projects/test_project*).
 
