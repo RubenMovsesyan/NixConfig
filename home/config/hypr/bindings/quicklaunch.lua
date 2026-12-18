@@ -24,5 +24,5 @@ my.bind("SUPER + comma", "Notifications: Dismiss the newest",         hl.dsp.exe
 my.bind("SUPER + SHIFT + comma", "Notifications: Dismiss all", hl.dsp.exec_cmd("qs ipc call notifications dismissAll")) -- all popups (kept in the history)
 my.bind("SUPER + CTRL + comma", "Notifications: Do not disturb",  hl.dsp.exec_cmd("qs ipc call notifications toggleDnd"),  {}) -- do not disturb
 
--- Key bindings cheat sheet (home/config/quickshell/cheatsheet/)
-my.bind("SUPER + K", "System: Key bindings (this list)", hl.dsp.exec_cmd("qs ipc call cheatsheet toggle"))
+-- Key bindings cheat sheet: a Walker menu (home/bin/keybindings-menu)
+my.bind("SUPER + K", "System: Key bindings (this list)", hl.dsp.exec_cmd("keybindings-menu"))

@@ -45,8 +45,7 @@ home/                        Home Manager (my user). default.nix lists them all.
                              drives/ (removable drives: mount, open, eject),
                              capture/ (screenshot/recording menu, thumbnail;
                              the capturing is home/bin/screenshot and
-                             home/bin/record), cheatsheet/ (Super+K: the
-                             key bindings, from their descriptions)
+                             home/bin/record)
   themes/<name>/             per-app theme files (no wallpapers: see NOTES.md)
   bin/                       my scripts, linked live into ~/.local/bin
   dotfiles.sh                the `dotfiles` command (edit/save/revert)
@@ -88,7 +87,8 @@ templates/{cpp,python,rust}  project environment templates (nix flake init -t)
     the flake has a binary cache), package + cache in `flake-packages.nix`
 - **Key bindings** (`home/config/hypr/bindings/`) are made with
   `my.bind(keys, "Section: what it does", action)`, not plain `hl.bind`:
-  the description is what the cheat sheet (Super+K) lists and searches.
+  the description is what the cheat sheet (Super+K, the Walker menu in
+  `home/bin/keybindings-menu`) lists and searches.
 - **Dotfiles:** settings Home Manager has options for are written in Nix
   (`home/*.nix`, read-only result; `dotfiles edit|save|revert` to
   experiment). Everything else is a plain file in `home/config/`, linked live

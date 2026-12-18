@@ -1,12 +1,12 @@
 -- my.bind: hl.bind plus a description, for the key bindings cheat sheet
--- (Super+K, home/config/quickshell/cheatsheet/). Write descriptions as
+-- (Super+K, home/bin/keybindings-menu, a Walker menu). Write descriptions as
 -- "Section: what it does"; the sheet groups by the part before the colon.
 -- A binding made with plain hl.bind has no description and isn't listed.
 --
 --   my.bind("SUPER + Q", "Windows: Close", hl.dsp.window.close())
 --   my.bind("XF86AudioMute", "Media: Mute", hl.dsp.exec_cmd("..."), { locked = true })
 --
--- The sheet can also run a binding: `hyprctl eval "my.run('SUPER + Q')"`.
+-- The menu can also run a binding: `hyprctl eval "my.run('SUPER + Q')"`.
 -- Hyprland's own list (hyprctl binds -j) doesn't say what a Lua binding
 -- does, so every binding's action is kept here too, by its keys.
 

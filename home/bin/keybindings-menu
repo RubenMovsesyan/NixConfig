@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# The key bindings cheat sheet (Super+K), as a Walker menu: every Hyprland
+# binding that has a description (made with my.bind, see
+# home/config/hypr/bindings/bind.lua), read live from `hyprctl binds -j`.
+# Type to search; Enter runs the chosen binding through
+#   hyprctl eval "my.run('SUPER + Q')"
+# Descriptions are "Section: what it does"; lines are sorted by section.
+# Numbered runs (Super+1 ... Super+0) show as one line, and can't be run.
+set -euo pipefail
+
+# One TSV line per binding: the text shown, then the keys to run ("" = no).
+rows=$(hyprctl binds -j | jq -r '
+  # Sections in this order; any other one after them.
+  ["Windows","Workspaces","Apps","Capture","Clipboard","Notifications",
+   "System","Media","Mouse"] as $order
+  | {RETURN:"Enter", SPACE:"Space", TAB:"Tab", ESCAPE:"Esc", COMMA:",",
+     EQUAL:"=", MINUS:"-", DOWN:"↓", UP:"↑", LEFT:"←", RIGHT:"→",
+     "MOUSE:272":"Drag", "MOUSE:273":"Right-drag",
+     MOUSE_DOWN:"Wheel down", MOUSE_UP:"Wheel up",
+     XF86AUDIORAISEVOLUME:"Volume up", XF86AUDIOLOWERVOLUME:"Volume down",
+     XF86AUDIOMUTE:"Mute", XF86AUDIOMICMUTE:"Mic mute",
+     XF86MONBRIGHTNESSUP:"Brightness up", XF86MONBRIGHTNESSDOWN:"Brightness down",
+     XF86AUDIOPLAY:"Play", XF86AUDIOPAUSE:"Pause",
+     XF86AUDIONEXT:"Next", XF86AUDIOPREV:"Previous"} as $names
+  # Hyprland modifier bits: SUPER 64, SHIFT 1, CTRL 4, ALT 8 (jq has no
+  # bitwise "and": divide and take the remainder).
+  | [[64,"SUPER","Super"],[1,"SHIFT","Shift"],[4,"CTRL","Ctrl"],[8,"ALT","Alt"]] as $mods
+  | [ .[] | select(.has_description and .submap == "")
+      | . as $b
+      | ($b.key | ascii_upcase) as $key
+      | [ $mods[] | select(($b.modmask / .[0] | floor) % 2 == 1) ] as $on
+      | ($b.description | index(": ")) as $i
+      | { section: (if $i then $b.description[:$i] else "Other" end),
+          text:    (if $i then $b.description[$i+2:] else $b.description end),
+          mods:    [ $on[] | .[2] ],
+          key:     ($names[$key] // (if ($key | length) == 1 then $key else $b.key end)),
+          canon:   (if $b.mouse then "" else ([ $on[] | .[1] ] + [$key] | join(" + ")) end) } ]
+  # Collapse "Go to 1" ... "Go to 10" (single-digit keys) into one line.
+  | (map(select((.text | test(" [0-9]+$")) and (.key | test("^[0-9]$")))
+         | . + { base: (.text | sub(" [0-9]+$"; "")) })
+     | group_by([.section, .base, (.mods | join("+"))])
+     | map(select(length >= 3)
+           | { section: .[0].section, mods: .[0].mods, canon: "",
+               text: "\(.[0].base) 1–\(length)", key: "\(.[0].key)…\(.[-1].key)",
+               members: map(.text) })) as $runs
+  | ([ $runs[].members[] ]) as $collapsed
+  | ([ .[] | select(.text as $t | $collapsed | index([$t]) | not) ] + $runs)
+  | sort_by(.section as $s | ($order | index($s)) // 99)
+  | .[]
+  | "\(.section): \(.text)  ·  \((.mods + [.key]) | join(" + "))\t\(.canon)"')
+
+[[ -z $rows ]] && exit 0
+
+choice=$(cut -f1 <<<"$rows" | walker --dmenu -p "Key bindings") || exit 0
+[[ -z $choice ]] && exit 0
+
+# Find the keys of the chosen line, and run them once Walker has closed.
+keys=$(awk -F'\t' -v c="$choice" '$1 == c { print $2; exit }' <<<"$rows")
+[[ -z $keys ]] && exit 0
+sleep 0.15
+hyprctl eval "my.run('$keys')" >/dev/null
