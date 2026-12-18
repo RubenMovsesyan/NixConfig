@@ -713,6 +713,16 @@ per-laptop hardware fixes (facter covers them).
   7. window and workspace keys: Super+Tab next/previous workspace, move a
      window/workspace to another monitor, swap windows, scratchpad, pop out
      (float + pin).
+     **done** (2026-12-17, `bindings/tiling.lua`): Super+Tab / Shift+Tab
+     next / previous workspace with windows (wraps), Super+Ctrl+Tab the one
+     before, Super+wheel; scratchpad Super+S (show/hide), Super+Alt+S (send
+     a window); Super+M maximize (bar stays); Super+O pop out (30% size,
+     bottom-right, pinned; again = back; also `hyprctl eval 'my.pop_out()'`).
+     Not wanted: swap, monitor moves, tabbed groups, Alt+Tab, more close
+     keys. Direction keys stay hjkl when added later.
+     **learned**: in the VM, Super bindings can't be pressed from outside
+     (QEMU sendkey, wtype); test the actions with `hyprctl dispatch` /
+     `hyprctl eval` instead.
   8. key bindings cheat sheet (Super+K), searchable.
   9. touchpad gestures (3-finger swipe between workspaces).
   10. lid + external monitor (already under Power "revisit"), a key to turn
