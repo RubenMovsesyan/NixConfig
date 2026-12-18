@@ -2,5 +2,6 @@
 hl.on("hyprland.start", function()
     hl.exec_cmd("qs")   -- Quickshell: bar, popups, OSD (home/config/quickshell)
     hl.exec_cmd("elephant")
-    hl.exec_cmd("bash -c 'sleep 2 && walker --gapplication-service'")
+    -- Walker runs as a user service (home/theming/walker.nix), restarted
+    -- when its theme changes.
 end)
