@@ -706,6 +706,10 @@ per-laptop hardware fixes (facter covers them).
      `bar/RecordIndicator.qml`, the menu's Record section. GIF: two ffmpeg
      passes (palette), 15 fps, at most 960 wide: big files (30 MB for 50 s).
      The dot uses the theme's "red" (Dune's is dark amber).
+     **learned**: Intel GPUs need intel-media-driver for VA-API (Mesa only
+     covers AMD): without it gpu-screen-recorder finds no encoder. Now
+     added when the hardware report has an Intel GPU (hardware.nix). Tested
+     on the laptop: GPU recording, pause/resume.
   7. window and workspace keys: Super+Tab next/previous workspace, move a
      window/workspace to another monitor, swap windows, scratchpad, pop out
      (float + pin).
