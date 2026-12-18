@@ -881,6 +881,11 @@ replaces:
     `@base0X`), the wallpaper (swaybg service). `my.palette` = the colours
     by slot and by our names.
   - Neovim keeps its own colour scheme (Stylix's neovim target off).
+  - **learned**: a switch replaces files' links instead of changing them,
+    and programs that read their theme once keep the old one: Quickshell
+    (fixed: Home Manager calls `qs ipc call theme reload` when theme.json
+    changes), Walker (fixed: a user service restarted on change). Open
+    terminals and GTK apps keep the old colours until reopened.
   - **learned**: hyprpaper 0.8 (Stylix's wallpaper target) draws with the
     GPU and crashes without one (the VM): swaybg instead. Try a theme in a
     VM without editing the repo:
