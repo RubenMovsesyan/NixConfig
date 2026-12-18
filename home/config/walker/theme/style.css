@@ -1,0 +1,179 @@
+/* Walker's look (launcher and every menu). The colours are the theme's
+ * slots, @base00 ... @base0F (roles in themes/defaults.nix):
+ * home/theming/walker.nix puts their @define-color lines above this file. */
+/* The font is the theme's too: a `* { font-family }` rule after this file. */
+* {
+  all: unset;
+}
+
+popover {
+  background: lighter(@base00);
+  border: 1px solid @base0D;
+  border-radius: 0;
+  padding: 10px;
+}
+
+.normal-icons {
+  -gtk-icon-size: 16px;
+}
+
+.large-icons {
+  -gtk-icon-size: 32px;
+}
+
+scrollbar {
+  opacity: 0;
+}
+
+.box-wrapper {
+  background: @base00;
+  padding: 1px;
+  border-radius: 0;
+  border: 1px solid @base0D;
+}
+
+.preview-box,
+.elephant-hint,
+.placeholder {
+  color: @base04;
+}
+
+.search-container {
+  border-radius: 0;
+}
+
+.input placeholder {
+  opacity: 0.5;
+}
+
+.input selection {
+  background: @base01;
+}
+
+.input {
+  caret-color: @base0D;
+  background: @base00;
+  padding: 10px;
+  color: @base05;
+  border-bottom: 1px solid @base01;
+}
+
+.input:focus {
+  border-bottom: 1px solid @base0D;
+}
+
+.list {
+  color: @base05;
+}
+
+.item-box {
+  border-radius: 0;
+  padding: 10px;
+}
+
+.item-quick-activation {
+  background: alpha(@base0D, 0.2);
+  border-radius: 0;
+  padding: 10px;
+}
+
+child:selected .item-box,
+row:selected .item-box {
+  background: @base06;
+  color: @base00;
+}
+
+child:selected .item-subtext,
+row:selected .item-subtext {
+  color: @base00;
+  opacity: 0.7;
+}
+
+child:selected .item-text,
+row:selected .item-text {
+  color: @base00;
+}
+
+.item-subtext {
+  font-size: 12px;
+  opacity: 0.5;
+}
+
+.providerlist .item-subtext {
+  font-size: unset;
+  opacity: 0.75;
+}
+
+.item-image-text {
+  font-size: 28px;
+}
+
+.preview {
+  border: 1px solid @base01;
+  border-radius: 0;
+  color: @base05;
+}
+
+.calc .item-text {
+  font-size: 24px;
+}
+
+.symbols .item-image {
+  font-size: 24px;
+}
+
+.todo.done .item-text-box {
+  opacity: 0.25;
+}
+
+.todo.urgent {
+  font-size: 24px;
+}
+
+.todo.active {
+  font-weight: bold;
+}
+
+.bluetooth.disconnected {
+  opacity: 0.5;
+}
+
+.preview .large-icons {
+  -gtk-icon-size: 64px;
+}
+
+.keybinds {
+  padding-top: 10px;
+  border-top: 1px solid @base01;
+  font-size: 12px;
+  color: @base04;
+}
+
+.keybind-button {
+  opacity: 0.5;
+}
+
+.keybind-button:hover {
+  opacity: 0.75;
+}
+
+.keybind-bind {
+  text-transform: lowercase;
+  opacity: 0.35;
+}
+
+.keybind-label {
+  padding: 2px 4px;
+  border-radius: 0;
+  border: 1px solid @base04;
+}
+
+.error {
+  padding: 10px;
+  background: @base08;
+  color: @base00;
+}
+
+:not(.calc).current {
+  font-style: italic;
+}

@@ -1,4 +1,5 @@
--- Load the active theme (symlink managed by theme.sh)
+-- The theme's look: gaps, border, rounding, window animations. Generated
+-- by home/theming/hyprland.nix from the theme (themes/<name>).
 local home       = os.getenv("HOME")
 local theme_file = home .. "/.config/hypr/current_theme.lua"
 
@@ -37,6 +38,7 @@ hl.config({
     -- `hyprctl --instance 0 eval 'hl.clear_crashed_lockscreen()'`, which
     -- unlocks without a password.)
     misc = {
+        disable_hyprland_logo = true, -- hyprpaper draws the wallpaper
         allow_session_lock_restore = true,
     },
 })

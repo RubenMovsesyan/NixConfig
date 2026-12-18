@@ -55,9 +55,9 @@ Variants {
             interactive: false
             model: ScriptModel { values: win.stacks }
             add: Transition {
-                NumberAnimation { property: "x"; from: 400; to: 0; duration: 220; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "x"; from: 400; to: 0; duration: Theme.slidePopups; easing.type: Theme.slideEasing }
             }
-            displaced: Transition { NumberAnimation { property: "y"; duration: 180; easing.type: Easing.OutCubic } }
+            displaced: Transition { NumberAnimation { property: "y"; duration: 180; easing.type: Theme.slideEasing } }
 
             delegate: Item {
                 id: stack

@@ -15,7 +15,7 @@
     ./shell.nix
     ./git.nix
     ./dev.nix
-    ./theme.nix
+    ./theming # the theme for what Stylix doesn't cover
     ./scripts.nix
     ./desktop.nix
     ./apps.nix

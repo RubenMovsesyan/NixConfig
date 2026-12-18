@@ -68,7 +68,7 @@ Text {
         Rectangle {
             id: pill
             x: Status.shown ? 0 : -width - 8
-            Behavior on x { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+            Behavior on x { NumberAnimation { duration: Theme.slidePill; easing.type: Theme.slideEasing } }
             opacity: Status.shown ? 1 : 0.3
             Behavior on opacity { NumberAnimation { duration: 320 } }
             width: row.implicitWidth + 20

@@ -20,18 +20,22 @@ modules/                     NixOS (system-wide). default.nix lists them all.
                              installer hardware file),
                              kernel (+ Limine), nvidia, laptop, peripherals,
                              networking, security
-  desktop/                   Hyprland, portals, audio, fonts, everyday apps
+  desktop/                   Hyprland, portals, audio, fonts, everyday apps,
+                             theme.nix (my.theme -> Stylix)
   packages/unstable.nix      packages from nixos-unstable (pkgs.unstable.<name>)
   packages/flake-packages.nix  packages from projects' own flakes + their caches
   optional/                  gaming, creative, virtualisation (switchable groups)
   vm.nix                     settings used only in VM builds
 
 home/                        Home Manager (my user). default.nix lists them all.
-  shell.nix dev.nix git.nix theme.nix desktop.nix scripts.nix
+  shell.nix dev.nix git.nix desktop.nix scripts.nix
+  theming/                   what Stylix doesn't theme, from the same theme:
+                             Quickshell (theme.json), Hyprland's look + lock
+                             screen, Walker; the wallpaper (swaybg)
   apps.nix                   viewers/players + which app opens what (mimeapps)
   config/                    plain config files, linked LIVE into ~/.config
     quickshell/              the bar and widgets (QML): shell.qml, Theme.qml
-                             (colors from theme.nix's colors.json), bar/,
+                             (colours etc. from theming/'s theme.json), bar/,
                              ui/ (shared popup window + controls),
                              network/, bluetooth/, audio/, power/, display/
                              (popup + shared state: Net, Bt, Audio, Power,
@@ -47,12 +51,14 @@ home/                        Home Manager (my user). default.nix lists them all.
                              capture/ (screenshot/recording/text menu,
                              thumbnail; the work is done by home/bin/
                              screenshot, record and screen-text)
-  themes/<name>/             per-app theme files (no wallpapers: see NOTES.md)
   bin/                       my scripts, linked live into ~/.local/bin
   dotfiles.sh                the `dotfiles` command (edit/save/revert)
 
 machines/<host>/             generated per-machine files: the installer's
                              hardware-configuration.nix (disks) and facter.json
+themes/                      defaults.nix (everything a theme can set) +
+                             <name>/default.nix (16 base16 colours, anything
+                             it changes) + its wallpaper
 templates/{cpp,python,rust}  project environment templates (nix flake init -t)
 ```
 
@@ -72,8 +78,8 @@ templates/{cpp,python,rust}  project environment templates (nix flake init -t)
   hardware are detected instead (see "Hardware is generic"), not asked.
 - **Our own options live under `my.*`**, declared in the module that uses them
   (`my.kernel.default`, `my.ssh.enable`, `my.laptop.chargeLimit`,
-  `my.nvidia.enable`, `my.gaming.*`, `my.creative.*`, `my.virtualisation.*`;
-  in Home Manager: `my.theme`, `my.dotfiles.repo`). Toggles go there, not in
+  `my.nvidia.enable`, `my.gaming.*`, `my.creative.*`, `my.virtualisation.*`,
+  `my.theme`; in Home Manager: `my.dotfiles.repo`, `my.palette`). Toggles go there, not in
   comments.
 - **Hardware is generic.** Disks come from the installer's generated
   `machines/<host>/hardware-configuration.nix` when it exists (normal

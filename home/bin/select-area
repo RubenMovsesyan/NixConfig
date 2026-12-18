@@ -24,8 +24,8 @@ screens() {
     hyprctl -j monitors | jq -r '.[] | "\(.x),\(.y) \((.width / .scale) | floor)x\((.height / .scale) | floor) \(.name)"'
 }
 
-# The selection in the theme's accent color (Quickshell's colors.json).
-accent=$(jq -r '.accent // "#ffffff"' "$HOME/.local/share/my-theme/colors.json" 2>/dev/null | tr -d '#')
+# The selection in the theme's accent color (home/theming/quickshell.nix).
+accent=$(jq -r '.colors.accent // "#ffffff"' "$HOME/.local/share/my-theme/theme.json" 2>/dev/null | tr -d '#')
 look=(-b 00000066 -c "${accent}ff" -s "${accent}22" -w 2)
 
 case "$mode" in

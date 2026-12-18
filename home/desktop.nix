@@ -14,7 +14,6 @@ in
 {
   # `//` merges attribute sets (the right side wins on duplicates).
   xdg.configFile = linkEach "hypr" // linkEach "elephant" // {
-    "foot/foot.ini".source = live "config/foot/foot.ini";
     # Quickshell (the bar, widgets): the whole folder, so new files appear
     # without a rebuild. Quickshell reloads on save.
     "quickshell".source = live "config/quickshell";
@@ -81,7 +80,6 @@ in
   # bindings. Quickshell may replace several of these later.
   home.packages = with pkgs; [
     quickshell # the bar and widgets (qs), home/config/quickshell
-    foot # terminal
     # notifications: Quickshell itself (quickshell/notifications/)
     libnotify # notify-send, to send one
     sound-theme-freedesktop # notification sounds (picked in the audio panel)
@@ -115,15 +113,15 @@ in
     # hypridle (locks before sleep): a NixOS service, see hypr/hypridle.conf
   ];
 
-  # Mouse cursor: Adwaita, the usual Linux default arrow, instead of
-  # Hyprland's built-in one. Sets XCURSOR_THEME/XCURSOR_SIZE, which Hyprland
-  # and apps read. (gtk.enable stays off: the theme provides GTK's
-  # settings.ini, home/theme.nix.)
-  home.pointerCursor = {
+  # Terminal: foot. Its font and colours come from the theme (Stylix).
+  # All options: `man foot.ini`.
+  programs.foot = {
     enable = true;
-    package = pkgs.adwaita-icon-theme;
-    name = "Adwaita";
-    size = 24;
-    x11.enable = true;
+    settings = {
+      main.pad = "8x8";
+      mouse.hide-when-typing = "yes";
+    };
   };
+  # The mouse cursor comes from the theme too (themes/defaults.nix): Stylix
+  # sets it for Hyprland, GTK and X11 apps.
 }

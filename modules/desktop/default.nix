@@ -6,6 +6,7 @@
   imports = [
     ./audio.nix
     ./fonts.nix
+    ./theme.nix # Stylix + themes/
     ./apps.nix
   ];
 

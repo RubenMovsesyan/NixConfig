@@ -31,6 +31,12 @@
     # nixpkgs, so following ours means cache misses and local compiling.
     # Rule: follow ours, unless the flake has a binary cache.
 
+    # Stylix: one theme (colours, wallpaper, fonts, cursor) applied to every
+    # app it knows (modules/desktop/theme.nix, themes/). Its release branch
+    # matches our NixOS release, so it can follow our nixpkgs.
+    stylix.url = "github:nix-community/stylix/release-26.11";
+    stylix.inputs.nixpkgs.follows = "nixpkgs";
+
     # Zen browser (not in nixpkgs). Repackages Zen's release binaries.
     zen-browser.url = "github:0xc000022070/zen-browser-flake";
     zen-browser.inputs.nixpkgs.follows = "nixpkgs";

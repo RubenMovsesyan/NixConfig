@@ -50,7 +50,7 @@ in
   home.packages = [ pkgs.loupe ];
 
   # PDFs (and ebooks): Zathura, keyboard-driven, vim keys. Colors come from
-  # the theme (home/theme.nix); Ctrl+R recolors the page too.
+  # the theme (Stylix); Ctrl+R recolors the page too.
   programs.zathura = {
     enable = true;
     options = {

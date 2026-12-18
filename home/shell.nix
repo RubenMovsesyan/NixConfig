@@ -47,8 +47,45 @@
   };
   xdg.configFile."zsh".source = live "config/zsh";
 
-  # Prompt. Its config file comes from the theme (home/theme.nix).
-  programs.starship.enable = true;
+  # Prompt. Stylix adds a palette named after the colour slots (base00 ...
+  # base0F, roles in themes/defaults.nix), so the colours here follow the
+  # theme. Settings are written as Nix; Home Manager turns them into
+  # starship.toml. `''...''` is a multi-line string.
+  programs.starship = {
+    enable = true;
+    settings = {
+      format = "$directory$git_branch$python$rust$nodejs$status$character ";
+      directory = {
+        style = "bold base0D";
+        truncation_length = 3;
+        truncate_to_repo = true;
+        read_only = " 󰌾";
+        read_only_style = "base04";
+      };
+      git_branch = {
+        symbol = " ";
+        style = "base0E";
+        format = "[$symbol$branch(:$remote_branch)]($style) ";
+      };
+      character = {
+        success_symbol = "[❯](base08)";
+        error_symbol = "[❯](base09)";
+        vimcmd_symbol = "[❮](base0D)";
+      };
+      status = {
+        symbol = "✗ ";
+        style = "base09";
+        format = "[$symbol]($style)";
+        disabled = false;
+      };
+      python = { symbol = " "; style = "base0F"; format = "[$symbol($version )]($style)"; };
+      rust = { symbol = " "; style = "base09"; format = "[$symbol($version )]($style)"; };
+      nodejs = { symbol = " "; style = "base0B"; format = "[$symbol($version )]($style)"; };
+      golang = { symbol = " "; style = "base0C"; format = "[$symbol($version )]($style)"; };
+      docker_context = { symbol = " "; style = "base0F"; format = "[$symbol$context]($style) "; };
+      jobs = { symbol = ""; style = "base0A"; format = "[$symbol$number]($style) "; };
+    };
+  };
 
   # zoxide replaces `cd` (also gives `cdi` for interactive picking).
   programs.zoxide = {
@@ -66,12 +103,16 @@
     enable = true;
     shellWrapperName = "y";
   };
+  # Its colours (theme.toml) come from Stylix.
   xdg.configFile."yazi/yazi.toml".source = live "config/yazi/yazi.toml";
 
   programs.btop.enable = true;
+  # Its colours: the "stylix" theme Stylix writes (btop.conf picks it).
   xdg.configFile."btop/btop.conf".source = live "config/btop/btop.conf";
 
   programs.tmux.enable = true;
+  # Its colours: tmux/theme.conf (home/theming/default.nix), which
+  # tmux.conf reads.
   xdg.configFile."tmux/tmux.conf".source = live "config/tmux/tmux.conf";
 
   home.packages = with pkgs; [
