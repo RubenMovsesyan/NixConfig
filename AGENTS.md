@@ -21,7 +21,8 @@ modules/                     NixOS (system-wide). default.nix lists them all.
                              disks-by-label (disks when a machine has no
                              installer hardware file),
                              kernel (+ Limine), nvidia, laptop, peripherals,
-                             networking, security
+                             networking, security, agents (the my.* options
+                             written out for the skills)
   desktop/                   Hyprland, portals, audio, fonts, everyday apps,
                              theme.nix (my.theme -> Stylix)
   packages/unstable.nix      packages from nixos-unstable (pkgs.unstable.<name>)
@@ -35,6 +36,8 @@ home/                        Home Manager (my user). default.nix lists them all.
                              Quickshell (theme.json), Hyprland's look + lock
                              screen, Walker; the wallpaper (swaybg)
   apps.nix                   viewers/players + which app opens what (mimeapps)
+  agents.nix                 links agents/skills into ~/.agents/skills and
+                             ~/.claude/skills + the generated references
   config/                    plain config files, linked LIVE into ~/.config
     quickshell/              the bar and widgets (QML): shell.qml, Theme.qml
                              (colours etc. from theming/'s theme.json), bar/,
@@ -62,6 +65,13 @@ themes/                      defaults.nix (everything a theme can set) +
                              <name>/default.nix (16 base16 colours, anything
                              it changes) + its wallpaper
 templates/{cpp,python,rust}  project environment templates (nix flake init -t)
+agents/                      agent skills that come with the system:
+  skills/<name>/             SKILL.md + topic files (nixos-system, software,
+                             desktop, shell-ipc, theming, diagnose, projects)
+  reference.nix              writes the generated files (options, theme, IPC)
+  check-skills.sh            frontmatter/link check (nix flake check)
+.agents/skills/              skills for working on THIS repo (nixconfig-dev,
+                             vm-testing + vmctl.py); .claude/skills links here
 ```
 
 ## How the configuration is organised
@@ -122,6 +132,15 @@ templates/{cpp,python,rust}  project environment templates (nix flake init -t)
   second virtual output, a fake battery (test_power), simulated Bluetooth
   (BlueZ's btvirt controllers) and a simulated fingerprint reader
   (libfprint's virtual device, `fp-virtual`) for the bar's widgets.
+- **The checkout lives at `~/.local/share/nixconfig`** (`my.dotfiles.repo`,
+  `$NIXCONFIG`) on every machine: live dotfiles, scripts and skills link
+  into it. bootstrap.sh clones it there (fetch over HTTPS, push over SSH).
+- **Agent skills** (`agents/skills/`) describe how to work with the
+  system. A change to how something works (a script, an IPC function, a
+  rule above) updates the skill that describes it. Generated facts (my.*
+  options, theme, IPC) come from `agents/reference.nix` / `home/agents.nix`,
+  never written by hand. Agents may do anything except sudo, which needs
+  the user's OK.
 - **`system.stateVersion` / `home.stateVersion` are never bumped.**
 
 ## Workflow

@@ -53,6 +53,10 @@ vmctl.py stop $V
   Quickshell won't reload by itself; restart it,
   `vmctl.py sh $V 'qs kill; hyprctl dispatch "hl.dsp.exec_cmd(\"qs\")"'`.
 - Walker toggles: a second Super+Space closes it.
+- The VM's writable Nix store is lost at each boot but its disk keeps
+  Nix's evaluation cache: after a reboot, `nix run nixpkgs#...` can fail
+  with `opening file "/nix/store/...drv": No such file`. Clear it:
+  `rm -rf ~/.cache/nix; echo test | sudo -S rm -rf /root/.cache/nix`.
 - `sudo` in the VM: password `test` (`echo test | sudo -S ...`). That is
   the VM, not the host: no need to ask.
 

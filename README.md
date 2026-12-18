@@ -114,6 +114,8 @@ After the first boot, either way: `sudo tailscale up`.
 
 ## Update a running machine
 
+The config is checked out at `~/.local/share/nixconfig` (`cd $NIXCONFIG`).
+
 ```sh
 nix flake update                             # newer versions of everything (commit flake.lock)
 nix flake update claude-code                 # or just one input
@@ -124,6 +126,17 @@ sudo nixos-rebuild switch --rollback         # back to the previous generation
 
 This machine's own settings (hostname, kernel, theme, git email) are in
 `/etc/nixos/settings.nix`: edit with sudo, then `rebuild`.
+
+## Agent skills
+
+The system comes with skills for coding agents (Claude Code, Codex): how
+this machine is built and changed, software, the desktop, the bar's
+commands, themes, diagnosing problems, projects. They are in
+`agents/skills/`, linked live into `~/.agents/skills` and
+`~/.claude/skills` with a few files generated at each rebuild (the `my.*`
+options, the current theme, the bar's IPC commands). Agents may do
+anything there except sudo, which they ask for. Skills for working on
+this repo itself are in `.agents/skills/`.
 
 ## Deploy from another computer
 

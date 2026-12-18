@@ -1039,7 +1039,7 @@ replaces:
   added on top of my normal shell, so global tools, aliases and keybindings
   keep working inside the project.
 - **decided**: project templates in this repo (`templates/`), for C++, Python
-  and Rust: `nix flake init -t ~/Projects/NixConfig#cpp` writes a `flake.nix`
+  and Rust: `nix flake init -t $NIXCONFIG#cpp` writes a `flake.nix`
   (devShell) and `.envrc` into a new project.
   - C++: C++23 with clang, clangd, debugger; match my existing C++ project
     setup (buildcpp). Python and Rust: contents to settle at build time.
@@ -1070,8 +1070,22 @@ replaces:
 - **decided**: generated reference files next to the hand-written ones
   (the `my.*` options from the module system, the current theme, Quickshell
   IPC targets), and a `nix flake check` test of every skill's frontmatter.
-- **open**: where the repo lives on a machine (it must be there: live
-  dotfiles and skills link into it). Now `~/Projects/NixConfig`.
+- **decided**: the repo lives at `~/.local/share/nixconfig` on every
+  machine (`$NIXCONFIG`, `my.dotfiles.repo`): with the system's own data,
+  out of the way of my projects, editable without sudo. bootstrap.sh
+  clones it over HTTPS (no login) and sets the push URL to SSH, making a
+  key if there is none and showing it to add on GitHub.
+- **built** (2026-12-18): the seven skills, linked file by file (so
+  generated files and skills from elsewhere sit in the same folders);
+  generated `nixos-system/options.md` (every my.* option, its default,
+  description, file and the value on this machine), `theming/current.md`,
+  `shell-ipc/ipc.md` (from the QML's IpcHandlers); `nix flake check`
+  checks names, descriptions and links; `.agents/skills` has
+  nixconfig-dev and vm-testing (`vmctl.py`: start, login, sh, shot, keys,
+  stop the VM), `.claude/skills` links to it.
+- **learned**: HM loads `home/` as a path (not `import`), or option
+  declarations lose their file names. A new skill file needs a rebuild
+  for its link; edits to existing ones are live.
 
 ## Our own apps (later, decided 2026-12-16)
 
