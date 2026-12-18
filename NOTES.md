@@ -988,6 +988,16 @@ replaces:
     then (check at build time).
 - **later**: default configs for apps, starting with Zen (settings,
   extensions, ...), so a new machine starts with them already set up.
+- **wanted** (2026-12-18): Zen's keyboard shortcuts set from the config,
+  not by hand after installing. Possible: the Zen flake we use
+  (`0xc000022070/zen-browser-flake`) has a Home Manager module, and
+  `programs.zen-browser.profiles.<name>.keyboardShortcuts` writes the
+  profile's `customKeys.json` (what about:keyboard edits). Only the listed
+  shortcuts are set; ones changed in Zen itself stay. See the flake's
+  `examples/11-keyboard-shortcuts.nix`. Catch: Zen reads the file at start
+  and locks it while running, so close Zen before a rebuild that changes
+  them. **open**: which shortcuts; switching from the bare package to the
+  HM module (it also manages the profile); with the other Zen defaults.
 - **later**: password manager, none for now. Considered: Bitwarden
   (recommended: open source, everywhere, SSH keys), 1Password, KeePassXC.
 - **later**: everything else.
