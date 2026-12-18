@@ -1,24 +1,58 @@
 #!/usr/bin/env bash
 # Switch a freshly installed NixOS machine to this configuration.
 #
-#   ./bootstrap.sh
+# After a normal NixOS install (graphical installer, user `rmovs`), any of:
+#   curl -fsSL https://raw.githubusercontent.com/RubenMovsesyan/NixConfig/main/bootstrap.sh | bash
+#   nix --extra-experimental-features 'nix-command flakes' run github:RubenMovsesyan/NixConfig#bootstrap
+#   ~/Projects/NixConfig/bootstrap.sh          (from a clone)
 #
-# Run it from the repo, on the new machine, after a normal NixOS install
-# (graphical installer, user `rmovs`). It asks a few questions, then:
-#   1. records the machine's generated files in machines/<name>/:
-#      the installer's hardware-configuration.nix (disks) and a nixos-facter
-#      hardware report (drivers, NVIDIA, ...)
-#   2. writes the answers to machines/<name>/settings.nix (this machine's
-#      own `my.*` choices)
-#   3. builds this config as the next boot (Limine, Hyprland, everything)
-# Then reboot. Safe to run again: it keeps files that already exist, and
-# asks before replacing settings.nix.
+# It clones the repo to ~/Projects/NixConfig if it isn't running from a
+# clone, asks a few questions, then:
+#   1. writes the answers to /etc/nixos/settings.nix (this machine's own
+#      choices: hostname, kernel, theme, git email)
+#   2. writes a hardware report to /etc/nixos/facter.json (nixos-facter:
+#      drivers, NVIDIA, ...), next to the installer's
+#      hardware-configuration.nix (disks)
+#   3. builds this config with that folder as the next boot (Limine,
+#      Hyprland, everything)
+# Then reboot. The machine's files stay in /etc/nixos, not in the repo.
+# Safe to run again: it keeps files that already exist, and asks before
+# replacing settings.nix.
 #
 # Adding a per-machine choice: add a question in the QUESTIONS section below
-# (ask_choice / ask_yes_no) that appends its `my.*` line to `settings`.
+# (ask_choice / ask_yes_no / ask) that appends its line to `settings`.
+#
+# For testing: NIXCONFIG_URL, NIXCONFIG_REPO and NIXCONFIG_MACHINE change
+# where the repo comes from, where it goes and the machine folder;
+# BOOTSTRAP_ACTION=dry-build builds nothing.
 set -euo pipefail
 
-cd "$(dirname "$0")"
+url=${NIXCONFIG_URL:-https://github.com/RubenMovsesyan/NixConfig}
+repo=${NIXCONFIG_REPO:-$HOME/Projects/NixConfig}
+machine=${NIXCONFIG_MACHINE:-/etc/nixos}
+action=${BOOTSTRAP_ACTION:-boot}
+
+# Flakes are still "experimental" on a fresh install: switch them on for
+# every nix command this script runs (sudo drops this variable, so the
+# commands run with sudo pass it as an option).
+export NIX_CONFIG="extra-experimental-features = nix-command flakes"
+
+# ------------------------------------------------------------ the repo
+# Run from a clone, or fetch one. Piped from curl there is no script file
+# (BASH_SOURCE is empty); from `nix run` it's a copy in the read-only Nix
+# store. Both clone the repo and start its bootstrap.sh, with the keyboard
+# as input (piped from curl, the input is the script itself).
+self=${BASH_SOURCE[0]:-}
+if [ -z "$self" ] || [ ! -d "$(dirname "$self")/.git" ]; then
+  if [ ! -d "$repo/.git" ]; then
+    echo "cloning $url to $repo"
+    mkdir -p "$(dirname "$repo")"
+    # A fresh install has no git: borrow it from nixpkgs for this one command.
+    nix shell nixpkgs#git -c git clone "$url" "$repo"
+  fi
+  exec bash "$repo/bootstrap.sh" "$@" < /dev/tty
+fi
+cd "$(dirname "$self")"
 
 # ---------------------------------------------------------------- helpers
 # ask <prompt> <default>: prints the answer (the default on empty input).
@@ -54,26 +88,15 @@ ask_yes_no() {
   done
 }
 
-# ------------------------------------------------------------ machine name
-current=$(hostname)
-# The installer's default name says nothing about the machine: no default.
-[ "$current" = "nixos" ] && current=""
-existing=$(find machines -mindepth 1 -maxdepth 1 -type d -printf '%f ' 2>/dev/null)
-[ -n "$existing" ] && echo "Machines already in this repo: $existing"
-while true; do
-  host=$(ask "Machine name (lowercase letters, digits, -)" "$current")
-  [[ "$host" =~ ^[a-z0-9][a-z0-9-]*$ ]] && [ "$host" != "vm" ] && break
-  echo "  not a valid name (and 'vm' is taken by the test VM)" >&2
-done
+# /etc/nixos belongs to root: files there are written through sudo.
+# write <file>: what comes in becomes the file.
+write() { sudo tee "$1" > /dev/null; }
 
-dir="machines/$host"
-settings_file="$dir/settings.nix"
-# Flakes are still "experimental" on a fresh install: switch them on per command.
-nix=(nix --extra-experimental-features 'nix-command flakes')
-mkdir -p "$dir"
+sudo mkdir -p "$machine"
+settings_file="$machine/settings.nix"
 
 # --------------------------------------------------------------- QUESTIONS
-# Each question adds `my.*` lines to `settings`, written to settings.nix.
+# Each question adds lines to `settings`, written to settings.nix.
 # Defaults match the modules' defaults.
 ask_questions=true
 if [ -e "$settings_file" ]; then
@@ -85,6 +108,17 @@ fi
 if [ "$ask_questions" = true ]; then
   settings=()
 
+  # Machine name. The installer's default says nothing about the machine:
+  # no default then.
+  current=$(hostname)
+  [ "$current" = "nixos" ] && current=""
+  while true; do
+    host=$(ask "Machine name (lowercase letters, digits, -)" "$current")
+    [[ "$host" =~ ^[a-z0-9][a-z0-9-]*$ ]] && [ "$host" != "vm" ] && break
+    echo "  not a valid name (and 'vm' is taken by the test VM)" >&2
+  done
+  settings+=("networking.hostName = \"$host\";")
+
   # Kernel: the default boot entry; the other two stay in the boot menu.
   kernel=$(ask_choice "Default kernel" lts lts latest zen)
   settings+=("my.kernel.default = \"$kernel\";")
@@ -95,45 +129,50 @@ if [ "$ask_questions" = true ]; then
   theme=$(ask_choice "Theme" dune "${themes[@]}")
   settings+=("my.theme = \"$theme\";")
 
+  # Git email for commits made on this machine (modules/system/users.nix).
+  email=$(ask "Git email (empty: none)" "")
+  [ -n "$email" ] && settings+=("my.git.email = \"$email\";")
+
   {
-    echo "# This machine's own choices, written by bootstrap.sh. Edit freely;"
-    echo "# every my.* option is declared in modules/ (see AGENTS.md)."
+    echo "# This machine's own choices, written by bootstrap.sh. Edit freely,"
+    echo "# then run \`rebuild\`. Every my.* option is declared in modules/ (see"
+    echo "# AGENTS.md in the repo). Stays on this machine: not in the repo."
     echo "{"
     for line in "${settings[@]}"; do echo "  $line"; done
     echo "}"
-  } > "$settings_file"
+  } | write "$settings_file"
   echo "wrote $settings_file"
 fi
 
 # ---------------------------------------------------- generated hardware files
-if [ ! -e "$dir/hardware-configuration.nix" ]; then
-  if [ -e /etc/nixos/hardware-configuration.nix ]; then
-    cp /etc/nixos/hardware-configuration.nix "$dir/"
-    echo "copied the installer's hardware-configuration.nix"
-  else
-    echo "no /etc/nixos/hardware-configuration.nix: disks will be found by label"
-  fi
+if [ -e "$machine/hardware-configuration.nix" ]; then
+  echo "using the installer's $machine/hardware-configuration.nix (disks)"
+else
+  echo "no $machine/hardware-configuration.nix: disks will be found by label"
 fi
 
-if [ ! -s "$dir/facter.json" ]; then
-  echo "writing hardware report (needs sudo)..."
-  # The redirect runs as me on purpose, so the file in the repo is mine.
-  # shellcheck disable=SC2024
-  sudo "${nix[@]}" run nixpkgs#nixos-facter > "$dir/facter.json.tmp"
-  mv "$dir/facter.json.tmp" "$dir/facter.json"
+if [ ! -s "$machine/facter.json" ]; then
+  echo "writing a hardware report to $machine/facter.json (needs sudo)..."
+  sudo nix --extra-experimental-features 'nix-command flakes' \
+    run nixpkgs#nixos-facter -- -o "$machine/facter.json"
 fi
+# Readable by my user: deploy.sh on another machine fetches it over SSH.
+sudo chmod 644 "$machine/facter.json"
 
 # ------------------------------------------------------------------- build
-# A flake only sees files git knows about.
-"${nix[@]}" shell nixpkgs#git -c git add "$dir"
-
-echo "building $host (the first build downloads a lot)..."
-sudo nixos-rebuild boot --flake ".#$host" \
+# .#machine with this machine's folder in place of the repo's stand-in
+# (flake.nix, inputs.machine); afterwards `rebuild` does the same.
+echo "building (the first build downloads a lot)..."
+sudo nixos-rebuild "$action" --flake ".#machine" \
+  --override-input machine "path:$machine" \
   --option extra-experimental-features 'nix-command flakes' \
   --option accept-flake-config true
 
-cat <<EOF
+if [ "$action" = boot ]; then
+  cat <<EOF
 
 Done. Reboot to start the new system:  sudo reboot
-Then commit machines/$host/ and git push.
+Afterwards, change this machine's settings in $settings_file and run
+\`rebuild\`.
 EOF
+fi

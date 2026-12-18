@@ -5,7 +5,7 @@
 # know (Quickshell, Hyprland's look, Walker, the lock screen) is generated
 # from the same colours in home/theming/.
 #
-# Switching theme: set `my.theme` (e.g. in machines/<host>/settings.nix) and
+# Switching theme: set `my.theme` (in the machine's /etc/nixos/settings.nix) and
 # rebuild.
 { config, lib, pkgs, inputs, ... }:
 

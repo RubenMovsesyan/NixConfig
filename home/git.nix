@@ -1,5 +1,5 @@
 # Git, generated into ~/.config/git/config.
-{ pkgs, ... }:
+{ lib, pkgs, osConfig, ... }:
 
 {
   programs.git = {
@@ -10,7 +10,9 @@
     # [a] b = c.
     settings = {
       user.name = "Ruben Movsesyan";
-      user.email = "45052185+RubenMovsesyan@users.noreply.github.com";
+      # From the machine's settings (my.git.email, modules/system/users.nix),
+      # so it isn't in the repo. lib.mkIf: left out when there is none.
+      user.email = lib.mkIf (osConfig.my.git.email != null) osConfig.my.git.email;
       init.defaultBranch = "main";
 
       alias.lg = "log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit --all";

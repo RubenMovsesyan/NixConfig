@@ -1,38 +1,53 @@
 #!/usr/bin/env bash
 # Build a machine's system on THIS computer and switch the machine to it
-# over SSH, so the machine itself doesn't have to pull or build anything.
+# over SSH, so the machine itself doesn't have to build anything.
 #
-#   ./deploy.sh <machine> <user@address> [switch|boot|test]
-#   ./deploy.sh rmlaptop rmovs@<address>
+#   ./deploy.sh <user@address> [switch|boot|test]
+#   ./deploy.sh rmovs@laptop.local
 #
 #   switch (default)  activate now and make it the boot default
 #   boot              only make it the boot default (next reboot)
 #   test              activate now, but boot the old one next time
 #
 # Steps:
-#   1. build machines/<machine>'s system here
-#   2. copy it (and everything it needs) into the machine's /nix/store;
+#   1. fetch the machine's own files from its /etc/nixos (hardware,
+#      hardware report, settings: they are not in the repo) into a
+#      temporary folder here
+#   2. build .#machine from this repo with that folder (flake.nix,
+#      inputs.machine)
+#   3. copy it (and everything it needs) into the machine's /nix/store;
 #      the machine must trust my user for that (nix.settings.trusted-users
 #      in modules/system/nix.nix: the wheel group)
-#   3. update the machine's copy of this repo (~/Projects/NixConfig) with
+#   4. update the machine's copy of this repo (~/Projects/NixConfig) with
 #      git push, because live dotfiles (home/config) are linked from there;
 #      only committed work is sent
-#   4. activate it there (sudo asks for the machine's password; for
+#   5. activate it there (sudo asks for the machine's password; for
 #      automation, SUDO_PASSWORD=... is used instead if set)
 set -euo pipefail
 
-if [ $# -lt 2 ]; then
-  sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'
+if [ $# -lt 1 ]; then
+  sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
   exit 1
 fi
-host=$1
-addr=$2
-action=${3:-switch}
+addr=$1
+action=${2:-switch}
 case $action in switch | boot | test) ;; *) echo "unknown action: $action" >&2; exit 1 ;; esac
 cd "$(dirname "$0")"
 
+echo "==> Fetching $addr:/etc/nixos"
+machine=$(mktemp -d)
+trap 'rm -rf "$machine"' EXIT
+# Whichever of the three it has (tar fails on a missing file, so `ls`
+# picks the ones that exist).
+ssh "$addr" 'cd /etc/nixos && tar cf - $(ls hardware-configuration.nix facter.json settings.nix 2>/dev/null)' |
+  tar xf - -C "$machine"
+host=$(sed -n 's/.*networking.hostName = "\(.*\)";.*/\1/p' "$machine/settings.nix" 2>/dev/null || true)
+host=${host:-$addr}
+
 echo "==> Building $host"
-out=$(nix build --no-link --print-out-paths ".#nixosConfigurations.$host.config.system.build.toplevel")
+out=$(nix build --no-link --print-out-paths \
+  ".#nixosConfigurations.machine.config.system.build.toplevel" \
+  --override-input machine "path:$machine")
 
 echo "==> Copying to $addr"
 # Packages built here have no signature (a machine only trusts what it built

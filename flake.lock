@@ -295,6 +295,18 @@
         "type": "github"
       }
     },
+    "machine": {
+      "flake": false,
+      "locked": {
+        "path": "./machine",
+        "type": "path"
+      },
+      "original": {
+        "path": "./machine",
+        "type": "path"
+      },
+      "parent": []
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1797227151,
@@ -390,6 +402,7 @@
         "herdr": "herdr",
         "home-manager": "home-manager",
         "llm-agents": "llm-agents",
+        "machine": "machine",
         "nixpkgs": "nixpkgs_3",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "rust-overlay": "rust-overlay",

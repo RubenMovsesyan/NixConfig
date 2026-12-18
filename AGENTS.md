@@ -7,8 +7,10 @@ the explanatory comments in the `.nix` files.
 ## Layout
 
 ```
-flake.nix                    inputs, binary caches, machines (mkHost), templates
+flake.nix                    inputs, binary caches, mkHost, vm + machine,
+                             the bootstrap app, templates
 bootstrap.sh                 switch a freshly installed machine to this config
+                             (curl | bash or nix run: it clones the repo)
 deploy.sh                    build a machine here, switch it over SSH
 flake.lock                   exact pinned versions of every input
 NOTES.md                     features wanted: decided / open / later. The plan.
@@ -54,8 +56,8 @@ home/                        Home Manager (my user). default.nix lists them all.
   bin/                       my scripts, linked live into ~/.local/bin
   dotfiles.sh                the `dotfiles` command (edit/save/revert)
 
-machines/<host>/             generated per-machine files: the installer's
-                             hardware-configuration.nix (disks) and facter.json
+machine/                     empty stand-in for a machine's own folder,
+                             which stays on the machine: /etc/nixos
 themes/                      defaults.nix (everything a theme can set) +
                              <name>/default.nix (16 base16 colours, anything
                              it changes) + its wallpaper
@@ -64,11 +66,21 @@ templates/{cpp,python,rust}  project environment templates (nix flake init -t)
 
 ## How the configuration is organised
 
-- **One configuration for every machine.** Every folder in `machines/` is a
-  machine (no hand-written list), plus `vm` for testing. `mkHost` in
-  `flake.nix` gives every machine the same modules; machines differ only by hostname, their generated
-  files in `machines/<host>/` and their answers to `bootstrap.sh`'s
-  questions, stored as `my.*` options in `machines/<host>/settings.nix`.
+- **One configuration for every machine.** `mkHost` in `flake.nix` gives
+  every machine the same modules; machines differ only by their own files,
+  which stay on the machine in `/etc/nixos` and are **never in this repo**
+  (it's public): the installer's `hardware-configuration.nix`, the facter
+  report and `settings.nix` (hostname + `my.*` answers to `bootstrap.sh`'s
+  questions). A machine builds as `.#machine` with
+  `--override-input machine path:/etc/nixos` (`home/bin/rebuild`;
+  `deploy.sh` fetches the folder over SSH first); `vm` needs none. Nothing
+  that identifies a device (serials, monitors, addresses, emails) goes in
+  the repo.
+- **Runtime state is not configuration.** Monitor layout/scale
+  (`~/.config/hypr/monitors.lua`, machine-local; the repo has only the
+  "best mode, auto scale" fallback), audio devices and volumes
+  (WirePlumber), Wi-Fi, Bluetooth, fingerprints and the widgets' own
+  settings (Quickshell's json files) stay on the machine.
 - **A choice that differs per machine is a question in `bootstrap.sh`.**
   When adding a setting that should vary between machines: declare a `my.*`
   option (with the common case as its default) in the module that uses it,
@@ -79,10 +91,10 @@ templates/{cpp,python,rust}  project environment templates (nix flake init -t)
 - **Our own options live under `my.*`**, declared in the module that uses them
   (`my.kernel.default`, `my.ssh.enable`, `my.laptop.chargeLimit`,
   `my.nvidia.enable`, `my.gaming.*`, `my.creative.*`, `my.virtualisation.*`,
-  `my.theme`; in Home Manager: `my.dotfiles.repo`, `my.palette`). Toggles go there, not in
+  `my.theme`, `my.git.email`; in Home Manager: `my.dotfiles.repo`, `my.palette`). Toggles go there, not in
   comments.
 - **Hardware is generic.** Disks come from the installer's generated
-  `machines/<host>/hardware-configuration.nix` when it exists (normal
+  `hardware-configuration.nix` (in the machine's `/etc/nixos`) when it exists (normal
   install, then switch), otherwise by label (`nixos`, `boot`); mkHost picks
   one. Drivers come from the installer's driver set plus the facter report. Things that
   depend on hardware detect it (NVIDIA from the report; laptop services check
@@ -117,8 +129,9 @@ templates/{cpp,python,rust}  project environment templates (nix flake init -t)
 1. Features are discussed first and recorded in `NOTES.md`, then built
    together, rather than built one at a time.
 2. Test every change in a VM before it touches real hardware. Then test on
-   the laptop (rmlaptop) with `./deploy.sh` from the desktop: build here,
-   send over SSH, check on the laptop over SSH (don't pull/build there):
+   the laptop (rmlaptop) with `./deploy.sh rmovs@<laptop>` from the
+   desktop: build here, send over SSH, check on the laptop over SSH (don't
+   pull/build there):
    ```sh
    nix flake check
    nix run .#nixosConfigurations.vm.config.system.build.vm

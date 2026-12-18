@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Rebuild this machine: the shared config (this repo's checkout as it is,
+# uncommitted changes included) + this machine's own files in /etc/nixos
+# (hardware, hardware report, settings: not in the repo).
+#
+#   rebuild [switch|boot|test|dry-build] [more nixos-rebuild options]
+#
+#   switch (default)  activate now and make it the boot default
+#   boot              only make it the boot default (next reboot)
+#   test              activate now, but boot the old one next time
+#   dry-build         only show what would be built or downloaded
+#
+# Building this machine from another one: deploy.sh there.
+set -euo pipefail
+
+repo=${NIXCONFIG_REPO:-$HOME/Projects/NixConfig}
+action=${1:-switch}
+[ $# -gt 0 ] && shift
+
+# .#machine builds whichever machine's folder it's given: --override-input
+# swaps the repo's empty stand-in (machine/) for /etc/nixos (flake.nix,
+# inputs.machine).
+exec sudo nixos-rebuild "$action" \
+  --flake "$repo#machine" \
+  --override-input machine path:/etc/nixos \
+  "$@"

@@ -58,6 +58,15 @@
     rust-overlay.url = "github:oxalica/rust-overlay";
     rust-overlay.inputs.nixpkgs.follows = "nixpkgs";
     herdr.inputs.rust-overlay.follows = "rust-overlay";
+
+    # The machine being built: its own files (hardware, hardware report,
+    # settings), which stay on it, in /etc/nixos, not in this repo. Here it
+    # points at machine/, an empty stand-in; builds replace it with the real
+    # folder: `--override-input machine path:/etc/nixos` (home/bin/rebuild,
+    # deploy.sh, bootstrap.sh do that). `flake = false`: a plain folder of
+    # files, not a flake. "path:./machine" is relative to this repo.
+    machine.url = "path:./machine";
+    machine.flake = false;
   };
 
   # Binary caches to use when BUILDING this flake from a machine that isn't
@@ -86,57 +95,66 @@
   outputs = inputs@{ self, nixpkgs, ... }:
     # let ... in: define local names, usable in the expression after `in`.
     let
-      # mkHost builds one machine from its name. Every machine gets the same
-      # modules; what differs comes from its folder, machines/<hostName>/.
-      mkHost = hostName:
-        let
-          dir = ./machines + "/${hostName}";
-          # The installer's hardware file, copied in after a normal install
-          # (machines/README.md). It knows this machine's disks; without it,
-          # the disks are found by label.
-          installerHardware = dir + "/hardware-configuration.nix";
-          disks =
-            if builtins.pathExists installerHardware
-            then installerHardware
-            else ./modules/system/disks-by-label.nix;
-
-          # This machine's own `my.*` choices, if it has any, e.g.
-          #   { my.kernel.default = "zen"; my.creative.enable = true; }
-          # A module can be a file holding just an attribute set like that.
-          # bootstrap.sh --kernel writes it; edit it by hand for the rest.
-          settings = dir + "/settings.nix";
-          # lib.optional: [ x ] if the condition holds, else [ ].
-          machineSettings = nixpkgs.lib.optional (builtins.pathExists settings) settings;
-        in
-        nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        # Extra arguments handed to every module, next to pkgs, config, lib.
-        # `inherit inputs;` is short for `inputs = inputs;`.
-        specialArgs = { inherit inputs; };
-        # A path to a folder means its default.nix: ./modules/default.nix
-        # lists every module.
-        modules = [
-          ./modules
-          disks
-          { networking.hostName = hostName; }
-        ] ++ machineSettings; # ++ joins two lists
-      };
-
       lib = nixpkgs.lib;
 
-      # Every folder in machines/ is a machine: nothing to add here by hand.
-      # bootstrap.sh creates the folder on a new machine. builtins.readDir
-      # gives { name = "directory" | "regular" | ...; }; keep the folders.
-      machineNames = builtins.attrNames
-        (lib.filterAttrs (name: type: type == "directory") (builtins.readDir ./machines));
-
+      # mkHost builds one machine. Every machine gets the same modules; what
+      # differs comes from its own folder (`machine`: /etc/nixos on the
+      # machine, null for the VM), which may hold:
+      #   hardware-configuration.nix  the installer's: which disks to mount.
+      #                               Without it, disks are found by label.
+      #   facter.json                 hardware report (nixos-facter): exact
+      #                               drivers, NVIDIA, Bluetooth, ...
+      #   settings.nix                its own choices: hostname, `my.*`
+      #                               (bootstrap.sh writes it), e.g.
+      #     { networking.hostName = "rmlaptop"; my.kernel.default = "zen"; }
+      # A module can be a file holding just an attribute set like that.
+      mkHost = { hostName ? null, machine ? null }:
+        let
+          # The file's path in a list if the machine has it, else [ ].
+          # lib.optional: [ x ] if the condition holds, else [ ].
+          file = name: lib.optional
+            (machine != null && builtins.pathExists (machine + "/${name}"))
+            (machine + "/${name}");
+          installerHardware = file "hardware-configuration.nix";
+        in
+        lib.nixosSystem {
+          system = "x86_64-linux";
+          # Extra arguments handed to every module, next to pkgs, config, lib.
+          # `inherit inputs;` is short for `inputs = inputs;`.
+          specialArgs = { inherit inputs; };
+          # A path to a folder means its default.nix: ./modules/default.nix
+          # lists every module. `++` joins two lists.
+          modules = [ ./modules ]
+            ++ (if installerHardware != [ ] then installerHardware
+                else [ ./modules/system/disks-by-label.nix ])
+            # map: one module per report (zero or one), telling NixOS's
+            # facter support where it is.
+            ++ map (report: { hardware.facter.reportPath = report; }) (file "facter.json")
+            ++ file "settings.nix"
+            ++ lib.optional (hostName != null) { networking.hostName = hostName; };
+        };
     in
     {
-      # One configuration per machine, plus `vm` for testing (no hardware
-      # files: disks by label, which the VM replaces with its own anyway).
-      # lib.genAttrs: [ "a" "b" ] -> { a = f "a"; b = f "b"; }
-      nixosConfigurations = lib.genAttrs (machineNames ++ [ "vm" ])
-        mkHost;
+      # The VM for testing (no machine files: disks by label, which the VM
+      # replaces with its own anyway), and `machine`: whichever machine's
+      # folder the build is given (see inputs.machine).
+      nixosConfigurations = {
+        vm = mkHost { hostName = "vm"; };
+        machine = mkHost { machine = inputs.machine; };
+      };
+
+      # For anyone building their own machines from this config.
+      lib = { inherit mkHost; };
+
+      # Set up a freshly installed NixOS machine, no clone needed first:
+      #   nix --extra-experimental-features 'nix-command flakes' \
+      #     run github:RubenMovsesyan/NixConfig#bootstrap
+      # It runs bootstrap.sh, which clones the repo and continues from there.
+      apps.x86_64-linux.bootstrap = {
+        type = "app";
+        program = toString (nixpkgs.legacyPackages.x86_64-linux.writeShellScript "bootstrap"
+          ''exec ${nixpkgs.legacyPackages.x86_64-linux.bash}/bin/bash ${./bootstrap.sh} "$@"'');
+      };
 
       # Starting points for project environments:
       #   nix flake init -t ~/Projects/NixConfig#cpp

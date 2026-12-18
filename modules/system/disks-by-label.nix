@@ -1,5 +1,5 @@
 # Disks for machines WITHOUT an installer-generated
-# machines/<host>/hardware-configuration.nix (the VM, and installs done from
+# hardware-configuration.nix (the VM, and installs done from
 # the minimal ISO by hand). flake.nix uses exactly one of the two.
 #
 # The convention (the same one the NixOS manual uses):
