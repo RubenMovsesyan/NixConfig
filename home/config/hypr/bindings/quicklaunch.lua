@@ -15,7 +15,8 @@ hl.bind("SUPER + CTRL + D",     hl.dsp.exec_cmd("qs ipc call drives toggle"), {}
 hl.bind("SUPER + CTRL + L",     hl.dsp.exec_cmd("loginctl lock-session"),                      {}) -- lock (hyprlock, via hypridle)
 -- Clipboard history (walker's clipboard provider; elephant records it)
 hl.bind("SUPER + CTRL + V",     hl.dsp.exec_cmd("walker -m clipboard"),                        {})
-hl.bind("SUPER + CTRL + P",     hl.dsp.exec_cmd("hyprshot -m region --clipboard-only"), {})
+hl.bind("SUPER + CTRL + P",     hl.dsp.exec_cmd("screenshot smart"), {})          -- drag a region or click a window
+hl.bind("SUPER + SHIFT + P",    hl.dsp.exec_cmd("qs ipc call capture menu"), {})  -- capture menu
 
 -- Notifications
 hl.bind("SUPER + comma",         hl.dsp.exec_cmd("qs ipc call notifications dismiss"),    {}) -- newest popup

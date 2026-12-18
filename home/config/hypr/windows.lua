@@ -34,3 +34,11 @@ hl.window_rule({
     float = true,
     pin   = true,
 })
+
+-- Satty (drawing on a screenshot): a window of its own over the others.
+hl.window_rule({
+    name   = "satty_float",
+    match  = { class = "com.gabm.satty" },
+    float  = true,
+    center = true,
+})

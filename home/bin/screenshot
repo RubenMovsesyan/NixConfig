@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Take a screenshot: freeze the screen, select, capture, copy it to the
+# clipboard, then show the thumbnail (Quickshell: capture/).
+#
+#   screenshot [smart|region|window|screen] [--save] [--pointer]
+#
+#   smart   drag a region, or click a window (Super+Ctrl+P)
+#   region  drag a region
+#   window  click a window
+#   screen  click a screen (with one screen: that one, no click)
+#   --save     also save it to ~/Pictures/Screenshots (for now: NOTES.md)
+#   --pointer  keep the mouse pointer in the picture
+#
+# Escape while selecting cancels. Tools: wayfreeze (freeze), slurp
+# (select), grim (capture), wl-copy (clipboard), hyprctl + jq (where the
+# windows and screens are).
+
+set -u
+mode=smart save=0 pointer=0
+for arg in "$@"; do
+    case "$arg" in
+        smart|region|window|screen) mode=$arg ;;
+        --save) save=1 ;;
+        --pointer) pointer=1 ;;
+        *) echo "screenshot: unknown argument: $arg" >&2; exit 2 ;;
+    esac
+done
+
+# Only one at a time (a second key press while selecting does nothing).
+lock="${XDG_RUNTIME_DIR:-/tmp}/screenshot.lock"
+exec 9>"$lock"
+flock -n 9 || exit 0
+
+dir="${XDG_RUNTIME_DIR:-/tmp}/screenshots"
+mkdir -p "$dir"
+# Keep the last few (the thumbnail and the editor read them from here).
+ls -1t "$dir"/*.png 2>/dev/null | tail -n +6 | xargs -r rm -f
+file="$dir/screenshot-$(date +%Y-%m-%d_%H-%M-%S).png"
+
+# Outlines slurp can offer for a click: "x,y wxh label" per line.
+windows() {
+    # Windows on the workspaces shown right now (each screen's active one).
+    hyprctl -j monitors | jq -r '[.[].activeWorkspace.id] | @json' > "$dir/.ws"
+    hyprctl -j clients | jq -r --argjson ws "$(cat "$dir/.ws")" \
+        '.[] | select(.mapped and (.hidden | not) and (.workspace.id as $w | $ws | index($w)))
+         | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1]) \(.title)"'
+}
+screens() {
+    hyprctl -j monitors | jq -r '.[] | "\(.x),\(.y) \((.width / .scale) | floor)x\((.height / .scale) | floor) \(.name)"'
+}
+
+# The last thumbnail out of the way first (it'd be in the picture).
+[ "$(qs ipc call capture hide 2>/dev/null)" = true ] && sleep 0.3
+
+# Freeze the screen while selecting, so menus and videos hold still.
+wayfreeze --hide-cursor & freeze=$!
+sleep 0.15
+unfreeze() { kill "$freeze" 2>/dev/null; wait "$freeze" 2>/dev/null; }
+trap unfreeze EXIT
+
+# The selection's colors: the theme's accent (Quickshell's colors.json).
+accent=$(jq -r '.accent // "#ffffff"' "$HOME/.local/share/my-theme/colors.json" 2>/dev/null | tr -d '#')
+look=(-b 00000066 -c "${accent}ff" -s "${accent}22" -w 2)
+
+case "$mode" in
+    smart)  geom=$(windows | slurp "${look[@]}") ;;
+    region) geom=$(slurp "${look[@]}" </dev/null) ;;
+    window) geom=$(windows | slurp -r "${look[@]}") ;;
+    screen)
+        if [ "$(screens | wc -l)" -le 1 ]; then geom=$(screens | cut -d' ' -f1,2)
+        else geom=$(screens | slurp -r "${look[@]}"); fi ;;
+esac
+[ -n "${geom:-}" ] || exit 0       # cancelled (Escape)
+# A click on nothing selects a single point: cancelled too.
+size=${geom#* }
+[ "${size%x*}" -ge 4 ] && [ "${size#*x}" -ge 4 ] || exit 0
+
+# Capture what's frozen on screen, then let it go.
+grim_args=(-g "$geom")
+[ "$pointer" = 1 ] && grim_args+=(-c)
+grim "${grim_args[@]}" "$file" || exit 1
+unfreeze
+
+# wl-copy stays running to serve the clipboard: it mustn't keep the lock
+# (fd 9) open, or the next screenshot would think one is still running.
+wl-copy --type image/png < "$file" 9>&-
+
+saved=""
+if [ "$save" = 1 ]; then
+    mkdir -p "$HOME/Pictures/Screenshots"
+    saved="$HOME/Pictures/Screenshots/$(basename "$file")"
+    cp "$file" "$saved"
+fi
+
+qs ipc call capture shot "$file" "$saved" >/dev/null 2>&1 || true

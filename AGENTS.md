@@ -42,7 +42,9 @@ home/                        Home Manager (my user). default.nix lists them all.
                              popups, history panel behind the bar's bell,
                              app rules, do-not-disturb, sounds), status/
                              (our own short messages: a pill from the clock),
-                             drives/ (removable drives: mount, open, eject)
+                             drives/ (removable drives: mount, open, eject),
+                             capture/ (screenshot menu + thumbnail; the
+                             capturing is home/bin/screenshot)
   themes/<name>/             per-app theme files (no wallpapers: see NOTES.md)
   bin/                       my scripts, linked live into ~/.local/bin
   dotfiles.sh                the `dotfiles` command (edit/save/revert)

@@ -674,6 +674,22 @@ per-laptop hardware fixes (facter covers them).
 - **next**:
   5. screenshots: full / window / region, saved to ~/Pictures, annotate
      (satty), a "saved" pill that opens it.
+     **decided** (2026-12-17): Super+Ctrl+P = the selection tool (drag a
+     region or click a window; Escape cancels); Super+Shift+P = a capture
+     menu (Region / Window / Screen, "Include the pointer", room for
+     recording from step 6). The screen freezes while selecting (wayfreeze).
+     Copy to the clipboard only; the menu has an "Also save" switch that
+     resets each time. Afterwards a thumbnail slides in at the bottom-right
+     for a few seconds: click / Edit opens Satty (arrows, boxes, text,
+     blur), Save, Close. Saves go to ~/Pictures/Screenshots **for now**
+     (revisit with the home folder layout). No delay timer.
+     **built** (2026-12-17): `home/bin/screenshot` (wayfreeze, slurp, grim,
+     wl-copy) and `quickshell/capture/` (menu, thumbnail; Satty floats).
+     **learned**: wl-copy stays running to serve the clipboard and keeps
+     every open file of the script that started it (it held the script's
+     lock: the next screenshot did nothing); close it for wl-copy (`9>&-`).
+     The VM caches the shared repo (9p): an edited script may run old until
+     `echo 3 > /proc/sys/vm/drop_caches`.
   6. screen recording: region / screen, with or without audio, a red dot on
      the bar to stop; maybe a webcam overlay.
   7. window and workspace keys: Super+Tab next/previous workspace, move a

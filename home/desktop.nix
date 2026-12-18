@@ -71,7 +71,11 @@ in
     elephant # walker's backend; also records clipboard history
     wtype # types text into windows (walker's emoji/symbol "type")
     libqalculate # qalc, for walker's calculator
-    hyprshot # screenshots
+    # screenshots: home/bin/screenshot + quickshell/capture/
+    grim # takes the picture
+    slurp # selects a region or a window
+    wayfreeze # freezes the screen while selecting
+    satty # draws on a screenshot (arrows, boxes, text, blur)
     hyprsunset # night light
     wl-clipboard
     cliphist # clipboard history (unused for now: walker's clipboard does it)
