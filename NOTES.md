@@ -1087,6 +1087,26 @@ replaces:
   declarations lose their file names. A new skill file needs a rebuild
   for its link; edits to existing ones are live.
 
+## Home folder layout (decided 2026-12-18)
+- **decided**: the standard folders are Documents, Downloads, Pictures,
+  Videos, Projects, Scratch and Games, created and registered by the
+  config (xdg.userDirs), so apps and the file manager use them. No Music,
+  Desktop, Templates or Public.
+- **decided**: Scratch is for things to keep across boots for a while,
+  which may be wiped. /tmp is for things that don't need to survive a boot.
+- **decided**: Games holds Heroic's (and Lutris') installs.
+- **decided**: screenshots stay in ~/Pictures/Screenshots, recordings in
+  ~/Videos/Recordings (no longer "for now").
+- **decided**: no impermanence (wiping home at boot): /tmp does that job.
+- **decided**: ~/Projects is where projects usually go, but it's not a
+  rule: nothing enforces it.
+- **open**: whether Scratch cleans itself (e.g. files untouched for N days).
+- **open**: hidden files at the top of home: leave them, or move some.
+- **open**: agent skills linked as whole folders instead of file by file;
+  where the generated files go then.
+- **todo**: delete the laptop's leftovers (~/.config/mimeapps.list.hm-backup,
+  ~/.local/share/my-theme, ~/Projects/test_project*).
+
 ## Our own apps (later, decided 2026-12-16)
 
 A part of this repo for apps we write ourselves, for my specific needs in
