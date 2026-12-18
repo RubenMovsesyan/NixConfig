@@ -63,6 +63,7 @@ Variants {
                 Layout.rightMargin: 7.5
             }
             PowerIcon { Layout.leftMargin: 7.5; Layout.rightMargin: 7.5 }
+            DisplayIcon { Layout.leftMargin: 7.5; Layout.rightMargin: 7.5 }
         }
     }
 }

@@ -2,9 +2,11 @@
 // The window itself, placement and closing are ui/BarPopup.qml's.
 //
 // Top to bottom: status, power profile, battery (graph, details, charge
-// limit), screen and keyboard light, keep awake, automatic power saver,
-// idle times (folded), other devices' batteries, session buttons. On a
-// machine without a battery the battery parts are hidden.
+// limit, what happens at 5%), keyboard light, keep awake, automatic power
+// saver, idle times (lock, suspend), other devices' batteries, session
+// buttons. On a machine without a battery the battery parts are hidden.
+// Screen things (brightness, dim, screen off, the lid) are in the display
+// popup (display/DisplayPanel.qml).
 
 import QtQuick
 import QtQuick.Layouts
@@ -24,30 +26,6 @@ BarPopup {
     Component.onDestruction: if (open) Power.viewers -= 1
 
     // -- Small pieces used below --
-
-    // A value that steps through choices: click = next, right click =
-    // previous, or the mouse wheel.
-    component Stepper: Rectangle {
-        id: stepper
-        property string text
-        signal step(int dir)
-        implicitWidth: Math.max(64, stepLabel.implicitWidth + 16)
-        implicitHeight: 22
-        radius: 11
-        color: stepMouse.containsMouse ? Theme.surface : "transparent"
-        border.color: Theme.surface
-        border.width: 1
-        Label { id: stepLabel; anchors.centerIn: parent; text: stepper.text }
-        MouseArea {
-            id: stepMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            acceptedButtons: Qt.LeftButton | Qt.RightButton
-            cursorShape: Qt.PointingHandCursor
-            onClicked: e => stepper.step(e.button === Qt.RightButton ? -1 : 1)
-            onWheel: w => stepper.step(w.angleDelta.y > 0 ? 1 : -1)
-        }
-    }
 
     // A session button: icon over a name. With `confirm`, the first click
     // asks ("Sure?") and a second click within 4 s does it.
@@ -222,21 +200,21 @@ BarPopup {
         Toggle { checked: Power.fullOnce; onToggled: on => Power.setFullOnce(on) }
     }
 
-    // -- Screen and keyboard light --
-    Heading { visible: Power.brightness >= 0 || Power.kbdLevel >= 0; text: "Light" }
-    RowLayout {
-        visible: Power.brightness >= 0
-        Layout.fillWidth: true
-        spacing: 8
-        Label { text: "󰃠"; color: Theme.accent; Layout.preferredWidth: 16 }
-        Slider {
-            Layout.fillWidth: true
-            value: Math.max(0, Power.brightness)
-            // never all the way to 0: a black screen is hard to undo
-            onMoved: v => Power.setBrightness(Math.max(1, Math.round(v * 100)) + "%", false)
-        }
-        Label { text: Math.round(Power.brightness * 100) + "%"; opacity: 0.7; Layout.preferredWidth: 36 }
+    // At 5%: what to do (after a 30 s warning).
+    Choice {
+        visible: Power.hasBattery
+        Layout.topMargin: 4
+        popup: panel
+        tiles: true
+        buttonWidth: 110
+        label: "At 5% battery"
+        options: Power.criticalOptions
+        slots: [Power.criticalAction]
+        onPicked: (slot, value) => Power.settings.criticalAction = value
     }
+
+    // -- Keyboard light --
+    Heading { visible: Power.kbdLevel >= 0; text: "Keyboard light" }
     RowLayout {
         visible: Power.kbdLevel >= 0
         Layout.fillWidth: true
@@ -280,18 +258,16 @@ BarPopup {
     RowLayout {
         visible: Power.hasBattery
         Layout.fillWidth: true
-        spacing: 6
-        Label { text: "When below"; opacity: 0.8 }
-        Stepper {
-            text: Power.settings.saverPercent + "%"
-            onStep: dir => {
-                const c = [10, 15, 20, 30, 40, 50];
-                const i = Math.max(0, c.indexOf(Power.settings.saverPercent));
-                Power.settings.saverPercent = c[(i + dir + c.length) % c.length];
-            }
-        }
-        Item { Layout.fillWidth: true }
+        Label { text: "When low"; opacity: 0.8; Layout.fillWidth: true }
         Toggle { checked: Power.settings.saverBelow; onToggled: on => Power.settings.saverBelow = on }
+    }
+    Choice {
+        visible: Power.hasBattery && Power.settings.saverBelow
+        popup: panel
+        label: "Low means below"
+        options: [10, 15, 20, 30, 40, 50].map(p => ({ value: p, text: p + "%" }))
+        slots: [Power.settings.saverPercent]
+        onPicked: (slot, value) => Power.settings.saverPercent = value
     }
     Label {
         visible: Power.hasBattery
@@ -301,58 +277,22 @@ BarPopup {
         font.pixelSize: Theme.fontSize - 2
     }
 
-    // -- Idle times (folded) --
-    Expander { id: idleExpander; title: "When idle…"; Layout.topMargin: 4 }
-    GridLayout {
-        visible: idleExpander.expanded
-        Layout.fillWidth: true
-        columns: Power.hasBattery ? 3 : 2
-        columnSpacing: 8
-        rowSpacing: 4
-
-        Item { Layout.fillWidth: true; implicitHeight: 1 }
-        Label { visible: Power.hasBattery; text: "On battery"; opacity: 0.6; Layout.alignment: Qt.AlignHCenter }
-        Label { text: "Plugged in"; opacity: 0.6; Layout.alignment: Qt.AlignHCenter }
-
-        Repeater {
-            model: [
-                { kind: "dim", name: "Dim screen" },
-                { kind: "lock", name: "Lock" },
-                { kind: "screenOff", name: "Screen off" },
-                { kind: "suspend", name: "Suspend" },
-            ]
-            delegate: Label {
-                required property var modelData
-                required property int index
-                Layout.row: index + 1
-                Layout.column: 0
-                Layout.fillWidth: true
-                text: modelData.name
-                opacity: (modelData.kind === "dim" && Power.brightness < 0) ? 0.4 : 0.8
-            }
-        }
-        Repeater {
-            model: Power.hasBattery ? ["dim", "lock", "screenOff", "suspend"] : []
-            delegate: Stepper {
-                required property string modelData
-                required property int index
-                Layout.row: index + 1
-                Layout.column: 1
-                text: Power.idleText(Power.idle(modelData, true))
-                onStep: dir => Power.stepIdle(modelData, true, dir)
-            }
-        }
-        Repeater {
-            model: ["dim", "lock", "screenOff", "suspend"]
-            delegate: Stepper {
-                required property string modelData
-                required property int index
-                Layout.row: index + 1
-                Layout.column: Power.hasBattery ? 2 : 1
-                text: Power.idleText(Power.idle(modelData, false))
-                onStep: dir => Power.stepIdle(modelData, false, dir)
-            }
-        }
+    // -- Idle times (dim and screen off: in the display popup) --
+    Heading { text: "When idle" }
+    IdleHeader {}
+    Choice {
+        popup: panel
+        label: "Lock"
+        options: Power.idleOptions
+        slots: Power.idleSlots("lock")
+        onPicked: (slot, value) => Power.setIdleSlot("lock", slot, value)
+    }
+    Choice {
+        popup: panel
+        label: "Suspend"
+        options: Power.idleOptions
+        slots: Power.idleSlots("suspend")
+        onPicked: (slot, value) => Power.setIdleSlot("suspend", slot, value)
     }
 
     // -- Other devices' batteries --

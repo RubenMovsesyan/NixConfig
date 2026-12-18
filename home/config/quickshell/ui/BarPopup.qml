@@ -20,6 +20,10 @@ PanelWindow {
     property string name: "popup"       // for Hyprland rules: quickshell-<name>
     default property alias content: column.data
 
+    // The Choice (ui/Choice.qml) whose choices are showing, and which slot.
+    property var openChoice: null
+    property int openSlot: -1
+
     function toggle() { open = !open; }
     function close() { open = false; }
 
@@ -51,7 +55,7 @@ PanelWindow {
     Connections {
         target: popup
         function onOpenChanged() {
-            if (!popup.open) return;
+            if (!popup.open) { popup.openChoice = null; return; }
             // Center under the icon (bar coordinates = the screen's).
             const bar = popup.anchorItem.QsWindow.window;
             const center = popup.anchorItem.mapToItem(bar.contentItem, popup.anchorItem.width / 2, 0).x;

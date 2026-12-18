@@ -166,7 +166,11 @@ Singleton {
             autoSwitched = false;
         }
     }
-    onUnpluggedChanged: { checkAuto(); checkLow(); }
+    onUnpluggedChanged: {
+        checkAuto();
+        checkLow();
+        if (!unplugged) criticalTimer.stop();    // plugged in: no critical action
+    }
     onPercentChanged: { checkAuto(); checkLow(); checkFullOnce(); }
 
     // ---- Low battery notifications (20%, 10%) ----
@@ -175,7 +179,10 @@ Singleton {
     function checkLow() {
         if (!hasBattery || !ready) return;
         if (!unplugged) { warned = 100; return; }
-        if (percent <= 10 && warned > 10) {
+        if (percent <= 5 && warned > 5) {
+            warned = 5;
+            criticalAct();
+        } else if (percent <= 10 && warned > 10) {
             warned = 10;
             notify("Battery critical: " + Math.round(percent) + "%", "Plug in now.", "critical");
         } else if (percent <= 20 && warned > 20) {
@@ -183,6 +190,33 @@ Singleton {
             Status.show("󰂃", "Battery low: " + Math.round(percent) + "%", true);
         }
     }
+    // ---- At 5%: the chosen action (default hibernate) ----
+    readonly property var criticalOptions: [
+        { value: "nothing", text: "Only warn", icon: "󰂃" },
+        { value: "suspend", text: "Suspend", icon: "󰒲" },
+        { value: "hibernate", text: "Hibernate", icon: "󰋊", hibernate: true },
+        { value: "poweroff", text: "Shut down", icon: "󰐥" },
+    ].filter(o => !o.hibernate || canHibernate)
+    // Hibernate on a machine that can't: suspend instead.
+    readonly property string criticalAction: settings.criticalAction === "hibernate" && !canHibernate
+        ? "suspend" : settings.criticalAction
+    function criticalAct() {
+        const a = criticalAction;
+        const what = { suspend: "Suspending", hibernate: "Hibernating", poweroff: "Shutting down" }[a];
+        notify("Battery at " + Math.round(percent) + "%", what ? what + " in 30 seconds. Plug in to stop it." : "Plug in now.", "critical");
+        if (what) criticalTimer.restart();
+    }
+    // 30 s to plug in; plugging in cancels (onUnpluggedChanged).
+    Timer {
+        id: criticalTimer
+        interval: 30000
+        onTriggered: if (power.unplugged) {
+            if (power.criticalAction === "suspend") power.suspend();
+            else if (power.criticalAction === "hibernate") power.hibernate();
+            else if (power.criticalAction === "poweroff") power.poweroff();
+        }
+    }
+
     // Critical battery is a real notification (it stays until dismissed);
     // the rest are short messages from the clock (status/Status.qml).
     function notify(summary, body, urgency) {
@@ -331,12 +365,13 @@ Singleton {
     function idleText(s) { return s <= 0 ? "Never" : s < 3600 ? (s / 60) + " min" : (s / 3600) + " h"; }
     function idle(kind, battery) { return settings[kind + (battery ? "Battery" : "Ac")]; }
     function setIdle(kind, battery, s) { settings[kind + (battery ? "Battery" : "Ac")] = s; }
-    function stepIdle(kind, battery, dir) {
-        const c = idleChoices, v = idle(kind, battery);
-        let i = c.indexOf(v);
-        if (i < 0) i = 0;
-        setIdle(kind, battery, c[(i + dir + c.length) % c.length]);
+    // For the dropdowns (ui/Choice.qml): the choices, and one slot per
+    // column: [on battery, plugged in], or just [plugged in] on a desktop.
+    readonly property var idleOptions: idleChoices.map(s => ({ value: s, text: idleText(s) }))
+    function idleSlots(kind) {
+        return hasBattery ? [idle(kind, true), idle(kind, false)] : [idle(kind, false)];
     }
+    function setIdleSlot(kind, slot, s) { setIdle(kind, hasBattery && slot === 0, s); }
     function current(kind) { return idle(kind, hasBattery && unplugged); }
 
     IdleMonitor {
@@ -431,6 +466,7 @@ Singleton {
             property int lockAc: 600
             property int screenOffAc: 600
             property int suspendAc: 0
+            property string criticalAction: "hibernate"   // at 5%: nothing, suspend, hibernate, poweroff
         }
     }
     readonly property QtObject settings: store

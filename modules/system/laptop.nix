@@ -26,7 +26,15 @@ in
     services.upower.enable = true;
 
     # Closing the lid suspends (also the NixOS default, written out here).
+    # This is only the fallback: while the desktop runs, Quickshell takes
+    # over the lid (logind's "handle-lid-switch" inhibitor) and does what
+    # the display popup says (home/config/quickshell/display/Display.qml).
     services.logind.settings.Login.HandleLidSwitch = "suspend";
+
+    # "Suspend, then hibernate" (a lid choice): after 2 hours asleep the
+    # machine wakes up briefly and hibernates, so a closed laptop stops
+    # using battery. Needs a swap partition to resume from (hardware.nix).
+    systemd.sleep.settings.Sleep.HibernateDelaySec = "2h";
 
     environment.systemPackages = [ pkgs.brightnessctl ];
 

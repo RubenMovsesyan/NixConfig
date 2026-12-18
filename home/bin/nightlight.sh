@@ -5,9 +5,12 @@
 ON_TEMP=4000
 
 if pgrep -x hyprsunset > /dev/null; then
-    killall hyprsunset
+    killall -w hyprsunset
+    qs ipc call display refresh
     qs ipc call status message "󰖨" "Night light off"
 else
     setsid hyprsunset -t "$ON_TEMP" &>/dev/null &
+    sleep 0.2
+    qs ipc call display refresh
     qs ipc call status message "󰖔" "Night light on"
 fi
