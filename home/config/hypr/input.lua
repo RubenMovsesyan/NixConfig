@@ -7,16 +7,27 @@ hl.config({
         repeat_delay = 250,
         repeat_rate  = 40,
         follow_mouse = 1,
+        -- Like my Mac (and my Omarchy setup before this config).
         touchpad = {
             natural_scroll = true,
             -- Touchpad scroll is way faster than a MacBook's out of the box.
             -- Safe to set globally: the touchpad subsection only applies to
             -- touchpad-class devices, so the MX Master's wheel is untouched.
             -- (Do NOT use input.scroll_factor here -- that one hits all pointers.)
-            scroll_factor = 0.25,
+            scroll_factor = 0.2,
+            -- Three-finger drag, as on a Mac: three fingers on the pad
+            -- hold the button, so moving them drags (windows, text, files).
+            -- It takes over three-finger swipes: the 3-finger gestures in
+            -- gestures.lua only work with this off (0).
+            drag_3fg = 1,
         },
     },
 })
+
+-- Apple Magic Trackpad (the desktop): faster pointer (-1 to 1, default 0).
+-- It shows up as two devices; set both.
+hl.device({ name = "apple-inc.-magic-trackpad",   sensitivity = 0.35 })
+hl.device({ name = "apple-inc.-magic-trackpad-1", sensitivity = 0.35 })
 
 -- Pointer speed must be scoped per-device. input.sensitivity is a global
 -- default applied to every pointer, so setting it there would also speed up

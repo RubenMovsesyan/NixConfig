@@ -46,6 +46,7 @@ require("autostart")
 require("lookandfeel")
 require("workspaces")
 require("input")
+require("gestures")
 require("windows")
 require("bindings.bind")      -- my.bind, used by the files below
 require("bindings.tiling")

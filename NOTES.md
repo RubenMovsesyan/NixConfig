@@ -748,6 +748,14 @@ per-laptop hardware fixes (facter covers them).
      show as one row. Not listed (not chosen): keys inside apps (capture
      menu, Satty, foot, zsh).
   9. touchpad gestures (3-finger swipe between workspaces).
+     **done** (2026-12-17): copied from my Omarchy setup (Mac-like):
+     natural scroll, scroll 0.2, three-finger drag (drag_3fg), Magic
+     Trackpad pointer 0.35 (input.lua); gestures (gestures.lua): 3 fingers
+     left/right previous/next workspace (only without three-finger drag),
+     4 fingers left/right take the window along, 4 down fullscreen.
+     Omarchy's 3 up (AI console) / 3 down (Omarchy menu) not copied.
+     **open**: the `syna8018` touchpad block in input.lua matches neither
+     machine (the laptop's is `elan-touchpad`).
   10. lid + external monitor (already under Power "revisit"), a key to turn
       the laptop screen off or mirror it.
 - **then**:
