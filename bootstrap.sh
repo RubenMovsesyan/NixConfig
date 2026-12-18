@@ -3,7 +3,7 @@
 #
 # After a normal NixOS install (graphical installer, user `rmovs`), any of:
 #   curl -fsSL https://raw.githubusercontent.com/RubenMovsesyan/NixConfig/main/bootstrap.sh | bash
-#   nix --extra-experimental-features 'nix-command flakes' run github:RubenMovsesyan/NixConfig#bootstrap
+#   nix --extra-experimental-features 'nix-command flakes' run --accept-flake-config github:RubenMovsesyan/NixConfig#bootstrap
 #   ~/Projects/NixConfig/bootstrap.sh          (from a clone)
 #
 # It clones the repo to ~/Projects/NixConfig if it isn't running from a

@@ -148,7 +148,7 @@
 
       # Set up a freshly installed NixOS machine, no clone needed first:
       #   nix --extra-experimental-features 'nix-command flakes' \
-      #     run github:RubenMovsesyan/NixConfig#bootstrap
+      #     run --accept-flake-config github:RubenMovsesyan/NixConfig#bootstrap
       # It runs bootstrap.sh, which clones the repo and continues from there.
       apps.x86_64-linux.bootstrap = {
         type = "app";

@@ -61,7 +61,7 @@ Secure Boot off).
    curl -fsSL https://raw.githubusercontent.com/RubenMovsesyan/NixConfig/main/bootstrap.sh | bash
 
    # b) through Nix, nothing to download by hand
-   nix --extra-experimental-features 'nix-command flakes' run github:RubenMovsesyan/NixConfig#bootstrap
+   nix --extra-experimental-features 'nix-command flakes' run --accept-flake-config github:RubenMovsesyan/NixConfig#bootstrap
 
    # c) from a clone (git isn't installed yet: borrow it from nixpkgs)
    nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#git \
@@ -69,6 +69,7 @@ Secure Boot off).
    ~/Projects/NixConfig/bootstrap.sh
    ```
    a) and b) clone the repo to `~/Projects/NixConfig` themselves.
+   (`--accept-flake-config` uses the repo's binary caches without asking.)
    `bootstrap.sh` asks for the machine's name and its choices (default
    kernel, theme, git email), writes them to `/etc/nixos/settings.nix`,
    writes a hardware report next to the installer's files
