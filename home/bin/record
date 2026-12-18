@@ -1,0 +1,136 @@
+#!/usr/bin/env bash
+# Screen recording with gpu-screen-recorder (the GPU does the encoding);
+# Quickshell (capture/) shows the red dot, the menu and the thumbnail.
+#
+#   record start [smart|region|window|screen] [--desktop] [--mic]
+#   record toggle      Super+Ctrl+R: start (smart, desktop sound) or stop
+#   record stop        stop and save
+#   record pause       pause / resume (gpu-screen-recorder only)
+#   record gif FILE    make FILE.gif next to a recording
+#
+# Recordings go to ~/Videos/Recordings for now (home folder layout:
+# NOTES.md). In the VM (no GPU) wf-recorder records instead, without pause.
+
+set -u
+state="${XDG_RUNTIME_DIR:-/tmp}/recording"
+mkdir -p "$state"
+outdir="$HOME/Videos/Recordings"
+
+say() { qs ipc call status message "$1" "$2" >/dev/null 2>&1 || true; }
+running() { [ -f "$state/pid" ] && kill -0 "$(cat "$state/pid")" 2>/dev/null; }
+
+start() {
+    running && return 0
+    local mode=smart desktop=0 mic=0
+    for arg in "$@"; do
+        case "$arg" in
+            smart|region|window|screen) mode=$arg ;;
+            --desktop) desktop=1 ;;
+            --mic) mic=1 ;;
+        esac
+    done
+
+    # Select on a frozen screen (the thumbnail out of the way first).
+    [ "$(qs ipc call capture hide 2>/dev/null)" = true ] && sleep 0.3
+    wayfreeze --hide-cursor & local freeze=$!
+    sleep 0.15
+    local geom
+    geom=$(select-area "$mode")
+    kill "$freeze" 2>/dev/null; wait "$freeze" 2>/dev/null
+    [ -n "$geom" ] || return 0                # cancelled
+
+    mkdir -p "$outdir"
+    local file="$outdir/recording-$(date +%Y-%m-%d_%H-%M-%S).mp4"
+
+    # "x,y wxh" -> what each recorder wants. A whole screen is recorded by
+    # its name (sharper with scaling); anything else as a region.
+    local xy=${geom% *} wh=${geom#* }
+    local monitor
+    monitor=$(hyprctl -j monitors | jq -r --arg xy "$xy" --arg wh "$wh" \
+        '.[] | select("\(.x),\(.y)" == $xy and "\((.width / .scale) | floor)x\((.height / .scale) | floor)" == $wh) | .name' | head -1)
+
+    # Sound: one track, desktop and/or microphone mixed.
+    local audio=()
+    if [ "$desktop" = 1 ] && [ "$mic" = 1 ]; then audio=(-a "default_output|default_input")
+    elif [ "$desktop" = 1 ]; then audio=(-a default_output)
+    elif [ "$mic" = 1 ]; then audio=(-a default_input); fi
+
+    local target=(-w region -region "${wh}+${xy/,/+}")
+    [ -n "$monitor" ] && target=(-w "$monitor")
+    gpu-screen-recorder "${target[@]}" -f 60 -c mp4 "${audio[@]}" -o "$file" \
+        >"$state/log" 2>&1 &
+    local pid=$! tool=gsr
+    sleep 1.5
+    if ! kill -0 "$pid" 2>/dev/null; then
+        # No GPU encoder (the VM): wf-recorder, if it's there.
+        if command -v wf-recorder >/dev/null; then
+            local wfa=()
+            [ "$desktop" = 1 ] && wfa=(--audio=@DEFAULT_MONITOR@)
+            [ "$mic" = 1 ] && wfa=(--audio=@DEFAULT_SOURCE@)
+            wf-recorder -g "$geom" "${wfa[@]}" -f "$file" >"$state/log" 2>&1 &
+            pid=$! tool=wf
+            sleep 1
+        fi
+        if ! kill -0 "$pid" 2>/dev/null; then
+            say "󰑋" "Couldn't start recording (see $state/log)"
+            return 1
+        fi
+    fi
+    echo "$pid" > "$state/pid"
+    echo "$file" > "$state/file"
+    echo "$tool" > "$state/tool"
+    rm -f "$state/paused"
+    qs ipc call capture recStarted "$file" "$tool" >/dev/null 2>&1 || true
+}
+
+stop() {
+    running || { rm -f "$state/pid"; return 0; }
+    local pid file
+    pid=$(cat "$state/pid"); file=$(cat "$state/file")
+    # A paused recorder has to run again to finish the file.
+    [ -f "$state/paused" ] && kill -USR2 "$pid" 2>/dev/null
+    kill -INT "$pid"
+    for _ in $(seq 100); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+    rm -f "$state/pid" "$state/paused"
+    # A still from the recording for the thumbnail.
+    local thumb="$state/thumb-$(date +%s).png"
+    rm -f "$state"/thumb-*.png
+    ffmpegthumbnailer -i "$file" -o "$thumb" -s 480 -t 10% >/dev/null 2>&1 || thumb=""
+    qs ipc call capture recStopped "$file" "$thumb" >/dev/null 2>&1 || true
+}
+
+pause() {
+    running || return 0
+    [ "$(cat "$state/tool")" = gsr ] || { say "󰏤" "Pause needs gpu-screen-recorder"; return 0; }
+    kill -USR2 "$(cat "$state/pid")"
+    if [ -f "$state/paused" ]; then
+        rm -f "$state/paused"
+        qs ipc call capture recPaused false >/dev/null 2>&1 || true
+    else
+        touch "$state/paused"
+        qs ipc call capture recPaused true >/dev/null 2>&1 || true
+    fi
+}
+
+gif() {
+    local in=$1 out=${1%.*}.gif
+    # Two passes: the best 256 colors for this clip, then the GIF with them.
+    # 15 frames a second, at most 960 wide.
+    local filters="fps=15,scale='min(960,iw)':-2:flags=lanczos"
+    if ffmpeg -loglevel error -y -i "$in" -vf "$filters,palettegen=stats_mode=diff" "$state/palette.png" &&
+       ffmpeg -loglevel error -y -i "$in" -i "$state/palette.png" \
+           -lavfi "$filters [x]; [x][1:v] paletteuse=dither=sierra2_4a" "$out"; then
+        say "󰵸" "GIF saved: $(basename "$out")"
+    else
+        say "󰵸" "Couldn't make the GIF"
+    fi
+}
+
+case "${1:-}" in
+    start) shift; start "$@" ;;
+    toggle) if running; then stop; else start smart --desktop; fi ;;
+    stop) stop ;;
+    pause) pause ;;
+    gif) gif "$2" ;;
+    *) echo "usage: record start [smart|region|window|screen] [--desktop] [--mic] | toggle | stop | pause | gif FILE" >&2; exit 2 ;;
+esac

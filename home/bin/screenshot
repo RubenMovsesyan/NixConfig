@@ -11,9 +11,8 @@
 #   --save     also save it to ~/Pictures/Screenshots (for now: NOTES.md)
 #   --pointer  keep the mouse pointer in the picture
 #
-# Escape while selecting cancels. Tools: wayfreeze (freeze), slurp
-# (select), grim (capture), wl-copy (clipboard), hyprctl + jq (where the
-# windows and screens are).
+# Escape while selecting cancels. Tools: wayfreeze (freeze), select-area
+# (select, with slurp), grim (capture), wl-copy (clipboard).
 
 set -u
 mode=smart save=0 pointer=0
@@ -37,18 +36,6 @@ mkdir -p "$dir"
 ls -1t "$dir"/*.png 2>/dev/null | tail -n +6 | xargs -r rm -f
 file="$dir/screenshot-$(date +%Y-%m-%d_%H-%M-%S).png"
 
-# Outlines slurp can offer for a click: "x,y wxh label" per line.
-windows() {
-    # Windows on the workspaces shown right now (each screen's active one).
-    hyprctl -j monitors | jq -r '[.[].activeWorkspace.id] | @json' > "$dir/.ws"
-    hyprctl -j clients | jq -r --argjson ws "$(cat "$dir/.ws")" \
-        '.[] | select(.mapped and (.hidden | not) and (.workspace.id as $w | $ws | index($w)))
-         | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1]) \(.title)"'
-}
-screens() {
-    hyprctl -j monitors | jq -r '.[] | "\(.x),\(.y) \((.width / .scale) | floor)x\((.height / .scale) | floor) \(.name)"'
-}
-
 # The last thumbnail out of the way first (it'd be in the picture).
 [ "$(qs ipc call capture hide 2>/dev/null)" = true ] && sleep 0.3
 
@@ -58,22 +45,7 @@ sleep 0.15
 unfreeze() { kill "$freeze" 2>/dev/null; wait "$freeze" 2>/dev/null; }
 trap unfreeze EXIT
 
-# The selection's colors: the theme's accent (Quickshell's colors.json).
-accent=$(jq -r '.accent // "#ffffff"' "$HOME/.local/share/my-theme/colors.json" 2>/dev/null | tr -d '#')
-look=(-b 00000066 -c "${accent}ff" -s "${accent}22" -w 2)
-
-case "$mode" in
-    smart)  geom=$(windows | slurp "${look[@]}") ;;
-    region) geom=$(slurp "${look[@]}" </dev/null) ;;
-    window) geom=$(windows | slurp -r "${look[@]}") ;;
-    screen)
-        if [ "$(screens | wc -l)" -le 1 ]; then geom=$(screens | cut -d' ' -f1,2)
-        else geom=$(screens | slurp -r "${look[@]}"); fi ;;
-esac
-[ -n "${geom:-}" ] || exit 0       # cancelled (Escape)
-# A click on nothing selects a single point: cancelled too.
-size=${geom#* }
-[ "${size%x*}" -ge 4 ] && [ "${size#*x}" -ge 4 ] || exit 0
+geom=$(select-area "$mode") || exit 0   # cancelled
 
 # Capture what's frozen on screen, then let it go.
 grim_args=(-g "$geom")

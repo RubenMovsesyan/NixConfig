@@ -44,6 +44,13 @@ Text {
         onClicked: clock.showDate = !clock.showDate
     }
 
+    // ---- Recording: a red dot and the time, left of the clock ----
+    RecordIndicator {
+        anchors.right: parent.left
+        anchors.rightMargin: 10
+        anchors.verticalCenter: parent.verticalCenter
+    }
+
     // ---- The status pill ----
     property var screen: null
     readonly property bool here: screen?.name === (Hyprland.focusedMonitor?.name ?? screen?.name)

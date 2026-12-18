@@ -199,6 +199,9 @@ in
       (pkgs.writeShellScriptBin "fp-virtual" ''
         printf '%s' "$*" | ${pkgs.socat}/bin/socat - UNIX-CONNECT:/run/fprintd-virtual/sock
       '')
+      # Screen recording: the VM has no GPU for gpu-screen-recorder, so
+      # home/bin/record falls back to wf-recorder (CPU encoding, no pause).
+      pkgs.wf-recorder
     ];
   };
 }

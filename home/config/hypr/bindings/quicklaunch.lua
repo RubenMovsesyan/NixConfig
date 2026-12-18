@@ -16,6 +16,7 @@ hl.bind("SUPER + CTRL + L",     hl.dsp.exec_cmd("loginctl lock-session"),       
 -- Clipboard history (walker's clipboard provider; elephant records it)
 hl.bind("SUPER + CTRL + V",     hl.dsp.exec_cmd("walker -m clipboard"),                        {})
 hl.bind("SUPER + CTRL + P",     hl.dsp.exec_cmd("screenshot smart"), {})          -- drag a region or click a window
+hl.bind("SUPER + CTRL + R",     hl.dsp.exec_cmd("record toggle"), {})             -- record a region or window / stop
 hl.bind("SUPER + SHIFT + P",    hl.dsp.exec_cmd("qs ipc call capture menu"), {})  -- capture menu
 
 -- Notifications

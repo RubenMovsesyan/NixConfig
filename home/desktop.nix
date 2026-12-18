@@ -76,6 +76,7 @@ in
     slurp # selects a region or a window
     wayfreeze # freezes the screen while selecting
     satty # draws on a screenshot (arrows, boxes, text, blur)
+    glib # `gio trash`: Delete on a recording's thumbnail (to the trash)
     hyprsunset # night light
     wl-clipboard
     cliphist # clipboard history (unused for now: walker's clipboard does it)

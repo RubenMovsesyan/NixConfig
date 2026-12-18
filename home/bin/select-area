@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Pick part of the screen with the mouse and print it as "x,y wxh"
+# (screenshot and record use it; they freeze the screen around it).
+#
+#   select-area smart    drag a region, or click a window
+#   select-area region   drag a region
+#   select-area window   click a window
+#   select-area screen   click a screen (with one screen: that one)
+#
+# Prints nothing and fails when cancelled (Escape, or a click on nothing).
+set -u
+mode=${1:-smart}
+
+# Outlines slurp can offer for a click: "x,y wxh label" per line.
+windows() {
+    # Windows on the workspaces shown right now (each screen's active one).
+    local ws
+    ws=$(hyprctl -j monitors | jq -c '[.[].activeWorkspace.id]')
+    hyprctl -j clients | jq -r --argjson ws "$ws" \
+        '.[] | select(.mapped and (.hidden | not) and (.workspace.id as $w | $ws | index($w)))
+         | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1]) \(.title)"'
+}
+screens() {
+    hyprctl -j monitors | jq -r '.[] | "\(.x),\(.y) \((.width / .scale) | floor)x\((.height / .scale) | floor) \(.name)"'
+}
+
+# The selection in the theme's accent color (Quickshell's colors.json).
+accent=$(jq -r '.accent // "#ffffff"' "$HOME/.local/share/my-theme/colors.json" 2>/dev/null | tr -d '#')
+look=(-b 00000066 -c "${accent}ff" -s "${accent}22" -w 2)
+
+case "$mode" in
+    smart)  geom=$(windows | slurp "${look[@]}") ;;
+    region) geom=$(slurp "${look[@]}" </dev/null) ;;
+    window) geom=$(windows | slurp -r "${look[@]}") ;;
+    screen)
+        if [ "$(screens | wc -l)" -le 1 ]; then geom=$(screens | cut -d' ' -f1,2)
+        else geom=$(screens | slurp -r "${look[@]}"); fi ;;
+    *) echo "select-area: unknown mode: $mode" >&2; exit 2 ;;
+esac
+[ -n "${geom:-}" ] || exit 1                       # cancelled (Escape)
+# A click on nothing selects a single point: cancelled too.
+size=${geom#* }
+[ "${size%x*}" -ge 4 ] && [ "${size#*x}" -ge 4 ] || exit 1
+echo "$geom"

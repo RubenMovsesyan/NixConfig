@@ -692,6 +692,20 @@ per-laptop hardware fixes (facter covers them).
      `echo 3 > /proc/sys/vm/drop_caches`.
   6. screen recording: region / screen, with or without audio, a red dot on
      the bar to stop; maybe a webcam overlay.
+     **decided** (2026-12-17): gpu-screen-recorder (GPU encoding; the VM
+     has no GPU: wf-recorder there only). From the capture menu's "Record"
+     (Region / Window / Screen) or Super+Ctrl+R (select a region or click a
+     window, like Super+Ctrl+P; again = stop). Switches: desktop sound (on)
+     and microphone (off), reset each time. While recording: a red dot and
+     timer by the clock: pause / resume, stop. Afterwards the corner
+     thumbnail: Open, Show in folder, Save as GIF, Delete. Files in
+     ~/Videos/Recordings **for now** (home folder layout). Not now: instant
+     replay, webcam overlay.
+     **built** (2026-12-17): `home/bin/record` (start / toggle / stop /
+     pause / gif), `home/bin/select-area` (shared with screenshot),
+     `bar/RecordIndicator.qml`, the menu's Record section. GIF: two ffmpeg
+     passes (palette), 15 fps, at most 960 wide: big files (30 MB for 50 s).
+     The dot uses the theme's "red" (Dune's is dark amber).
   7. window and workspace keys: Super+Tab next/previous workspace, move a
      window/workspace to another monitor, swap windows, scratchpad, pop out
      (float + pin).

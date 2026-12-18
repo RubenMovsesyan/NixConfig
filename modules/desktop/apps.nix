@@ -17,6 +17,12 @@
     #                   come with the PDF viewer, step 4 in NOTES.md)
   ];
 
+  # Screen recording (home/bin/record): the graphics card encodes the video.
+  # The module also installs a small helper with the right to read the
+  # screen directly (gsr-kms-server, a "security wrapper" in
+  # /run/wrappers/bin), which some ways of capturing need.
+  programs.gpu-screen-recorder.enable = true;
+
   # Right-click > "Open in foot": a small Nautilus extension. This NixOS
   # module installs it and tells Nautilus where its extensions are.
   programs.nautilus-open-any-terminal = {
