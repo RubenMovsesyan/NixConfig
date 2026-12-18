@@ -724,6 +724,14 @@ per-laptop hardware fixes (facter covers them).
      (QEMU sendkey, wtype); test the actions with `hyprctl dispatch` /
      `hyprctl eval` instead.
   8. key bindings cheat sheet (Super+K), searchable.
+     **done** (2026-12-17): every binding is made with `my.bind(keys,
+     "Section: what it does", action)` (hypr/bindings/bind.lua), which sets
+     Hyprland's description and remembers the action. The sheet
+     (quickshell/cheatsheet/) reads `hyprctl binds -j` each time it opens,
+     groups by section, searches, and Enter / click runs the entry
+     (`hyprctl eval "my.run('SUPER + Q')"`). Numbered runs (Super+1…0)
+     show as one row. Not listed (not chosen): keys inside apps (capture
+     menu, Satty, foot, zsh).
   9. touchpad gestures (3-finger swipe between workspaces).
   10. lid + external monitor (already under Power "revisit"), a key to turn
       the laptop screen off or mirror it.

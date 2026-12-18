@@ -47,6 +47,7 @@ require("lookandfeel")
 require("workspaces")
 require("input")
 require("windows")
+require("bindings.bind")      -- my.bind, used by the files below
 require("bindings.tiling")
 require("bindings.clipboard")
 require("bindings.media")

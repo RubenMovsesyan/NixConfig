@@ -8,6 +8,6 @@ local function send_shortcut_once(mods, key)
   end
 end
 
-hl.bind("SUPER + C", send_shortcut_once("CTRL", "Insert"), { description = "Universal copy" })
-hl.bind("SUPER + V", send_shortcut_once("SHIFT", "Insert"), { description = "Universal paste" })
-hl.bind("SUPER + X", send_shortcut_once("CTRL", "X"), { description = "Universal cut" })
+my.bind("SUPER + C", "Clipboard: Copy (any app)", send_shortcut_once("CTRL", "Insert"))
+my.bind("SUPER + V", "Clipboard: Paste (any app)", send_shortcut_once("SHIFT", "Insert"))
+my.bind("SUPER + X", "Clipboard: Cut (any app)", send_shortcut_once("CTRL", "X"))

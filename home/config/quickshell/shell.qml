@@ -10,6 +10,7 @@ import qs.bar
 import qs.fingerprint
 import qs.notifications
 import qs.capture
+import qs.cheatsheet
 import qs.osd
 
 // This folder is linked live into ~/.config/quickshell: save a file and
@@ -27,5 +28,6 @@ ShellRoot {
     CaptureMenu {}  // screenshots: Super+Shift+P (capture/)
     Thumbnail {}
     Popups {}  // notification popups (notifications/); the bell opens the history
+    CheatSheet {}  // key bindings, Super+K (cheatsheet/)
     FingerprintDialog {}   // `qs ipc call fingerprint open` (fingerprint/)
 }
