@@ -5,8 +5,9 @@
 //
 // Everything comes from the current theme (themes/<name>, my.theme in Nix):
 // home/theming/quickshell.nix writes it to ~/.local/share/my-theme/theme.json.
-// FileView watches that file, so a rebuild with another theme restyles the
-// bar without restarting it.
+// A rebuild replaces that file (a link into the Nix store) rather than
+// changing it, which FileView's watch doesn't see, so the rebuild calls
+// `qs ipc call theme reload` (IpcHandler below) to restyle the bar.
 pragma Singleton
 
 import QtQuick
@@ -41,7 +42,13 @@ Singleton {
     readonly property int slidePill: theme.slide.pill
     readonly property int slidePopups: theme.slide.popups
 
+    IpcHandler {
+        target: "theme"
+        function reload(): void { file.reload() }
+    }
+
     FileView {
+        id: file
         path: Quickshell.env("HOME") + "/.local/share/my-theme/theme.json"
         watchChanges: true
         onFileChanged: reload()
