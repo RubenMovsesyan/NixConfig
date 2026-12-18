@@ -887,6 +887,8 @@ replaces:
     `nix build --impure --expr '((builtins.getFlake (toString ./.)).nixosConfigurations.vm.extendModules { modules = [ { my.theme = "yosemite"; } ]; }).config.system.build.vm'`
   - Not themed yet: Satty (no Stylix target), Zen (Stylix needs its
     profiles managed by Home Manager), icons stay Adwaita.
+- Each machine's theme is a bootstrap.sh question (written to
+  `machines/<host>/settings.nix` as `my.theme`); rmlaptop: delicate_unity.
 - **open**: switching from a menu. Switching is a rebuild (`my.theme`). A
   menu would build every theme as a NixOS specialisation (switch in
   seconds, but every rebuild builds all of them and each shows in the boot

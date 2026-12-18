@@ -62,7 +62,7 @@ Secure Boot off).
    sudo reboot
    ```
    `bootstrap.sh` asks for the machine's name and its per-machine choices
-   (default kernel, ...), records its generated files and the answers in
+   (default kernel, theme, ...), records its generated files and the answers in
    `machines/<name>/` (which makes it a machine of this config), and builds
    the config as the next boot.
 3. Limine replaces the installer's boot loader. If the old system still

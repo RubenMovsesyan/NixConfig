@@ -89,6 +89,12 @@ if [ "$ask_questions" = true ]; then
   kernel=$(ask_choice "Default kernel" lts lts latest zen)
   settings+=("my.kernel.default = \"$kernel\";")
 
+  # Theme: one of the folders in themes/ (modules/desktop/theme.nix). The
+  # list comes from the folder, so a new theme shows up here by itself.
+  mapfile -t themes < <(find themes -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort)
+  theme=$(ask_choice "Theme" dune "${themes[@]}")
+  settings+=("my.theme = \"$theme\";")
+
   {
     echo "# This machine's own choices, written by bootstrap.sh. Edit freely;"
     echo "# every my.* option is declared in modules/ (see AGENTS.md)."
