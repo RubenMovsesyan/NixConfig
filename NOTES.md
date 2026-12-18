@@ -124,6 +124,10 @@ differently from the plan, or still need doing:
   get to the desktop.
 
 ### Public repo, private machines (decided 2026-12-17)
+- **done** (2026-12-18): the repo is public (history scanned first: only
+  the noreply address; the one leftover is an old SSH public key, harmless).
+  Not recreated, so GitHub may still serve pre-rewrite commits to anyone
+  who has their exact ids.
 - **decided**: the repo goes public; what identifies my devices stays on
   them. Settings fall in four kinds:
   - shared (the repo): apps, bindings, Hyprland, the bar, themes;
