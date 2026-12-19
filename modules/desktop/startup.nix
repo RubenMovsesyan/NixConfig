@@ -5,11 +5,20 @@
 #   Plymouth       the boot splash: blurred wallpaper + loading lines
 #                  (home/config/quickshell/startup/lines.txt), instead of
 #                  scrolling boot text
-#   greetd         the login screen: Hyprland running a small Quickshell
-#                  greeter (./greeter/) that looks like the lock screen
-#   after login    Hyprland starts the desktop; Quickshell covers it with the
-#                  blurred wallpaper and the same lines, then fades to the
-#                  desktop (home/config/quickshell/startup/)
+#   greetd         at boot: starts the user's desktop straight away (no
+#                  second compositor, so no black gap), and Quickshell locks
+#                  it at once with the login screen; the password unlocks it
+#                  (and the keyring) and it fades to the desktop
+#                  (home/config/quickshell/startup/StartupCover.qml)
+#   after logout   greetd's login screen: Hyprland running a small Quickshell
+#                  greeter (./greeter/) that looks the same; after login a
+#                  cover with the loading lines fades to the desktop
+#
+# Seamless: Plymouth stops drawing but leaves its last picture on screen
+# ("deactivate") when greetd starts; Hyprland takes the screen over from
+# there and starts swaybg with the blurred picture first thing; Plymouth
+# quits ("--retain-splash": without clearing the screen) a few seconds
+# later.
 #
 # The lock screen (hyprlock) uses the same blurred picture: my.wallpaperBlurred.
 { config, lib, pkgs, ... }:
@@ -26,6 +35,14 @@ let
   blurred = ext: pkgs.runCommand "wallpaper-blurred.${ext}"
     { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
     magick ${theme.wallpaper} -resize '1600x1600>' -blur 0x18 -modulate 60 ${ext}:$out
+  '';
+
+  # Its average colour, "rrggbb", in a file: what Hyprland shows for the
+  # moment before anything draws (read by the Lua config when Hyprland
+  # starts, so nothing here has to read a built file). %[hex:...] gives
+  # RRGGBB plus maybe alpha; cut keeps 6 characters.
+  blurredColor = pkgs.runCommand "wallpaper-blurred-color" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
+    magick ${blurred "png"} -resize '1x1!' -format '%[hex:p{0,0}]' info: | cut -c1-6 > $out
   '';
 
   # The loading lines: lib.splitString cuts the file into lines;
@@ -128,6 +145,11 @@ let
     # Tell systemd's user services which login session this is (the polkit
     # agent, Soteria, needs it to register for this session).
     systemctl --user import-environment XDG_SESSION_ID
+    # The keyring daemon PAM started at login: finish starting it (as GNOME
+    # does). Without this a daemon started without a password (the boot
+    # login) can't unlock or create the login keyring when the lock screen
+    # hands it the password. It prints settings for the shell: not needed.
+    ${pkgs.gnome-keyring}/bin/gnome-keyring-daemon --start --components=pkcs11,secrets > /dev/null
     exec start-hyprland
   '';
   # What greetd runs: the login shell, so ~/.zprofile etc. are read, then
@@ -136,6 +158,14 @@ let
     exec ${pkgs.systemd}/bin/systemd-cat --identifier=desktop \
       ${pkgs.zsh}/bin/zsh -l -c 'exec ${startDesktop}'
   '';
+  # The same, at boot without a password: DESKTOP_STARTUP_LOCK tells
+  # Quickshell (and Hyprland's autostart, in case Quickshell fails) to lock
+  # the desktop before anything else.
+  bootSession = pkgs.writeShellScript "desktop-session-locked" ''
+    export DESKTOP_STARTUP_LOCK=1
+    exec ${session}
+  '';
+  plymouth = "${config.boot.plymouth.package}/bin/plymouth";
   # The greeter's Quickshell config: the QML in ./greeter/ plus what Nix
   # knows (who logs in, colours, font, the picture, the session command).
   greeterConfig = pkgs.runCommand "greeter-quickshell" { } ''
@@ -166,13 +196,15 @@ let
       misc = {
         disable_hyprland_logo = true,
         disable_splash_rendering = true,
-        background_color = "rgb(${c.base00})",
+        background_color = "rgb(${c.base00})",  -- replaced below
         force_default_wallpaper = 0,
         disable_watchdog_warning = true,
       },
       animations = { enabled = false },
       cursor = { inactive_timeout = 3, hide_on_key_press = true },
     })
+    local f = io.open("${blurredColor}", "r")
+    if f then hl.config({ misc = { background_color = "rgb(" .. f:read("l") .. ")" } }); f:close() end
     hl.on("hyprland.start", function()
       hl.exec_cmd("${pkgs.quickshell}/bin/qs -p ${greeterConfig}; ${config.programs.hyprland.package}/bin/hyprctl dispatch 'hl.dsp.exit()'")
     end)
@@ -193,9 +225,16 @@ in
     internal = true;
     description = "The theme's wallpaper, blurred (Limine, splash, greeter, lock screen).";
   };
+  options.my.wallpaperBlurredColor = lib.mkOption {
+    type = lib.types.path;
+    readOnly = true;
+    internal = true;
+    description = "A file with the blurred wallpaper's average colour (rrggbb), for Hyprland's background.";
+  };
 
   config = {
     my.wallpaperBlurred = blurred "jpg";
+    my.wallpaperBlurredColor = blurredColor;
 
     # ---- Limine ----
     # Stylix sets the plain wallpaper; mkForce replaces it.
@@ -216,17 +255,62 @@ in
     boot.kernelParams = [ "quiet" "splash" "loglevel=3" "rd.udev.log_level=3" "udev.log_priority=3"
       "rd.systemd.show_status=auto" "systemd.show_status=auto" ];
 
-    # ---- Login: greetd + the greeter ----
+    # ---- Login: greetd ----
     services.greetd = {
       enable = true;
+      # Once, at boot: the desktop, locked at once by Quickshell. greetd
+      # starts it without asking for a password; the lock asks instead.
+      settings.initial_session = {
+        command = "${bootSession}";
+        inherit user;
+      };
+      # Every time after that (after logging out): the greeter.
       settings.default_session = {
         command = "${greeter}";
         user = "greeter";
       };
+      # Don't wait for Plymouth to quit (that would clear the screen first):
+      # the handover below.
+      greeterManagesPlymouth = true;
+      # greetd puts the screen's terminal in text mode before each session
+      # (for text logins), which shows the empty console for a moment
+      # between the splash and Hyprland. Ours are all graphical: graphics
+      # mode, as other login managers do, so the splash's picture stays
+      # until Hyprland draws. overrideAttrs changes how a package is built;
+      # postPatch runs on the source before building, and substituteInPlace
+      # --replace-fail fails the build if the line is no longer there.
+      package = pkgs.greetd.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace greetd/src/session/worker.rs --replace-fail \
+            'target_term.kd_setmode(terminal::KdMode::Text)?;' \
+            'target_term.kd_setmode(terminal::KdMode::Graphics)?;'
+        '';
+      });
     };
-    # The login password unlocks the keyring (as the console login did);
-    # a fingerprint can't, so the greeter asks for the password.
+    systemd.services.greetd.serviceConfig = {
+      # Plymouth stops drawing and lets go of the screen, its picture still
+      # showing; Hyprland takes over from there. "-": go on if it fails.
+      ExecStartPre = [ "-${plymouth} deactivate" ];
+      # Start right away ("idle", the default, waits for every other start
+      # job, among them plymouth-quit below, which waits for greetd).
+      Type = lib.mkForce "simple";
+    };
+    # Plymouth quits once Hyprland has the screen, leaving it as it is.
+    # ExecStart = [ "" ... ]: the "" clears the unit's own command first.
+    systemd.services.plymouth-quit = {
+      after = [ "greetd.service" ];
+      serviceConfig.ExecStartPre = "${pkgs.coreutils}/bin/sleep 5";
+      serviceConfig.ExecStart = [ "" "-${plymouth} quit --retain-splash" ];
+    };
+
+    # The login password unlocks the keyring: at the greeter (greetd's PAM)
+    # and at the boot lock (Quickshell's, PAM service "desktop-unlock"). A
+    # fingerprint can't, so both ask for the password.
     security.pam.services.greetd.enableGnomeKeyring = true;
     security.pam.services.greetd.fprintAuth = false;
+    security.pam.services.desktop-unlock = {
+      enableGnomeKeyring = true;
+      fprintAuth = false;
+    };
   };
 }

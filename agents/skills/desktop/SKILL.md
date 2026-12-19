@@ -76,11 +76,15 @@ fullscreen,pin,tag,drag}`, `workspace.toggle_special`.
 
 All in `$NIXCONFIG/modules/desktop/startup.nix` (rebuild to change), on
 one picture: the theme's wallpaper blurred at build time.
-- Limine (2 s menu), then a Plymouth splash with loading lines, then
-  greetd's login screen: Hyprland running a Quickshell greeter
-  (`modules/desktop/greeter/shell.qml`). After login, Quickshell's startup
-  cover (`home/config/quickshell/startup/`) fades to the desktop and starts
-  the wallpaper service.
+- Limine (2 s menu), then a Plymouth splash with loading lines, then the
+  desktop itself, started by greetd without a password and locked at once
+  by Quickshell (`home/config/quickshell/startup/StartupCover.qml`, PAM
+  service `desktop-unlock`; key bindings are off until the lock is up,
+  hyprlock if Quickshell fails). Unlocking unlocks the keyring and fades to
+  the desktop. One Hyprland from boot to desktop: no black gaps.
+- After logging out: greetd's login screen, Hyprland running a Quickshell
+  greeter (`modules/desktop/greeter/shell.qml`); after login the startup
+  cover (with the loading lines) fades to the desktop.
 - The loading lines: `home/config/quickshell/startup/lines.txt` (the cover
   reads it live; the splash needs a rebuild).
 - Logs: `journalctl -t greeter` (login screen), `journalctl -t desktop`

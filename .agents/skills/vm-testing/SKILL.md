@@ -22,8 +22,8 @@ way round).
 nix flake check
 nix build .#nixosConfigurations.vm.config.system.build.vm -o /tmp/<scratch>/vmresult
 python3 .agents/skills/vm-testing/vmctl.py start /tmp/<scratch>/vm /tmp/<scratch>/vmresult
-# wait for the login screen (~60 s; `shot` shows it), then:
-python3 .agents/skills/vm-testing/vmctl.py login /tmp/<scratch>/vm   # starts Hyprland
+# wait for the lock screen (~30 s; `shot` shows it), then:
+python3 .agents/skills/vm-testing/vmctl.py login /tmp/<scratch>/vm   # unlocks the desktop
 ```
 
 The disk image (`vm.qcow2`) keeps state between boots; delete it for a
@@ -40,7 +40,8 @@ V=/tmp/<scratch>/vm
 vmctl.py sh   $V 'hyprctl configerrors; systemctl --user --failed'
 vmctl.py sh   $V 'qs ipc call status message 󰄬 hello'
 vmctl.py shot $V /tmp/<scratch>/screen.png      # then look at it
-vmctl.py key  $V meta_l-space                   # Super+Space (Walker)
+vmctl.py key  $V meta_r-ret                     # Super+Enter (right Super:
+                                                # meta_l- combos may not arrive)
 vmctl.py keys $V 'firefox\n'
 vmctl.py stop $V
 ```
@@ -53,6 +54,10 @@ vmctl.py stop $V
   Quickshell won't reload by itself; restart it,
   `vmctl.py sh $V 'qs kill; hyprctl dispatch "hl.dsp.exec_cmd(\"qs\")"'`.
 - Walker toggles: a second Super+Space closes it.
+- QEMU's monitor (`mon.sock`, used by `shot`, `key`, `keys`) takes one
+  client at a time: a script that holds it open (fast screen captures
+  for timing a transition: `screendump` in a loop, ~11 frames/s) must
+  send its keys itself, or they arrive when it lets go.
 - The VM's writable Nix store is lost at each boot but its disk keeps
   Nix's evaluation cache: after a reboot, `nix run nixpkgs#...` can fail
   with `opening file "/nix/store/...drv": No such file`. Clear it:

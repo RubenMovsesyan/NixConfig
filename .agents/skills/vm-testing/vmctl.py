@@ -5,8 +5,9 @@ image, sockets and log live there; any folder, e.g. a scratch one).
 
   vmctl.py start <dir> [<result>]   boot <result>/bin/run-vm-vm (default
                                     ./result) in the background
-  vmctl.py login <dir>              log in at the login screen (types the
-                                    password, test): starts the session
+  vmctl.py login <dir>              type the password (test) at the lock
+                                    (at boot) or the login screen (after
+                                    logging out)
   vmctl.py sh    <dir> '<command>' [timeout]
                                     run a shell command on the serial
                                     console as user (logs in the first

@@ -48,10 +48,11 @@ in
     # small program that just paints a picture on every screen, no GPU
     # needed (hyprpaper, Stylix's choice, crashes without one, as in the VM).
     # A user service, a rebuild with another theme changes its command, so
-    # Home Manager restarts it. Not started with the session: the startup
-    # cover (quickshell/startup/) starts it once the cover is on screen, so
-    # the sharp picture doesn't flash before the cover; Hyprland's autostart
-    # starts it after a few seconds anyway, in case Quickshell doesn't.
+    # Home Manager restarts it. Not started with the session: until then
+    # Hyprland shows the blurred picture (hypr/autostart.lua), and the
+    # startup cover (quickshell/startup/) swaps in this one under itself,
+    # so the sharp picture doesn't flash first; Hyprland's autostart starts
+    # it after 10 s anyway, in case Quickshell doesn't.
     systemd.user.services.wallpaper = {
       Unit = {
         Description = "Wallpaper (swaybg)";

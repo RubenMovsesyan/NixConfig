@@ -65,8 +65,9 @@ home/                        Home Manager (my user). default.nix lists them all.
                              capture/ (screenshot/recording/text menu,
                              thumbnail; the work is done by home/bin/
                              screenshot, record and screen-text),
-                             startup/ (the loading cover after login and
-                             lines.txt, the splash's loading lines)
+                             startup/ (the lock at boot and the loading
+                             cover after login; lines.txt, the splash's
+                             loading lines)
   bin/                       my scripts, linked live into ~/.local/bin
   dotfiles.sh                the `dotfiles` command (edit/save/revert)
 

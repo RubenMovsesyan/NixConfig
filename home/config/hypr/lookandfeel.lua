@@ -14,8 +14,12 @@ end
 -- and disappear at once, in every theme: no slide or fade from Hyprland.
 -- (Animations we want, like the notifications sliding in, are drawn by
 -- Quickshell itself.) Set after the theme, so a theme can't turn them on.
+-- monitorAdded: a screen zooms in when it appears, also at startup, which
+-- would break the boot splash -> desktop handover (modules/desktop/
+-- startup.nix): off too.
 for _, leaf in ipairs({ "layers", "layersIn", "layersOut",
-                        "fadeLayers", "fadeLayersIn", "fadeLayersOut" }) do
+                        "fadeLayers", "fadeLayersIn", "fadeLayersOut",
+                        "monitorAdded" }) do
     hl.animation({ leaf = leaf, enabled = false })
 end
 

@@ -191,9 +191,19 @@ One look from power-on to the desktop: the theme's wallpaper, blurred.
   splines"; one text file, also used by the session loading screen).
 - **decided**: a graphical greeter instead of the text login on tty1:
   greetd running a Quickshell greeter that looks like hyprlock (clock,
-  password field on the blurred wallpaper). Nothing of the session runs
-  before login; the login password unlocks the keyring (greetd's PAM).
-  Password only at the greeter (a fingerprint can't unlock the keyring).
+  password field on the blurred wallpaper). The login password unlocks the
+  keyring (greetd's PAM). Password only (a fingerprint can't unlock the
+  keyring).
+- **decided** (2026-12-18, after trying it: splash -> black -> greeter and
+  greeter -> black -> desktop weren't seamless): one Hyprland from boot.
+  At boot greetd starts the user's desktop without a password and
+  Quickshell locks it at once with the login screen's look (a real
+  Wayland session lock); the password unlocks it and the keyring, and it
+  fades to the desktop. The greeter stays for logins after logging out.
+  Trade-off: the session (autostart, services) starts before the
+  password; key bindings are off until the lock is up, and if Quickshell
+  fails, hyprlock locks after 10 s. With no disk encryption this gives
+  nothing away (physical access is already enough to get in).
 - **decided**: after login, Hyprland starts with Quickshell showing a
   full-screen loading layer (blurred wallpaper + the witty lines) that
   fades out to the sharp wallpaper and the bar once the session is up.
@@ -201,12 +211,34 @@ One look from power-on to the desktop: the theme's wallpaper, blurred.
   joke loading messages; ours are written for this system (Nix jokes).
 - **built**: modules/desktop/startup.nix (picture, Limine, Plymouth theme,
   greetd + its Hyprland), modules/desktop/greeter/shell.qml (the greeter),
-  home/config/quickshell/startup/ (lines.txt, StartupCover.qml). The cover
-  starts the wallpaper service once it's on screen (no sharp flash first).
-  VM-tested: splash, greeter (wrong password, login), cover + fade, lock
-  screen. Limine's look only shows on real hardware (the VM boots its
-  kernel directly). Logs: `journalctl -t greeter`, `journalctl -t desktop`
-  (as root: the session's lines are in the system journal).
+  home/config/quickshell/startup/ (lines.txt, StartupCover.qml: the boot
+  lock and the cover). The cover starts the wallpaper service once it's on
+  screen (no sharp flash first). Logs: `journalctl -t greeter`,
+  `journalctl -t desktop` (as root: the session's lines are in the system
+  journal).
+- **built**, the seamless handover (each piece removed a visible gap,
+  measured in the VM at ~11 frames/s):
+  - Plymouth "deactivate" when greetd starts (stops drawing, picture
+    stays), "quit --retain-splash" 5 s later (plymouth-quit after greetd;
+    greetd Type=simple, as "idle" would wait for it).
+  - greetd patched to put the VT in graphics mode, not text mode, before a
+    session (text mode showed the empty console for ~0.6 s).
+  - Hyprland: background = the blurred picture's average colour (a file
+    made at build time, read by the Lua config), swaybg with the blurred
+    picture as the first thing in autostart, the "monitorAdded" zoom
+    animation off.
+  - The cover fades as one layer (layer.enabled), or the dark background
+    colour shows through halfway.
+  - `gnome-keyring-daemon --start` in start-desktop: the daemon PAM starts
+    without a password (boot login) can't unlock or create the login
+    keyring until it's told to finish starting.
+  - Left: ~0.3 s black while Hyprland sets the screen mode (aquamarine
+    always does a full mode set; in the VM at least), and the greeter ->
+    desktop path after logging out still shows ~0.8 s of console + black
+    (two compositors). VM-tested: the boot, a wrong password, unlocking
+    (keyring unlocked, created when missing), bindings off before the
+    lock, the fade, logout -> greeter -> login. Limine's look and the
+    handover on real hardware (NVIDIA on the laptop) still to check.
 - Not needed now: CPU-optimised kernels (CachyOS). Not in nixpkgs, and may not
   boot on older CPUs; the old laptop's CPU is unknown.
 

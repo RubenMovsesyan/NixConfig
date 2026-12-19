@@ -1,6 +1,6 @@
 # Hyprland's look (gaps, border, rounding, window animations) and the lock
 # screen's colours and font, from the theme.
-{ config, lib, osConfig, ... }:
+{ config, lib, osConfig, pkgs, ... }:
 
 let
   look = osConfig.my.themeSettings.look;
@@ -50,6 +50,17 @@ in
             rounding = ${toString look.rounding},
         },
     })
+    -- What shows for a moment at startup, before anything draws: the
+    -- blurred wallpaper's average colour (a file made at build time,
+    -- modules/desktop/startup.nix), so it's close to the picture.
+    local bg = io.open("${osConfig.my.wallpaperBlurredColor}", "r")
+    if bg then
+        hl.config({ misc = { background_color = "rgb(" .. bg:read("l") .. ")" } })
+        bg:close()
+    end
+    -- The blurred wallpaper, the first thing on screen at startup
+    -- (hypr/autostart.lua), as on the boot splash.
+    startup_wallpaper = "${pkgs.swaybg}/bin/swaybg --image ${osConfig.my.wallpaperBlurred} --mode fill"
   '' + animationStyles.${look.animations};
 
   # The colours and font for the lock screen (home/config/hypr/hyprlock.conf
