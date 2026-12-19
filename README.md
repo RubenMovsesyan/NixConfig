@@ -91,10 +91,12 @@ Secure Boot off).
    boots, the firmware tries other entries first: `sudo efibootmgr` (from
    `nix shell nixpkgs#efibootmgr`) shows them; put Limine's number first
    with `sudo efibootmgr -o <limine>,<the others...>`.
-4. Monitors: every screen gets its best mode and an automatic scale. To set
-   one exactly, add its rule to `~/.config/hypr/monitors.lua` (this machine
-   only, not in the repo), e.g.
-   `hl.monitor({ output = "desc:<from hyprctl monitors>", mode = "preferred", position = "auto", scale = 1.25 })`.
+4. Monitors: every screen gets its best mode and an automatic scale. To
+   change that (resolution, scale, rotation, arrangement), open "Displays"
+   from the launcher or the display popup's "Display settings…" button:
+   Apply, then Keep within 15 s (otherwise it goes back). Kept settings are
+   saved in `~/.local/state/hypr/monitors.lua` (this machine only, never
+   touched by Nix or the repo).
 5. If it has a fingerprint reader: open "Fingerprints" from the launcher
    (Super+Space) and add a finger; then a touch unlocks the lock screen.
 

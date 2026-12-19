@@ -42,7 +42,7 @@ rules; this skill is the short version for working on the running machine.
 | Settings Home Manager has options for (git, foot, starship, ...) | `$NIXCONFIG/home/*.nix` | rebuild |
 | System packages, services, hardware, boot | `$NIXCONFIG/modules/<topic>/` | rebuild |
 | A choice that differs per machine | a `my.*` option + this machine's `/etc/nixos/settings.nix` | rebuild (sudo to edit) |
-| Monitor layout/scale on this machine | `~/.config/hypr/monitors.lua` (not in the repo) | `hyprctl reload` |
+| Monitor layout/scale on this machine | `~/.local/state/hypr/monitors.lua` (the Displays popup writes it; not in the repo) | `hyprctl reload` |
 | Agent skills | `$NIXCONFIG/agents/skills/<name>/` (whole folders linked live) | immediately |
 | Generated facts (this-machine skill) | `home/agents.nix`, `agents/reference.nix` | rebuild |
 

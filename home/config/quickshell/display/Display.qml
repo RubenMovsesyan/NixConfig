@@ -148,6 +148,8 @@ Singleton {
         target: "display"
         function lid(state: string): void { display.lid(state === "closed"); }
         function plan(): string { return display.plan(); }
+        // The Displays popup (resolution, scale, arrangement: Monitors.qml).
+        function settings(): void { Monitors.open = true; }
         // nightlight.sh calls this after switching night light.
         function refresh(): void { display.refreshNightLight(); }
     }

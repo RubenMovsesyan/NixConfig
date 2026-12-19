@@ -38,7 +38,7 @@ Those live on the machine:
 
 - `/etc/nixos/` (hardware-configuration.nix, facter.json, settings.nix
   with hostname and `my.*` answers, e.g. `my.git.email`)
-- `~/.config/hypr/monitors.lua` (monitor rules)
+- `~/.local/state/hypr/monitors.lua` (monitor rules, from the Displays popup)
 - runtime state (WirePlumber, NetworkManager, Quickshell's json files)
 
 Commits use the GitHub noreply address (repo git config). `grep` a diff

@@ -48,6 +48,16 @@ in
   # when there is none, and Nautilus can change it after that. None yet:
   # the home folder's layout is still open (NOTES.md).
 
+  # "Displays" in the launcher: resolution, scale, orientation and the
+  # arrangement of the monitors (quickshell/display/DisplaySettings.qml).
+  xdg.desktopEntries.displays = {
+    name = "Displays";
+    comment = "Monitors: resolution, scale, orientation, arrangement";
+    exec = "qs ipc call display settings";
+    icon = "video-display";
+    categories = [ "Settings" ];
+  };
+
   # "Drives" in the launcher: opens the drives popup (Super+Ctrl+D too).
   # Home Manager writes it as ~/.local/share/applications/drives.desktop.
   xdg.desktopEntries.drives = {

@@ -5,7 +5,8 @@ description: >
   controlling it from commands: a short message in the bar's pill, a pill
   with a button that runs a command, desktop notifications, volume,
   microphone, brightness, do-not-disturb, the notification history, drives,
-  the capture menu, night light, the lid, reloading the theme. Use to tell
+  the capture menu, the Displays popup, night light, the lid, reloading
+  the theme. Use to tell
   the user something finished, to offer them an action, or to script the
   bar; also when changing the bar's QML (~/.config/quickshell).
 ---
@@ -52,6 +53,7 @@ qs ipc call brightness up | down
 qs ipc call notifications toggleDnd | panel | dismissAll
 qs ipc call notifications unread                      # prints a number
 qs ipc call display plan                              # monitors/lid state
+qs ipc call display settings                          # Displays popup (monitors)
 qs ipc call capture menu                              # screenshot/record menu
 qs ipc call drives toggle                             # removable drives panel
 qs ipc call theme reload                              # after a theme change
@@ -65,7 +67,7 @@ Exact volumes and devices: `wpctl status`, `wpctl set-volume @DEFAULT_AUDIO_SINK
 - Files: `shell.qml` (entry), `Theme.qml` (colours/fonts, from the
   theme's `theme.json`; never hard-code colours, use `Theme.*`), `bar/`,
   `ui/` (shared popup + controls), one folder per feature with its state
-  singleton (`Net`, `Bt`, `Audio`, `Power`, `Display`, `Notifs`,
+  singleton (`Net`, `Bt`, `Audio`, `Power`, `Display`, `Monitors`, `Notifs`,
   `Drives`, `Capture`, `Status`).
 - A new IPC function: add it to that feature's `IpcHandler { target: ... }`.
 - Quickshell (started by Hyprland's autostart as `qs`) reloads on save.

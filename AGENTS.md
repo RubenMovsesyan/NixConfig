@@ -49,7 +49,9 @@ home/                        Home Manager (my user). default.nix lists them all.
                              ui/ (shared popup window + controls),
                              network/, bluetooth/, audio/, power/, display/
                              (popup + shared state: Net, Bt, Audio, Power,
-                             Display: screens, night light, the lid), osd/ (volume and
+                             Display: screens, night light, the lid;
+                             Monitors + DisplaySettings: the Displays
+                             popup, resolution/scale/arrangement), osd/ (volume and
                              brightness popup; media keys call `qs ipc`),
                              fingerprint/ (Fingerprints dialog, a normal window;
                              its launcher entry only where there's a reader),
@@ -92,8 +94,8 @@ agents/                      agent skills that come with the system:
   that identifies a device (serials, monitors, addresses, emails) goes in
   the repo.
 - **Runtime state is not configuration.** Monitor layout/scale
-  (`~/.config/hypr/monitors.lua`, machine-local; the repo has only the
-  "best mode, auto scale" fallback), audio devices and volumes
+  (`~/.local/state/hypr/monitors.lua`, written by the Displays popup,
+  machine-local; the repo has only the "best mode, auto scale" fallback), audio devices and volumes
   (WirePlumber), Wi-Fi, Bluetooth, fingerprints and the widgets' own
   settings (Quickshell's json files) stay on the machine.
 - **A choice that differs per machine is a question in `bootstrap.sh`.**

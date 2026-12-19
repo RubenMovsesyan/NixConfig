@@ -1,8 +1,10 @@
 // The display popup, opened by clicking the bar's screen icon (right of the
-// battery). Top to bottom: which screens are on, brightness, night light,
-// the screen's idle times (dim, screen off), and what closing the lid does
-// (with a monitor plugged in, and without one). Monitor arrangement comes
-// later (NOTES.md). The window itself is ui/BarPopup.qml's.
+// battery). Top to bottom: which screens are on (and the "Display
+// settings" button: resolution, scale, arrangement in their own popup,
+// DisplaySettings.qml), brightness, night light, keep awake (the same
+// switch as in the power popup), the screen's idle times (dim, screen off),
+// and what closing the lid does (with a monitor plugged in, and without
+// one). The window itself is ui/BarPopup.qml's.
 
 import QtQuick
 import QtQuick.Layouts
@@ -39,6 +41,10 @@ BarPopup {
                 }
             }
         }
+        PillButton {
+            text: "Display settings…"
+            onClicked: { panel.close(); Monitors.open = true; }
+        }
     }
 
     // -- Brightness (the laptop screen) --
@@ -70,6 +76,20 @@ BarPopup {
             Label { text: "Warmer colours (Super+Ctrl+N)"; opacity: 0.5; font.pixelSize: Theme.fontSize - 2 }
         }
         Toggle { checked: Display.nightLight; onToggled: Display.toggleNightLight() }
+    }
+
+    // -- Keep awake (Power.keepAwake: the power popup's switch too) --
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 8
+        Label { text: "󰅶"; color: Power.keepAwake ? Theme.accent : Theme.foreground; Layout.preferredWidth: 16 }
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
+            Label { text: "Keep awake" }
+            Label { text: "No dimming, screen off or suspend"; opacity: 0.5; font.pixelSize: Theme.fontSize - 2 }
+        }
+        Toggle { checked: Power.keepAwake; onToggled: on => Power.keepAwake = on }
     }
 
     // -- Idle times for the screen --

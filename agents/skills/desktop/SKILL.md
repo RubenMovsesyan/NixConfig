@@ -16,7 +16,7 @@ Hyprland here uses a **Lua** config (Hyprland 0.57+), not
 `$NIXCONFIG/home/config/hypr/`. Edits apply on `hyprctl reload`.
 
 ```
-hyprland.lua      entry: requires the rest, monitor fallback, monitors.lua
+hyprland.lua      entry: requires the rest, monitor fallback, this machine's monitors
 envs.lua input.lua gestures.lua lookandfeel.lua windows.lua workspaces.lua
 autostart.lua     programs started with the session
 bindings/         bind.lua (my.bind), tiling, media, quicklaunch, clipboard, lid
@@ -57,10 +57,17 @@ fullscreen,pin,tag,drag}`, `workspace.toggle_special`.
   `hyprctl binds -j | jq -r '.[] | .modmask, .key'` or grep `bindings/`.
 - **Window rules:** `hl.window_rule({...})` in `windows.lua`.
 - **Monitors:** the repo only has the fallback (best mode, auto scale).
-  This machine's own rules go in `~/.config/hypr/monitors.lua` (not in the
-  repo: monitor names/serials identify devices), e.g.
-  `hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 1.25 })`.
-  `hyprctl monitors -j` gives names and descriptions.
+  This machine's own rules are in `~/.local/state/hypr/monitors.lua`
+  (not in the repo: monitor names/serials identify devices; never touched
+  by Nix), written by the Displays popup (`qs ipc call display settings`,
+  or "Displays" in Walker): resolution, refresh rate, scale, orientation,
+  arrangement, mirroring, VRR, 10-bit. Prefer sending the user there; the
+  popup rewrites the whole file when they press Keep. Editing it by hand
+  works too, e.g.
+  `hl.monitor({ output = "desc:BOE 0x07C9", mode = "1920x1080@60", position = "0x0", scale = 1.25 })`;
+  `hyprctl monitors all -j` gives names and descriptions. Try a rule live
+  with `hyprctl eval 'hl.monitor({...})'`; `hyprctl reload` goes back to
+  the file.
 - After any edit: `hyprctl reload && hyprctl configerrors`.
 - Colours, fonts, gaps and animation style come from the theme (theming
   skill), not from these files.
