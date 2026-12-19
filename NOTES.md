@@ -176,7 +176,29 @@ differently from the plan, or still need doing:
   - Keep `/boot` from filling up: cap the generations listed
     (`boot.loader.limine.maxGenerations`, ~10) and make the EFI partition
     at least 2 GB at install time.
-- **later**: boot splash screen (Plymouth) or plain boot text.
+- **superseded** (2026-12-18, see "Startup experience"): boot splash.
+
+### Startup experience (decided 2026-12-18)
+One look from power-on to the desktop: the theme's wallpaper, blurred.
+- **decided**: a blurred copy of the theme's wallpaper, made at build time
+  (follows the theme), is the background of Limine, the boot splash, the
+  greeter and the lock screen (hyprlock).
+- **decided**: Limine's menu shows for 2 s (other kernels and generations
+  stay one key press away).
+- **decided**: no boot text: a quiet kernel/systemd and a Plymouth splash
+  showing the blurred wallpaper and witty loading lines that change every
+  couple of seconds (our own, in the style of SimCity's "Reticulating
+  splines"; one text file, also used by the session loading screen).
+- **decided**: a graphical greeter instead of the text login on tty1:
+  greetd running a Quickshell greeter that looks like hyprlock (clock,
+  password field on the blurred wallpaper). Nothing of the session runs
+  before login; the login password unlocks the keyring (greetd's PAM).
+  Password only at the greeter (a fingerprint can't unlock the keyring).
+- **decided**: after login, Hyprland starts with Quickshell showing a
+  full-screen loading layer (blurred wallpaper + the witty lines) that
+  fades out to the sharp wallpaper and the bar once the session is up.
+- Inspiration for the lines: SimCity 2000's loading messages and lists of
+  joke loading messages; ours are written for this system (Nix jokes).
 - Not needed now: CPU-optimised kernels (CachyOS). Not in nixpkgs, and may not
   boot on older CPUs; the old laptop's CPU is unknown.
 
