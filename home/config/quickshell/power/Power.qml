@@ -144,34 +144,56 @@ Singleton {
         return p === PowerProfile.PowerSaver ? "Power saver" : p === PowerProfile.Performance ? "Performance" : "Balanced";
     }
 
-    // ---- Automatic power saver ----
+    // ---- Automatic profile ----
     //
-    // Switch to power saver when unplugged and/or below a percentage; back
-    // to the earlier profile when plugged in (only if we switched it).
+    // A profile for each power source (settings.profileBattery,
+    // settings.profileAc: "keep" = don't change, "saver", "balanced",
+    // "performance"), applied at login, when plugged in or unplugged, and
+    // when the setting for the current source changes. Below
+    // settings.saverPercent on battery (if settings.saverBelow), power saver
+    // wins. A profile picked by hand holds until the next plug/unplug.
+    // Laptops only: without a battery nothing changes by itself.
 
-    property bool autoSwitched: false
-    property int profileBefore: PowerProfile.Balanced
-    function autoSaver() {
-        PowerProfiles.profile = PowerProfile.PowerSaver;
+    readonly property var autoOptions: [
+        { value: "keep", text: "Don't change" },
+        { value: "saver", text: "Saver" },
+        { value: "balanced", text: "Balanced" },
+        { value: "performance", text: "Performance" },
+    ].filter(o => o.value !== "performance" || hasPerformance)
+    // What the setting for the current source asks for (-1: nothing).
+    function autoProfile() {
+        if (!hasBattery) return -1;
+        if (unplugged && settings.saverBelow && percent <= settings.saverPercent) return PowerProfile.PowerSaver;
+        switch (unplugged ? settings.profileBattery : settings.profileAc) {
+        case "saver": return PowerProfile.PowerSaver;
+        case "balanced": return PowerProfile.Balanced;
+        case "performance": return hasPerformance ? PowerProfile.Performance : PowerProfile.Balanced;
+        default: return -1;
+        }
+    }
+    property bool autoSwitched: false        // the current profile was set by this
+    function checkAuto() {
+        if (!ready) return;
+        const p = autoProfile();
+        if (p < 0) return;
+        if (profile !== p) PowerProfiles.profile = p;
         autoSwitched = true;
     }
-    function checkAuto() {
-        if (!hasBattery || !ready) return;
-        const want = unplugged && (settings.saverOnBattery || (settings.saverBelow && percent <= settings.saverPercent));
-        if (want && profile !== PowerProfile.PowerSaver && !autoSwitched) {
-            profileBefore = profile;
-            autoSaver();
-        } else if (!unplugged && autoSwitched) {
-            PowerProfiles.profile = profileBefore;
-            autoSwitched = false;
-        }
+    // Crossing below the "low" percentage on battery: saver, once.
+    property bool wasLow: false
+    function checkLowSaver() {
+        const low = hasBattery && unplugged && settings.saverBelow && percent <= settings.saverPercent;
+        if (low && !wasLow) checkAuto();
+        wasLow = low;
     }
     onUnpluggedChanged: {
         checkAuto();
+        wasLow = false;
+        checkLowSaver();
         checkLow();
         if (!unplugged) criticalTimer.stop();    // plugged in: no critical action
     }
-    onPercentChanged: { checkAuto(); checkLow(); checkFullOnce(); }
+    onPercentChanged: { checkLowSaver(); checkLow(); checkFullOnce(); }
 
     // ---- Low battery notifications (20%, 10%) ----
 
@@ -225,7 +247,7 @@ Singleton {
 
     // Not for the first moments after login, while values settle.
     property bool ready: false
-    Timer { interval: 5000; running: true; onTriggered: { power.ready = true; power.checkAuto(); power.checkLow(); power.applyLimit(); } }
+    Timer { interval: 5000; running: true; onTriggered: { power.ready = true; power.checkAuto(); power.checkLowSaver(); power.checkLow(); power.applyLimit(); } }
 
     // ---- Charge limit ----
     //
@@ -452,12 +474,14 @@ Singleton {
             id: store
             property int limit: -1               // chosen charge limit, -1 = not chosen yet
             property bool fullOnce: false
-            property bool saverOnBattery: false
+            property string profileBattery: "balanced"
+            property string profileAc: "performance"
             property bool saverBelow: true
             property int saverPercent: 20
-            onSaverOnBatteryChanged: power.checkAuto()
-            onSaverBelowChanged: power.checkAuto()
-            onSaverPercentChanged: power.checkAuto()
+            onProfileBatteryChanged: if (power.unplugged) power.checkAuto()
+            onProfileAcChanged: if (!power.unplugged) power.checkAuto()
+            onSaverBelowChanged: { power.wasLow = false; power.checkLowSaver(); }
+            onSaverPercentChanged: { power.wasLow = false; power.checkLowSaver(); }
             property int dimBattery: 120
             property int lockBattery: 300
             property int screenOffBattery: 300

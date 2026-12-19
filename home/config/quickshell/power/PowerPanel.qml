@@ -2,8 +2,8 @@
 // The window itself, placement and closing are ui/BarPopup.qml's.
 //
 // Top to bottom: status, power profile, battery (graph, details, charge
-// limit, what happens at 5%), keyboard light, keep awake, automatic power
-// saver, idle times (lock, suspend), other devices' batteries, session
+// limit, what happens at 5%), keyboard light, keep awake, automatic
+// profile (one on battery, one plugged in; saver when low), idle times (lock, suspend), other devices' batteries, session
 // buttons. On a machine without a battery the battery parts are hidden.
 // Screen things (brightness, dim, screen off, the lid) are in the display
 // popup (display/DisplayPanel.qml).
@@ -146,7 +146,10 @@ BarPopup {
     Label {
         visible: Power.degradation !== "" || Power.autoSwitched
         Layout.fillWidth: true
-        text: Power.degradation !== "" ? Power.degradation : "Switched to power saver automatically"
+        text: Power.degradation !== "" ? Power.degradation
+            : "Set automatically (" + (Power.unplugged ? "on battery" : "plugged in") + "); a click here holds until plugged in or out"
+        wrapMode: Text.Wrap
+        font.pixelSize: Power.degradation !== "" ? Theme.fontSize : Theme.fontSize - 2
         color: Power.degradation !== "" ? Theme.warm : Theme.foreground
         opacity: Power.degradation !== "" ? 1 : 0.6
     }
@@ -247,18 +250,27 @@ BarPopup {
         Toggle { checked: Power.keepAwake; onToggled: on => Power.keepAwake = on }
     }
 
-    // -- Automatic power saver --
-    Heading { visible: Power.hasBattery; text: "Power saver" }
-    RowLayout {
+    // -- Automatic profile (laptops) --
+    Heading { visible: Power.hasBattery; text: "Automatic profile" }
+    IdleHeader { visible: Power.hasBattery; buttonWidth: 110 }
+    Choice {
         visible: Power.hasBattery
-        Layout.fillWidth: true
-        Label { text: "When unplugged"; opacity: 0.8; Layout.fillWidth: true }
-        Toggle { checked: Power.settings.saverOnBattery; onToggled: on => Power.settings.saverOnBattery = on }
+        popup: panel
+        label: "Profile"
+        buttonWidth: 110
+        options: Power.autoOptions
+        // Without a Performance profile it means Balanced: show that.
+        slots: [Power.settings.profileBattery, Power.settings.profileAc]
+            .map(v => v === "performance" && !Power.hasPerformance ? "balanced" : v)
+        onPicked: (slot, value) => {
+            if (slot === 0) Power.settings.profileBattery = value;
+            else Power.settings.profileAc = value;
+        }
     }
     RowLayout {
         visible: Power.hasBattery
         Layout.fillWidth: true
-        Label { text: "When low"; opacity: 0.8; Layout.fillWidth: true }
+        Label { text: "Power saver when low"; opacity: 0.8; Layout.fillWidth: true }
         Toggle { checked: Power.settings.saverBelow; onToggled: on => Power.settings.saverBelow = on }
     }
     Choice {
@@ -272,7 +284,8 @@ BarPopup {
     Label {
         visible: Power.hasBattery
         Layout.fillWidth: true
-        text: "Back to the earlier profile when plugged in."
+        text: "Applied when plugged in or out; low battery wins over the battery choice."
+        wrapMode: Text.Wrap
         opacity: 0.5
         font.pixelSize: Theme.fontSize - 2
     }

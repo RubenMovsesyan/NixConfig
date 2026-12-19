@@ -491,8 +491,12 @@ desktop) for a popup. `home/config/quickshell/power/`.
   brightness and keyboard backlight; (7) keep awake; (8) idle settings
   (dim, lock, screen off, suspend; separate on battery / plugged in);
   (9) session buttons: lock, suspend, hibernate, log out, restart, shut
-  down (confirm the last three); (10) automatic power saver on battery /
-  below a %; (11) low-battery notifications at 20% and 10%; (12) battery
+  down (confirm the last three); (10) automatic profile: one for on
+  battery, one for plugged in (built 2026-12-18: defaults Balanced /
+  Performance, or "Don't change"; Performance falls back to Balanced where
+  there is none), applied at login and when plugged in or out; power saver
+  below a % wins on battery; a profile clicked by hand holds until the
+  next plug/unplug; (11) low-battery notifications at 20% and 10%; (12) battery
   graph (UPower's own history); (13) other devices' batteries.
 - **decided**:
   - desktop: a power icon instead, same popup without the battery parts.
