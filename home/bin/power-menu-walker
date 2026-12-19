@@ -1,8 +1,12 @@
 #!/usr/bin/env zsh
 [[ "$OSTYPE" == darwin* ]] && { echo "power-menu-walker: not supported on macOS" >&2; exit 1; }
 
+# A small box (the theme's layout centres it on the screen): four short
+# words don't need the launcher's full size. --minwidth/--maxwidth set the
+# list's width (the theme's minimum is 500 px), --height the whole box, in
+# pixels (walker: "don't use the shorthand" -h for this one).
 SELECTION=$(printf '%s\n' "Lock" "Shutdown" "Restart" "Logout" \
-    | walker --dmenu -p "Power" -e)
+    | walker --dmenu -p "Power" -e --minwidth 240 --maxwidth 240 --height 220)
 
 [[ -z "$SELECTION" ]] && exit 0
 

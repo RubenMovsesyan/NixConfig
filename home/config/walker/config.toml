@@ -51,9 +51,14 @@ dmenu = [
   { action = "select", default = true, bind = "Return" },
 ]
 
+# "copy" runs elephant's clipboard command, which here also pastes
+# (home/config/elephant/clipboard.toml).
 clipboard = [
-  { action = "copy", default = true, bind = "Return", after = "Close" },
-  { action = "remove", bind = "ctrl d" },
+  { action = "copy", label = "paste", default = true, bind = "Return", after = "Close" },
+  { action = "remove", bind = "ctrl d", after = "SimpleDelete" },
+  { action = "remove_all", label = "clear", bind = "ctrl shift d", after = "AsyncClearReload" },
+  { action = "unpin", bind = "ctrl p", after = "AsyncClearReload" },
+  { action = "pin", bind = "ctrl p", after = "AsyncClearReload" },
 ]
 
 symbols = [

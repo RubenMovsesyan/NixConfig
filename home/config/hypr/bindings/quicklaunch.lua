@@ -13,8 +13,9 @@ my.bind("SUPER + Escape", "System: Power menu",       hl.dsp.exec_cmd("power-men
 my.bind("SUPER + SHIFT + F", "Apps: Files",    hl.dsp.exec_cmd("nautilus --new-window")) -- file manager
 my.bind("SUPER + CTRL + D", "System: Drives",     hl.dsp.exec_cmd("qs ipc call drives toggle")) -- drives popup
 my.bind("SUPER + CTRL + L", "System: Lock",     hl.dsp.exec_cmd("loginctl lock-session"),                      {}) -- lock (hyprlock, via hypridle)
--- Clipboard history (walker's clipboard provider; elephant records it)
-my.bind("SUPER + CTRL + V", "Clipboard: History",     hl.dsp.exec_cmd("walker -m clipboard"))
+-- Clipboard history (walker's clipboard provider; elephant records it).
+-- Enter pastes the item into the window you were in (home/bin/clipboard-paste).
+my.bind("SUPER + SHIFT + V", "Clipboard: History (Enter pastes)", hl.dsp.exec_cmd("walker -m clipboard"))
 my.bind("SUPER + CTRL + P", "Capture: Screenshot (drag a region or click a window)",     hl.dsp.exec_cmd("screenshot smart"))          -- drag a region or click a window
 my.bind("SUPER + CTRL + R", "Capture: Record / stop recording",     hl.dsp.exec_cmd("record toggle"))             -- record a region or window / stop
 my.bind("SUPER + CTRL + T", "Capture: Text or QR code from the screen (copies it)", hl.dsp.exec_cmd("screen-text"))

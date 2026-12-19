@@ -1,0 +1,6 @@
+# Elephant's clipboard history (Super+Shift+V opens it in Walker).
+# Picking an item runs `command` with the item on stdin: our script puts it
+# on the clipboard and pastes it into the window you were in.
+# Options: elephant's internal/providers/clipboard (types.go, Config).
+command = "$HOME/.local/bin/clipboard-paste"
+max_items = 100

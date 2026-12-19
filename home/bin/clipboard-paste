@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Paste an item from the clipboard history (Super+Shift+V, Walker's
+# clipboard menu). Elephant, which keeps the history, runs this with the
+# item on stdin when one is picked (home/config/elephant/clipboard.toml),
+# and adds `-t text/uri-list` for copied files.
+#
+# 1. Put the item on the clipboard (wl-copy stays in the background to
+#    serve it, so it's still there to paste again later).
+# 2. Wait for Walker to close and the window from before to get its focus
+#    back, then press Shift+Insert in it: "paste" in GTK, Qt, browsers and
+#    foot (home/desktop.nix), the same key Super+V sends.
+wl-copy "$@" || exit 1
+sleep 0.25
+wtype -M shift -k Insert -m shift

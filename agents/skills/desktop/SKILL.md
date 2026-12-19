@@ -111,7 +111,13 @@ user asks for that, not to look at the screen yourself.
 To see the screen without the user: `grim /tmp/shot.png` (whole screen) or
 `grim -g "$(hyprctl activewindow -j | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')" out.png`.
 
-Clipboard: `wl-copy`, `wl-paste`; history is Walker's (Super+Ctrl+V).
+Clipboard: `wl-copy`, `wl-paste`; history is Walker's clipboard menu
+(Super+Shift+V; elephant records it). Enter there pastes the item into the
+window you were in: elephant's `command` (`home/config/elephant/clipboard.toml`)
+is `clipboard-paste`, which runs `wl-copy` then sends Shift+Insert with
+`wtype`. Ctrl+D removes an item, Ctrl+P pins it. Launcher entries are
+hidden with `xdg.desktopEntries.<same name> = { noDisplay = true; }`
+(`home/desktop.nix`: btop, foot's client/server).
 
 Walker (launcher, Super+Space) runs as a user service: `systemctl --user
 restart walker` after changing `~/.config/walker/`.

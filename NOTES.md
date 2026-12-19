@@ -81,8 +81,12 @@ differently from the plan, or still need doing:
   types emojis), libqalculate (walker calculator), psmisc (nightlight),
   chromium + file (webapp-create), ffmpeg/imagemagick/parted (zsh fns),
   yazi previews (ffmpegthumbnailer, poppler, 7-Zip, mediainfo, exiftool).
-  Clipboard history: walker's clipboard provider on Super+Ctrl+V (cliphist
-  stays installed, unused). Cursor: Adwaita instead of Hyprland's default.
+  Clipboard history: walker's clipboard provider on Super+Shift+V; Enter
+  pastes the item into the window you were in (home/bin/clipboard-paste,
+  elephant's clipboard command; built 2026-12-18) (cliphist stays
+  installed, unused). Walker hides btop and foot's client/server entries;
+  the power menu is a small centred box. foot: Shift+Insert / Ctrl+Insert
+  are the clipboard, like every other app (Super+V / Super+C send them). Cursor: Adwaita instead of Hyprland's default.
   Lock screen: hyprlock (see "Lock screen" under Desktop). Idle is
   Quickshell's (see Power widget); hypridle only locks before sleep.
 - **decided** (2026-12-15): direnv is silent; our own one-line message

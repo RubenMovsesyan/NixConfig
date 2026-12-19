@@ -48,6 +48,15 @@ in
   # when there is none, and Nautilus can change it after that. None yet:
   # the home folder's layout is still open (NOTES.md).
 
+  # Launcher entries we don't want in Walker. A .desktop file in
+  # ~/.local/share/applications with the same name as a package's wins over
+  # it, and noDisplay (NoDisplay=true) keeps it out of menus; the programs
+  # themselves still work from a terminal. foot's client/server entries are
+  # for running foot as a daemon, which we don't; btop is a terminal tool.
+  xdg.desktopEntries.btop = { name = "btop++"; noDisplay = true; };
+  xdg.desktopEntries.footclient = { name = "Foot Client"; noDisplay = true; };
+  xdg.desktopEntries.foot-server = { name = "Foot Server"; noDisplay = true; };
+
   # "Displays" in the launcher: resolution, scale, orientation and the
   # arrangement of the monitors (quickshell/display/DisplaySettings.qml).
   xdg.desktopEntries.displays = {
@@ -137,6 +146,16 @@ in
     settings = {
       main.pad = "8x8";
       mouse.hide-when-typing = "yes";
+      # The clipboard keys every other app has, which Super+C / Super+V and
+      # the clipboard history send (home/config/hypr/bindings/clipboard.lua):
+      # Ctrl+Insert copies, Shift+Insert pastes the clipboard. foot's own
+      # Shift+Insert pasted the selection instead (it's still on the middle
+      # mouse button).
+      key-bindings = {
+        clipboard-copy = "Control+Shift+c XF86Copy Control+Insert";
+        clipboard-paste = "Control+Shift+v XF86Paste Shift+Insert";
+        primary-paste = "none";
+      };
     };
   };
   # The mouse cursor comes from the theme too (themes/defaults.nix): Stylix
