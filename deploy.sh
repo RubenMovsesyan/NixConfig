@@ -11,8 +11,9 @@
 #
 # Steps:
 #   1. fetch the machine's own files from its /etc/nixos (hardware,
-#      hardware report, settings: they are not in the repo) into a
-#      temporary folder here
+#      hardware report, settings, local/: they are not in the repo) into a
+#      temporary folder here, after committing what changed in its local/
+#      (home/bin/nixos-local)
 #   2. build .#machine from this repo with that folder (flake.nix,
 #      inputs.machine)
 #   3. copy it (and everything it needs) into the machine's /nix/store;
@@ -37,9 +38,13 @@ cd "$(dirname "$0")"
 echo "==> Fetching $addr:/etc/nixos"
 machine=$(mktemp -d)
 trap 'rm -rf "$machine"' EXIT
-# Whichever of the three it has (tar fails on a missing file, so `ls`
-# picks the ones that exist).
-ssh "$addr" 'cd /etc/nixos && tar cf - $(ls hardware-configuration.nix facter.json settings.nix 2>/dev/null)' |
+# Its local/ settings repo first: commit what changed there ("|| true": a
+# machine whose checkout doesn't have the script yet).
+# (In single quotes, so $(hostname) and $(date) run there.)
+ssh "$addr" '~/.local/bin/nixos-local commit "$(hostname): deploy '"$action"', $(date "+%Y-%m-%d %H:%M")" 2>/dev/null || true'
+# Whichever of these it has (tar fails on a missing file, so `ls` picks
+# the ones that exist); local/ without its git history.
+ssh "$addr" 'cd /etc/nixos && tar cf - --exclude=.git $(ls -d hardware-configuration.nix facter.json settings.nix local 2>/dev/null)' |
   tar xf - -C "$machine"
 host=$(sed -n 's/.*networking.hostName = "\(.*\)";.*/\1/p' "$machine/settings.nix" 2>/dev/null || true)
 host=${host:-$addr}

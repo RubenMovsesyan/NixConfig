@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Rebuild this machine: the shared config (this repo's checkout as it is,
 # uncommitted changes included) + this machine's own files in /etc/nixos
-# (hardware, hardware report, settings: not in the repo).
+# (hardware, hardware report, settings, local/: not in the repo).
 #
 #   rebuild [switch|boot|test|dry-build] [more nixos-rebuild options]
 #
@@ -16,6 +16,10 @@ set -euo pipefail
 repo=${NIXCONFIG:-$HOME/.local/share/nixconfig}
 action=${1:-switch}
 [ $# -gt 0 ] && shift
+
+# This machine's own settings (/etc/nixos/local, a git repo of its own):
+# commit what changed, so each build has its snapshot there.
+nixos-local commit "$(hostname): rebuild $action, $(date '+%Y-%m-%d %H:%M')" || true
 
 # .#machine builds whichever machine's folder it's given: --override-input
 # swaps the repo's empty stand-in (machine/) for /etc/nixos (flake.nix,

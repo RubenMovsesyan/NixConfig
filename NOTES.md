@@ -260,8 +260,19 @@ One look from power-on to the desktop: the theme's wallpaper, blurred.
   package, not globally (global `cudaSupport` rebuilds a huge number of
   packages). Use the community CUDA binary cache so those don't compile
   locally. The CUDA toolkit (nvcc) belongs in project environments.
-- **later** (desktop): it has an AMD iGPU too; tell Hyprland which GPU drives
-  the monitors.
+- **built** (2026-12-18): which GPU draws, decided at login for both
+  Hyprlands (modules/desktop/startup.nix, gpuEnv): the cards with a screen
+  connected first in AQ_DRM_DEVICES (Hyprland's default is card0, on the
+  desktop the CPU's Radeon 610M while the screen is on the RTX 4080
+  SUPER), only when there's more than one card. When the first card is
+  NVIDIA (or the only one), LIBVA_DRIVER_NAME=nvidia, NVD_BACKEND=direct,
+  __GLX_VENDOR_LIBRARY_NAME=nvidia (wrong on a laptop where NVIDIA only
+  helps out, so not then). Checked on the desktop: card1 (NVIDIA) first.
+- **built** (2026-12-18): `hardware.nvidia.powerManagement.enable` (video
+  memory saved over suspend: no garbled windows on waking) and
+  nvidia-vaapi-driver (video decoding on the card).
+- **later**: project templates with the CUDA toolkit and the Vulkan SDK
+  (headers, validation layers, shader compiler); not wanted yet.
 
 ### Laptop
 - **decided**: automatic on anything with a battery, no detection needed at
@@ -1161,6 +1172,35 @@ replaces:
   one shared by several projects.
 - **open**: project services (databases etc.) without Docker, e.g. devenv.
 - **open**: secrets for projects (a git-ignored `.env` loaded by direnv?).
+
+## Machine-local settings (built 2026-12-18)
+What only one machine needs (its extra drives, a NAS, a service, a
+package, a hardware quirk, turning a shared default off) without putting
+it in the public repo or in bootstrap's settings.nix.
+- **decided**: `/etc/nixos/local/*.nix` (NixOS modules) and
+  `/etc/nixos/local/home/*.nix` (Home Manager, main user): every .nix file
+  there is read at each build (flake.nix, mkHost), sorted, hidden ones
+  skipped. A subfolder rather than all of /etc/nixos: tools write the rest
+  (bootstrap rewrites settings.nix, the installer leaves its own
+  configuration.nix there, which must not be read).
+- **decided**: the folder belongs to the main user (systemd-tmpfiles, at
+  boot and every switch): edit and commit without sudo; applying still
+  needs sudo. No more power than the user's own repo checkout already has.
+- **decided**: it's a git repo of its own, never pushed; `rebuild` (and
+  `deploy.sh` on the target) commits whatever changed first, so every
+  build has its snapshot (`home/bin/nixos-local commit|log|path`).
+- **decided**: `~/.nixos-local` links to it (hidden, home/folders.nix).
+- **decided**: secrets never in there (each build copies /etc/nixos into
+  the world-readable Nix store): `/var/lib/secrets/` (root only, made by
+  tmpfiles), settings point at files there.
+- **built**: modules/system/machine-local.nix, flake.nix, home/bin/
+  nixos-local, rebuild, deploy.sh (also fetches local/, without .git), the
+  machine-local skill, the this-machine skill lists the files. Tested: a
+  fake machine folder (drive, mkForce override, my.* override, Home
+  Manager file; hidden and non-.nix files skipped), and in the VM (owner,
+  link, first commit makes the repo).
+- **next on the desktop** (after installing): `local/drives.nix` with the
+  two external SSDs (by UUID, nofail, 10 s timeouts, as in the old fstab).
 
 ## Any user, not just mine (decided 2026-12-18)
 - **decided**: this is an OS config, not one person's: the main user's name

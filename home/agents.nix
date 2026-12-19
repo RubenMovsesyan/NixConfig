@@ -116,6 +116,13 @@ let
         Shell variables: `$XDG_DOCUMENTS_DIR`, `$XDG_DOWNLOAD_DIR`,
         `$XDG_PICTURES_DIR`, `$XDG_VIDEOS_DIR`, `$XDG_PROJECTS_DIR`,
         `$XDG_SCRATCH_DIR`, `$XDG_GAMES_DIR`.
+
+        ## This machine's own settings
+
+        In `/etc/nixos/local` (`~/.nixos-local`; how: the machine-local
+        skill). Its files at the last rebuild:
+        ${if osConfig.my.machineLocal.files == [ ] then "none yet."
+          else lib.concatMapStrings (f: "\n- `${f}`") osConfig.my.machineLocal.files}
       '';
     }
     {
@@ -123,8 +130,9 @@ let
       path = pkgs.writeText "options.md" ''
         # The my.* options (generated at the last rebuild)
 
-        Set them for this machine in /etc/nixos/settings.nix (sudo: ask the
-        user), or change their defaults in the file that declares them.
+        Set them for this machine in a file in /etc/nixos/local (the
+        machine-local skill; /etc/nixos/settings.nix holds bootstrap's
+        answers), or change their defaults in the file that declares them.
         **here** is the value on this machine.
 
         ## System (NixOS)

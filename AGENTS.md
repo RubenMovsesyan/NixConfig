@@ -20,7 +20,8 @@ modules/                     NixOS (system-wide). default.nix lists them all.
   system/                    nix, locale, users, home-manager, hardware,
                              disks-by-label (disks when a machine has no
                              installer hardware file),
-                             kernel (+ Limine), nvidia, laptop, peripherals,
+                             kernel (+ Limine), nvidia, machine-local
+                             (/etc/nixos/local), laptop, peripherals,
                              networking, security, agents (the my.* options
                              written out for the skills)
   desktop/                   Hyprland, portals, audio, fonts, everyday apps,
@@ -93,7 +94,10 @@ agents/                      agent skills that come with the system:
   which stay on the machine in `/etc/nixos` and are **never in this repo**
   (it's public): the installer's `hardware-configuration.nix`, the facter
   report and `settings.nix` (hostname + `my.*` answers to `bootstrap.sh`'s
-  questions). A machine builds as `.#machine` with
+  questions), and `local/` (the user's own settings for that machine:
+  every `local/*.nix` and `local/home/*.nix` is read; owned by the user,
+  its own git repo committed by `rebuild`; `~/.nixos-local`; the
+  machine-local skill). A machine builds as `.#machine` with
   `--override-input machine path:/etc/nixos` (`home/bin/rebuild`;
   `deploy.sh` fetches the folder over SSH first); `vm` needs none. Nothing
   that identifies a device (serials, monitors, addresses, emails) goes in

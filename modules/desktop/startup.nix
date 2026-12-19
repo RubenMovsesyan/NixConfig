@@ -138,6 +138,40 @@ let
     cp "$(find ${font.package} -name '*-Regular.ttf' | sort | head -1)" $out
   '';
 
+  # ---- Which graphics card draws (read by both Hyprlands below) ----
+  # Hyprland draws with the first card in AQ_DRM_DEVICES, or else card0,
+  # whichever that is. On a desktop with an NVIDIA card and a CPU with its
+  # own graphics, card0 can be the CPU's chip while the screens are on the
+  # NVIDIA card: everything (games too) would be drawn by the small chip
+  # and copied over. So, at login: the cards with a screen connected first,
+  # then the others (a screen plugged in there later still works). On a
+  # laptop that puts the built-in screen's chip first, as it should be.
+  # If the first card is NVIDIA, its settings for video decoding and GL
+  # (as Hyprland's NVIDIA page advises), which would be wrong on a laptop
+  # where NVIDIA only helps out. Sourced (`.`) so the exports stay.
+  gpuEnv = pkgs.writeText "gpu-env.sh" ''
+    first=""; rest=""; n=0
+    for card in /sys/class/drm/card[0-9]*; do
+      case $card in *-*) continue ;; esac     # card1-DP-3: a connector
+      n=$((n + 1))
+      dev=/dev/dri/''${card##*/}
+      if cat "$card"-*/status 2>/dev/null | grep -qx connected; then
+        first=$first''${first:+:}$dev
+      else
+        rest=$rest''${rest:+:}$dev
+      fi
+    done
+    if [ "$n" -gt 1 ] && [ -n "$first" ]; then
+      export AQ_DRM_DEVICES=$first''${rest:+:$rest}
+      main=''${first%%:*}                     # /dev/dri/card1
+      if [ "$(cat /sys/class/drm/''${main##*/}/device/vendor)" = 0x10de ]; then
+        export LIBVA_DRIVER_NAME=nvidia NVD_BACKEND=direct __GLX_VENDOR_LIBRARY_NAME=nvidia
+      fi
+    elif [ "$n" = 1 ] && [ -e /proc/driver/nvidia/version ]; then
+      export LIBVA_DRIVER_NAME=nvidia NVD_BACKEND=direct __GLX_VENDOR_LIBRARY_NAME=nvidia
+    fi
+  '';
+
   # ---- Greeter ----
   user = config.my.user.name;
   # What the greeter starts after a good password (through `session` below).
@@ -145,6 +179,10 @@ let
     # Tell systemd's user services which login session this is (the polkit
     # agent, Soteria, needs it to register for this session).
     systemctl --user import-environment XDG_SESSION_ID
+    # Which graphics card draws (gpuEnv above); services get the NVIDIA
+    # settings too.
+    . ${gpuEnv}
+    systemctl --user import-environment AQ_DRM_DEVICES LIBVA_DRIVER_NAME NVD_BACKEND __GLX_VENDOR_LIBRARY_NAME 2> /dev/null || true
     # The keyring daemon PAM started at login: finish starting it (as GNOME
     # does). Without this a daemon started without a password (the boot
     # login) can't unlock or create the login keyring when the lock screen
@@ -212,6 +250,7 @@ let
   greeter = pkgs.writeShellScript "greeter" ''
     # The greeter user has no home: caches and state go in its runtime dir.
     export XDG_CACHE_HOME=$XDG_RUNTIME_DIR/cache XDG_STATE_HOME=$XDG_RUNTIME_DIR/state XDG_DATA_HOME=$XDG_RUNTIME_DIR/data
+    . ${gpuEnv}     # which graphics card draws
     # Hyprland itself, not start-hyprland (its crash recovery ignores
     # --config). Output to the journal (journalctl -t greeter).
     exec ${pkgs.systemd}/bin/systemd-cat --identifier=greeter \

@@ -11,6 +11,7 @@
     ./system/hardware.nix
     ./system/kernel.nix
     ./system/nvidia.nix
+    ./system/machine-local.nix # /etc/nixos/local: the machine's own settings
     ./system/laptop.nix
     ./system/peripherals.nix
     ./system/networking.nix

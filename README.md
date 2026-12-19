@@ -4,8 +4,9 @@ NixOS configuration, as a flake. Every machine runs the same configuration;
 machines differ only by their own files, which stay on the machine in
 `/etc/nixos` and are not in this repo: the installer's
 `hardware-configuration.nix` (disks), a hardware report (`facter.json`) and
-`settings.nix` (hostname and a few `my.*` choices: kernel, theme, git email).
-A machine is built as `.#machine` with that folder
+`settings.nix` (hostname and a few `my.*` choices: kernel, theme, git email)
+and `local/` (anything else only that machine needs, as Nix files: see
+below). A machine is built as `.#machine` with that folder
 (`--override-input machine path:/etc/nixos`; `rebuild` and `deploy.sh` do
 it). `vm` is a test machine, built and booted as a VM. See `AGENTS.md` for
 how the repo is organised and `NOTES.md` for what's planned.
@@ -138,6 +139,16 @@ sudo nixos-rebuild switch --rollback         # back to the previous generation
 
 This machine's own settings (hostname, kernel, theme, git email) are in
 `/etc/nixos/settings.nix`: edit with sudo, then `rebuild`.
+
+Anything else only this machine needs (extra drives, a NAS, a service, a
+package, overriding a shared default) goes in `/etc/nixos/local/` (also
+`~/.nixos-local`): every `*.nix` file there is a NixOS module of this
+machine, every `home/*.nix` a Home Manager one. It's yours (no sudo to
+edit) and a git repo of its own: `rebuild` commits what changed before
+building (`nixos-local log` for the history). Never put secrets there:
+every build copies `/etc/nixos` into the world-readable Nix store; keep
+them in `/var/lib/secrets/` and point to the file. Examples: the
+`machine-local` skill (`agents/skills/machine-local/SKILL.md`).
 
 ## Agent skills
 

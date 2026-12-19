@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# This machine's own settings, /etc/nixos/local (a git repo of its own;
+# modules/system/machine-local.nix, the machine-local skill).
+#
+#   nixos-local commit [message]   make the repo if there's none, then
+#                                  commit whatever changed (rebuild and
+#                                  deploy.sh run this before building)
+#   nixos-local log                the history
+#   nixos-local path               print the folder
+set -euo pipefail
+
+dir=${NIXOS_LOCAL:-/etc/nixos/local}
+git() { command git -C "$dir" "$@"; }
+
+case ${1:-} in
+  commit)
+    shift
+    # The folder is made at boot/switch (systemd-tmpfiles); before the
+    # first switch with it, there's nothing to do.
+    [ -d "$dir" ] && [ -w "$dir" ] || exit 0
+    if [ ! -d "$dir/.git" ]; then
+      git init --quiet --initial-branch=main
+      cat > "$dir/README.md" <<'EOF'
+# This machine's own NixOS settings
+
+Every `*.nix` file here is a NixOS module included in this machine's
+build; every `home/*.nix` file is a Home Manager module for the main user.
+Not in the shared (public) config repo. Apply with `rebuild`, which
+commits what changed here first. No secrets here: they go in
+/var/lib/secrets (root only). How-to: the machine-local skill
+(~/.agents/skills/machine-local/SKILL.md).
+EOF
+    fi
+    # A commit needs a name and email: the user's git settings, or these.
+    git config user.email > /dev/null || git config user.email "$(id -un)@$(hostname)"
+    git config user.name > /dev/null || git config user.name "$(id -un)"
+    git add --all
+    if ! git diff --cached --quiet || ! git rev-parse --verify --quiet HEAD > /dev/null; then
+      git commit --quiet -m "${1:-$(hostname): $(date '+%Y-%m-%d %H:%M')}"
+      echo "nixos-local: committed $(git log -1 --format='%h %s')"
+    fi
+    ;;
+  log) git log --stat ;;
+  path) echo "$dir" ;;
+  *) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac

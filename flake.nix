@@ -110,6 +110,10 @@
       #   settings.nix                its own choices: hostname, `my.*`
       #                               (bootstrap.sh writes it), e.g.
       #     { networking.hostName = "rmlaptop"; my.kernel.default = "zen"; }
+      #   local/*.nix                 the user's own settings for this
+      #   local/home/*.nix            machine: system, and Home Manager for
+      #                               the main user. Every .nix file there
+      #                               counts (modules/system/machine-local.nix)
       # A module can be a file holding just an attribute set like that.
       mkHost = { hostName ? null, machine ? null }:
         let
@@ -119,6 +123,21 @@
             (machine != null && builtins.pathExists (machine + "/${name}"))
             (machine + "/${name}");
           installerHardware = file "hardware-configuration.nix";
+
+          # Every .nix file in one of the machine's folders, sorted by name,
+          # or [ ] if there's no such folder. builtins.readDir gives
+          # { "<name>" = "regular" | "directory" | ...; }; lib.filterAttrs
+          # keeps the regular files ending in .nix (not hidden ones, like an
+          # editor's temporary files).
+          nixFiles = dir:
+            let path = machine + "/${dir}"; in
+            if machine == null || !builtins.pathExists path then [ ]
+            else map (name: path + "/${name}") (lib.sort lib.lessThan (lib.attrNames
+              (lib.filterAttrs
+                (name: kind: kind == "regular" && lib.hasSuffix ".nix" name && !lib.hasPrefix "." name)
+                (builtins.readDir path))));
+          localSystem = nixFiles "local";
+          localHome = nixFiles "local/home";
         in
         lib.nixosSystem {
           system = "x86_64-linux";
@@ -134,6 +153,17 @@
             # facter support where it is.
             ++ map (report: { hardware.facter.reportPath = report; }) (file "facter.json")
             ++ file "settings.nix"
+            # The user's own files: system ones are modules like any other;
+            # home ones join the main user's Home Manager configuration.
+            ++ localSystem
+            ++ [
+              ({ config, ... }: {
+                home-manager.users.${config.my.user.name}.imports = localHome;
+                # Their names, for the generated this-machine skill.
+                my.machineLocal.files = map baseNameOf localSystem
+                  ++ map (f: "home/" + baseNameOf f) localHome;
+              })
+            ]
             ++ lib.optional (hostName != null) { networking.hostName = hostName; };
         };
     in

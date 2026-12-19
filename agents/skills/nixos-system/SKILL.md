@@ -25,7 +25,8 @@ rules; this skill is the short version for working on the running machine.
   user programs and `systemctl --user`; `qs ipc` and `hyprctl`; commit to
   the repo.
 - **Ask the user first:** anything with **sudo**. That includes `rebuild`
-  in every form (it activates a system), editing `/etc/nixos`,
+  in every form (it activates a system), editing `/etc/nixos` (except
+  `/etc/nixos/local`, which is the user's: the machine-local skill),
   `nix-collect-garbage -d`/deleting generations, `systemctl` (system
   units), and writing outside `$HOME`. Say exactly what will run.
 - **Ask before pushing** the repo: it is public. Never commit anything that
@@ -42,6 +43,7 @@ rules; this skill is the short version for working on the running machine.
 | Settings Home Manager has options for (git, foot, starship, ...) | `$NIXCONFIG/home/*.nix` | rebuild |
 | System packages, services, hardware, boot | `$NIXCONFIG/modules/<topic>/` | rebuild |
 | A choice that differs per machine | a `my.*` option + this machine's `/etc/nixos/settings.nix` | rebuild (sudo to edit) |
+| Anything only this machine needs (drives, a service, a package, a quirk, a shared default off here) | `/etc/nixos/local/*.nix` (`~/.nixos-local`; the **machine-local** skill) | rebuild |
 | Monitor layout/scale on this machine | `~/.local/state/hypr/monitors.lua` (the Displays popup writes it; not in the repo) | `hyprctl reload` |
 | Agent skills | `$NIXCONFIG/agents/skills/<name>/` (whole folders linked live) | immediately |
 | Generated facts (this-machine skill) | `home/agents.nix`, `agents/reference.nix` | rebuild |

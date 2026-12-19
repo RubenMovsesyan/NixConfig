@@ -17,6 +17,11 @@ let
   bookmarks = [ "Documents" "Downloads" "Pictures" "Videos" "Projects" "Scratch" "Games" ];
 in
 {
+  # ~/.nixos-local: a hidden link to this machine's own settings,
+  # /etc/nixos/local (modules/system/machine-local.nix). mkOutOfStoreSymlink:
+  # a link straight to that folder, not a copy in the Nix store.
+  home.file.".nixos-local".source = config.lib.file.mkOutOfStoreSymlink "/etc/nixos/local";
+
   # xdg.userDirs writes ~/.config/user-dirs.dirs: where apps find "the
   # Downloads folder" etc. (a browser's downloads, a file picker's
   # shortcuts). createDirectories makes any that are missing at each

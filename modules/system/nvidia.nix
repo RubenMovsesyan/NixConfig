@@ -1,6 +1,6 @@
 # NVIDIA driver, switched on automatically when the machine's hardware report
 # (facter.json, in the machine's /etc/nixos) contains an NVIDIA GPU. No per-machine setting.
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   # The report's graphics cards, or an empty list if there is no report.
@@ -28,7 +28,17 @@ in
       # The driver is built for whichever kernel is running, so it follows
       # the kernel choice (and each kernel specialisation) automatically.
       package = config.boot.kernelPackages.nvidiaPackages.stable;
+      # Save the card's memory over suspend and restore it on waking:
+      # without it, a Wayland desktop can wake up with garbled or black
+      # windows.
+      powerManagement.enable = true;
     };
+
+    # Video decoding on the card (VA-API, which browsers and players use).
+    # The settings that pick it (LIBVA_DRIVER_NAME etc.) are set at login,
+    # only when the NVIDIA card is the one drawing the screens
+    # (modules/desktop/startup.nix, gpuEnv).
+    hardware.graphics.extraPackages = [ pkgs.nvidia-vaapi-driver ];
 
     # The NixOS CUDA team's binary cache: CUDA-enabled apps (e.g. Blender with
     # CUDA) download from here instead of compiling locally. Checked
