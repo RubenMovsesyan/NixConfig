@@ -1126,7 +1126,8 @@ replaces:
 
 ### Gaming (`my.gaming`, off by default; on for the desktop)
 - **decided**: all launchers: Steam (with Proton-GE added), Heroic (Epic, GOG,
-  Amazon), Lutris (everything else). 32-bit graphics libraries for Steam.
+  Amazon), Lutris (everything else), Prism Launcher (Minecraft; added
+  2026-12-18, `my.gaming.prismlauncher`). 32-bit graphics libraries for Steam.
 - **decided**: performance tools: MangoHud (FPS/temperature overlay), gamemode
   (temporary performance boost while a game runs), gamescope (gaming
   compositor: scaling, frame pacing).

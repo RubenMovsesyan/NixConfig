@@ -19,6 +19,7 @@ in
     steam = part "Steam, with Proton-GE added.";
     heroic = part "Heroic: Epic, GOG and Amazon games.";
     lutris = part "Lutris: everything else.";
+    prismlauncher = part "Prism Launcher: Minecraft (instances, mod packs, several accounts).";
     performanceTools = part "MangoHud, gamemode and gamescope.";
   };
 
@@ -40,6 +41,9 @@ in
 
     (lib.mkIf cfg.heroic { environment.systemPackages = [ pkgs.heroic ]; })
     (lib.mkIf cfg.lutris { environment.systemPackages = [ pkgs.lutris ]; })
+    # nixpkgs' package brings the Java versions Minecraft needs, for Prism
+    # alone (no Java on everyone's PATH).
+    (lib.mkIf cfg.prismlauncher { environment.systemPackages = [ pkgs.prismlauncher ]; })
 
     (lib.mkIf cfg.performanceTools {
       # Performance boost while a game runs: `gamemoderun %command%` in Steam.
