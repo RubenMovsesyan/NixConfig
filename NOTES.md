@@ -888,6 +888,26 @@ replaces:
 - **dropped**: the hourly `dotfiles-sync` auto-commit timer.
 - Not needed on NixOS: i3 and aerospace configs, doom emacs (unless I want it).
 
+### Display settings popup (decided 2026-12-18)
+- **decided**: a "Displays" popup, a centred card (not under the bar),
+  opened from the display popup's "Display settings…" button, Walker's
+  "Displays" entry and `qs ipc call display settings`. No key binding.
+- **decided**: per monitor: on/off (never the last one on), resolution and
+  refresh rate (the modes it reports), scale (only scales Hyprland accepts
+  for that mode: it silently snaps others), orientation (0/90/180/270),
+  mirror another screen, variable refresh rate (off / on / fullscreen
+  only), 10-bit colour.
+- **decided**: several monitors are arranged by dragging them on a map;
+  they snap edge to edge.
+- **decided**: Apply takes effect at once, then "Keep these settings?
+  Reverting in 15 s": without Keep it goes back by itself (a black or
+  unreadable screen fixes itself).
+- **decided**: kept settings are saved where Nix never writes:
+  `~/.local/state/hypr/monitors.lua`, read by hyprland.lua after the "best
+  mode, auto scale" fallback; it replaces `~/.config/hypr/monitors.lua`.
+  Monitors are matched by description (`desc:BOE 0x07C9`), so settings
+  follow a monitor to another port.
+
 ### Theming
 - **decided** (2026-12-17): Stylix, for the least upkeep (I don't switch
   themes often): it themes every app it knows from one theme; generated
