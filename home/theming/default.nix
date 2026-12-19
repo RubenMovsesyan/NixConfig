@@ -47,8 +47,11 @@ in
     # The wallpaper (config.stylix.image, from the theme), drawn by swaybg: a
     # small program that just paints a picture on every screen, no GPU
     # needed (hyprpaper, Stylix's choice, crashes without one, as in the VM).
-    # A user service that runs with the desktop session; a rebuild with
-    # another theme changes its command, so Home Manager restarts it.
+    # A user service, a rebuild with another theme changes its command, so
+    # Home Manager restarts it. Not started with the session: the startup
+    # cover (quickshell/startup/) starts it once the cover is on screen, so
+    # the sharp picture doesn't flash before the cover; Hyprland's autostart
+    # starts it after a few seconds anyway, in case Quickshell doesn't.
     systemd.user.services.wallpaper = {
       Unit = {
         Description = "Wallpaper (swaybg)";
@@ -59,7 +62,6 @@ in
         ExecStart = "${pkgs.swaybg}/bin/swaybg --image ${config.stylix.image} --mode fill";
         Restart = "on-failure";
       };
-      Install.WantedBy = [ "graphical-session.target" ];
     };
 
     # tmux's config is a live file (home/config/tmux/tmux.conf), so Stylix's

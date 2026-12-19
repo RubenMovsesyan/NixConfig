@@ -72,6 +72,21 @@ fullscreen,pin,tag,drag}`, `workspace.toggle_special`.
 - Colours, fonts, gaps and animation style come from the theme (theming
   skill), not from these files.
 
+## Startup: boot menu, splash, login screen
+
+All in `$NIXCONFIG/modules/desktop/startup.nix` (rebuild to change), on
+one picture: the theme's wallpaper blurred at build time.
+- Limine (2 s menu), then a Plymouth splash with loading lines, then
+  greetd's login screen: Hyprland running a Quickshell greeter
+  (`modules/desktop/greeter/shell.qml`). After login, Quickshell's startup
+  cover (`home/config/quickshell/startup/`) fades to the desktop and starts
+  the wallpaper service.
+- The loading lines: `home/config/quickshell/startup/lines.txt` (the cover
+  reads it live; the splash needs a rebuild).
+- Logs: `journalctl -t greeter` (login screen), `journalctl -t desktop`
+  (the session's own output; needs root, or look in the user journal).
+- The text consoles (Ctrl+Alt+F2...) still give a plain login.
+
 ## Tools (in ~/.local/bin, live from `$NIXCONFIG/home/bin`)
 
 | Command | Does |

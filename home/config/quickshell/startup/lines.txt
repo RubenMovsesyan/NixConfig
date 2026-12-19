@@ -1,0 +1,45 @@
+# Loading lines: shown one after another on the boot splash (Plymouth,
+# baked in at build time by modules/desktop/startup.nix) and on the loading
+# screen after login (Quickshell, startup/StartupCover.qml, read live).
+# One per line; empty lines and lines starting with # are skipped.
+# In the spirit of SimCity 2000's "Reticulating splines".
+Reticulating splines
+Dividing by zero, carefully
+Bending the spoon
+Evaluating the flake, lazily
+Garbage collecting yesterday
+Pinning every input, twice
+Hashing the hashes
+Rolling back regrets
+Untangling the dependency graph
+Asking the store nicely
+Substituting from the cache of wonders
+Building reproducibly, again
+Declaring things into existence
+Waking up the hamsters
+Warming up the pixels
+Calibrating the wallpaper
+Polishing the bar
+Counting the workspaces: 1, 2, 3, 4, 5
+Tiling things that should be tiled
+Herding Wayland surfaces
+Convincing the GPU to cooperate
+Negotiating with the firmware
+Reading the fine print in /etc
+Teaching systemd patience
+Mounting the important bits first
+Feeding the daemons
+Brewing coffee for the CPU
+Aligning the bits to the left
+Sorting the bytes by colour
+Compiling a list of excuses
+Optimising the optimiser
+Checking the cache, then the other cache
+Polishing generation 42
+Locating the any key
+Asking the kernel how its day was
+Fetching the good vibes from upstream
+Consulting the man pages
+Inflating the clouds
+Rounding the corners
+Making the shadows a bit softer

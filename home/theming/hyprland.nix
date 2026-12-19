@@ -58,7 +58,10 @@ in
   # interpolation is written `\$`.
   # lib.mapAttrsToList turns { name = value; } into a list, one per entry.
   xdg.configFile."hypr/hyprlock-theme.conf".text = lib.concatStringsSep "\n" (
-    [ "$font = ${config.stylix.fonts.monospace.name}" ]
+    [ "$font = ${config.stylix.fonts.monospace.name}"
+      # The blurred wallpaper (modules/desktop/startup.nix), as on the
+      # boot menu, the splash and the login screen.
+      "$wallpaperBlurred = ${osConfig.my.wallpaperBlurred}" ]
     ++ lib.mapAttrsToList (name: c: "\$${name} = rgb(${hex c})") palette
   ) + "\n";
 }

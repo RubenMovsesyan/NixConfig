@@ -19,6 +19,8 @@ Singleton {
     readonly property string font: theme.font
     readonly property int fontSize: theme.bar.fontSize      // pixels
     readonly property int barHeight: theme.bar.height
+    // The blurred wallpaper (boot menu, splash, login, lock, startup cover).
+    readonly property string wallpaperBlurred: theme.wallpaperBlurred
 
     // Bar background: 0 = fully transparent, 1 = solid theme background.
     readonly property real barOpacity: theme.bar.opacity
@@ -59,6 +61,7 @@ Singleton {
         JsonAdapter {
             id: theme
             property string font: "CaskaydiaCove Nerd Font Mono"
+            property string wallpaperBlurred: ""
             property var bar: ({ height: 26, fontSize: 12, opacity: 0.0 })
             property var slide: ({ easing: "OutCubic", pill: 320, popups: 220 })
             property var colors: ({

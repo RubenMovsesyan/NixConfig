@@ -1,5 +1,5 @@
-# The desktop: Hyprland + Quickshell, started from the console login on tty1
-# (see home/shell.nix). The desktop's own config files are in home/desktop.nix.
+# The desktop: Hyprland + Quickshell, started by the login screen (greetd,
+# see startup.nix). The desktop's own config files are in home/desktop.nix.
 { lib, pkgs, ... }:
 
 {
@@ -8,6 +8,7 @@
     ./fonts.nix
     ./theme.nix # Stylix + themes/
     ./apps.nix
+    ./startup.nix # boot menu, splash, login screen
   ];
 
   # Hyprland, plus what it needs from the system: its portal (screen sharing,
@@ -50,9 +51,11 @@
   # in ~/.local/share/keyrings, encrypted with the login password.
   services.gnome.gnome-keyring.enable = true;
   # PAM (the steps every login runs) hands the password typed at login to
-  # the keyring, which unlocks it: no second prompt. `login` is the text
-  # console login we use. A fingerprint can't unlock it (no password to hand
-  # over): then the first app that needs it asks once.
+  # the keyring, which unlocks it: no second prompt. The login screen is
+  # greetd (its PAM settings: startup.nix); `login` is the text console
+  # login (Ctrl+Alt+F2...), kept as a fallback. A fingerprint can't unlock
+  # the keyring (no password to hand over): then the first app that needs
+  # it asks once.
   security.pam.services.login.enableGnomeKeyring = true;
   # So the console login asks for the password, not a finger (a fingerprint
   # would leave the keyring locked). The lock screen, sudo and polkit

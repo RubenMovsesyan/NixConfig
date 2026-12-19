@@ -12,6 +12,9 @@ in
   xdg.dataFile."my-theme/theme.json".text = builtins.toJSON {
     colors = config.my.palette;
     font = config.stylix.fonts.monospace.name;
+    # The blurred wallpaper (modules/desktop/startup.nix): the loading
+    # cover after login (startup/StartupCover.qml).
+    wallpaperBlurred = "${osConfig.my.wallpaperBlurred}";
     inherit (look) bar slide;
   };
 

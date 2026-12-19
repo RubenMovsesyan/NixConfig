@@ -24,7 +24,9 @@ modules/                     NixOS (system-wide). default.nix lists them all.
                              networking, security, agents (the my.* options
                              written out for the skills)
   desktop/                   Hyprland, portals, audio, fonts, everyday apps,
-                             theme.nix (my.theme -> Stylix)
+                             theme.nix (my.theme -> Stylix), startup.nix
+                             (blurred wallpaper: Limine, Plymouth splash,
+                             greetd + greeter/ (its Quickshell login screen))
   packages/unstable.nix      packages from nixos-unstable (pkgs.unstable.<name>)
   packages/flake-packages.nix  packages from projects' own flakes + their caches
   optional/                  gaming, creative, virtualisation (switchable groups)
@@ -62,7 +64,9 @@ home/                        Home Manager (my user). default.nix lists them all.
                              drives/ (removable drives: mount, open, eject),
                              capture/ (screenshot/recording/text menu,
                              thumbnail; the work is done by home/bin/
-                             screenshot, record and screen-text)
+                             screenshot, record and screen-text),
+                             startup/ (the loading cover after login and
+                             lines.txt, the splash's loading lines)
   bin/                       my scripts, linked live into ~/.local/bin
   dotfiles.sh                the `dotfiles` command (edit/save/revert)
 

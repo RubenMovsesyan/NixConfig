@@ -34,16 +34,9 @@
       bindkey '^X^E' edit-command-line
     '';
 
-    # Login shell on the first console (tty1): start the desktop.
-    # Any other console stays a plain shell, as a fallback.
-    profileExtra = ''
-      if [ -z "$WAYLAND_DISPLAY" ] && [ "$XDG_VTNR" = 1 ] && command -v start-hyprland >/dev/null; then
-        # Tell systemd's user services which login session this is (the
-        # polkit agent, Soteria, needs it to register for this session).
-        systemctl --user import-environment XDG_SESSION_ID
-        exec start-hyprland
-      fi
-    '';
+    # The desktop is started by the login screen (greetd, see
+    # modules/desktop/startup.nix), not by a console login: the consoles
+    # (Ctrl+Alt+F2...) stay plain shells, as a fallback.
   };
   xdg.configFile."zsh".source = live "config/zsh";
 

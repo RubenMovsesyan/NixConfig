@@ -12,6 +12,7 @@ import qs.notifications
 import qs.capture
 import qs.osd
 import qs.display
+import qs.startup
 
 // This folder is linked live into ~/.config/quickshell: save a file and
 // Quickshell reloads it. Each widget is its own .qml file; a file named
@@ -27,6 +28,7 @@ ShellRoot {
     Osd {}     // volume / brightness popup (osd/Osd.qml)
     CaptureMenu {}  // screenshots: Super+Alt+P (capture/)
     DisplaySettings {}   // monitors: `qs ipc call display settings` (display/)
+    StartupCover {}      // the loading cover after login, once (startup/)
     Thumbnail {}
     Popups {}  // notification popups (notifications/); the bell opens the history
     FingerprintDialog {}   // `qs ipc call fingerprint open` (fingerprint/)

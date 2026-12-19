@@ -86,7 +86,8 @@ Secure Boot off).
    kernel, theme, git email), writes them to `/etc/nixos/settings.nix`,
    writes a hardware report next to the installer's files
    (`/etc/nixos/facter.json`), and builds the config as the next boot.
-   Then `sudo reboot`.
+   Then `sudo reboot`: it boots to a splash and then the login screen
+   (your password; the consoles, Ctrl+Alt+F2..., still take a text login).
 3. Limine replaces the installer's boot loader. If the old system still
    boots, the firmware tries other entries first: `sudo efibootmgr` (from
    `nix shell nixpkgs#efibootmgr`) shows them; put Limine's number first

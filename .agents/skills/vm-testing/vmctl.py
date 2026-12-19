@@ -5,8 +5,8 @@ image, sockets and log live there; any folder, e.g. a scratch one).
 
   vmctl.py start <dir> [<result>]   boot <result>/bin/run-vm-vm (default
                                     ./result) in the background
-  vmctl.py login <dir>              log in on the screen (user / test):
-                                    starts the Hyprland session
+  vmctl.py login <dir>              log in at the login screen (types the
+                                    password, test): starts the session
   vmctl.py sh    <dir> '<command>' [timeout]
                                     run a shell command on the serial
                                     console as user (logs in the first
@@ -21,8 +21,9 @@ image, sockets and log live there; any folder, e.g. a scratch one).
   vmctl.py mon   <dir> '<command>'  a raw QEMU monitor command
   vmctl.py stop  <dir>              power off (QEMU quit)
 
-The VM boots to a login prompt; `login` types the user and password on
-its screen, and logging in on tty1 starts Hyprland (wait ~10 s).
+The VM boots (splash) to the login screen (greetd + the Quickshell
+greeter, the user already chosen); `login` types the password, and the
+session starts behind the loading cover (wait ~10 s).
 """
 import os, re, socket, subprocess, sys, time
 
@@ -161,8 +162,6 @@ def main(a):
     if mode == "start":
         start(d, a[3] if len(a) > 3 else "result")
     elif mode == "login":
-        keys(d, "user\n")
-        time.sleep(1.5)
         keys(d, "test\n")
     elif mode == "sh":
         sh(d, a[3], int(a[4]) if len(a) > 4 else 60)

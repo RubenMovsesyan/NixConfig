@@ -178,7 +178,7 @@ differently from the plan, or still need doing:
     at least 2 GB at install time.
 - **superseded** (2026-12-18, see "Startup experience"): boot splash.
 
-### Startup experience (decided 2026-12-18)
+### Startup experience (built 2026-12-18)
 One look from power-on to the desktop: the theme's wallpaper, blurred.
 - **decided**: a blurred copy of the theme's wallpaper, made at build time
   (follows the theme), is the background of Limine, the boot splash, the
@@ -199,6 +199,14 @@ One look from power-on to the desktop: the theme's wallpaper, blurred.
   fades out to the sharp wallpaper and the bar once the session is up.
 - Inspiration for the lines: SimCity 2000's loading messages and lists of
   joke loading messages; ours are written for this system (Nix jokes).
+- **built**: modules/desktop/startup.nix (picture, Limine, Plymouth theme,
+  greetd + its Hyprland), modules/desktop/greeter/shell.qml (the greeter),
+  home/config/quickshell/startup/ (lines.txt, StartupCover.qml). The cover
+  starts the wallpaper service once it's on screen (no sharp flash first).
+  VM-tested: splash, greeter (wrong password, login), cover + fade, lock
+  screen. Limine's look only shows on real hardware (the VM boots its
+  kernel directly). Logs: `journalctl -t greeter`, `journalctl -t desktop`
+  (as root: the session's lines are in the system journal).
 - Not needed now: CPU-optimised kernels (CachyOS). Not in nixpkgs, and may not
   boot on older CPUs; the old laptop's CPU is unknown.
 
@@ -346,9 +354,9 @@ One look from power-on to the desktop: the theme's wallpaper, blurred.
   session is in, to be revisited when we build: lock screen, idle/screen-off,
   notifications, OSD, screenshots, clipboard, wallpaper, launcher,
   xdg-desktop-portal, polkit agent.
-- **decided**: text login, no graphical login manager. For now: plain console
-  login, zsh starts Hyprland automatically on tty1.
-- **soon**: my own greeter. Plan: run it under greetd (which makes the greeter
+- **superseded** (2026-12-18, see "Startup experience": greetd + a
+  Quickshell greeter): text login, zsh starting Hyprland on tty1.
+- **done** (2026-12-18): my own greeter. Plan: run it under greetd (which makes the greeter
   swappable), as a script or a Quickshell greeter matching the desktop. Other
   options considered: greetd + tuigreet, ly.
 - **later**: how Hyprland starts (uwsm, which runs it as a systemd session).

@@ -21,6 +21,13 @@ in
     virtualisation.memorySize = 8192; # MiB
     virtualisation.cores = 8;
     virtualisation.diskSize = 20480; # MiB; Steam etc. need room
+    # The boot splash (Plymouth) needs a screen early: real machines have
+    # the firmware's (UEFI) framebuffer; the VM boots its kernel directly,
+    # so load its graphics driver in the initrd.
+    boot.initrd.kernelModules = [ "virtio_gpu" ];
+    # The VM also has a serial console (vmctl's), on which Plymouth would
+    # print boot text instead of drawing the splash.
+    boot.kernelParams = [ "plymouth.ignore-serial-consoles" ];
 
     # A throwaway login for testing: user `user` (my.user.name's default),
     # password test. Real machines never see it.

@@ -22,7 +22,7 @@ way round).
 nix flake check
 nix build .#nixosConfigurations.vm.config.system.build.vm -o /tmp/<scratch>/vmresult
 python3 .agents/skills/vm-testing/vmctl.py start /tmp/<scratch>/vm /tmp/<scratch>/vmresult
-# wait for the login prompt (~60 s; `shot` shows it), then:
+# wait for the login screen (~60 s; `shot` shows it), then:
 python3 .agents/skills/vm-testing/vmctl.py login /tmp/<scratch>/vm   # starts Hyprland
 ```
 
