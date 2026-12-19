@@ -17,6 +17,11 @@ differently from the plan, or still need doing:
 
 - codex comes from `numtide/llm-agents.nix` (has a binary cache), not
   `rbright/nix-codex` (compiles codex from source on every update).
+- **built** (2026-12-18): `update-agents` (home/bin): newer Claude Code and
+  Codex in one step: updates the claude-code and llm-agents inputs, shows
+  old -> new versions, rebuilds, commits flake.lock only if that worked
+  (else puts it back); not pushed. Not mise: a second copy outside Nix,
+  plus Node for everyone.
 - Rule for project flakes: follow our nixpkgs **unless** the flake has a
   binary cache; following ours makes its cache miss (claude, codex don't
   follow; Zen, herdr do).

@@ -70,3 +70,10 @@ See the **projects** skill. For a quick script: `nix shell nixpkgs#python3
   `/run/current-system/sw` and `~/.nix-profile`/`/etc/profiles/per-user`.
   Scripts should use `#!/usr/bin/env bash`, not `#!/bin/bash`.
 - `which <cmd>` points into `/nix/store/...`: that's normal.
+- Programs don't update themselves (the Nix store is read-only, and
+  `flake.lock` pins every version). Newer versions come from updating the
+  lock (`nix flake update [input]` in `$NIXCONFIG`) and rebuilding. Claude
+  Code and Codex: `update-agents` (updates their two inputs, rebuilds,
+  commits flake.lock only if the rebuild worked; `--no-rebuild` to just
+  commit). Running it rebuilds, so ask the user first. Don't install a
+  second copy with npm or mise.

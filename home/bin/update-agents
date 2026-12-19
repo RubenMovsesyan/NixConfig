@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Newer Claude Code and Codex: update just their two flake inputs
+# (flake.nix: claude-code, llm-agents), rebuild, and commit flake.lock if
+# the rebuild worked (if it didn't, the old flake.lock is put back).
+#
+#   update-agents                 update, rebuild (switch), commit
+#   update-agents --no-rebuild    update and commit only (to deploy.sh it
+#                                 to another machine, or rebuild later)
+#
+# flake.lock pins every input to an exact version, so nothing updates by
+# itself; their own auto-updaters can't change programs in the Nix store.
+# The commit isn't pushed: `git push` in the repo to share it.
+set -euo pipefail
+
+repo=${NIXCONFIG:-$HOME/.local/share/nixconfig}
+rebuild=1
+case ${1:-} in
+  --no-rebuild) rebuild=0 ;;
+  "") ;;
+  *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac
+cd "$repo"
+
+if ! git diff --quiet -- flake.lock || ! git diff --cached --quiet -- flake.lock; then
+  echo "flake.lock has changes of its own: commit or undo them first." >&2
+  exit 1
+fi
+
+# The versions flake.lock pins now, read from the flake itself (so it works
+# before the first rebuild too).
+versions() {
+  nix eval --raw --impure --expr "
+    let f = builtins.getFlake (toString $repo); s = \"x86_64-linux\"; in
+    \"\${f.inputs.claude-code.packages.\${s}.claude-code.version} \${f.inputs.llm-agents.packages.\${s}.codex.version}\""
+  echo    # --raw prints no newline, and `read` wants one
+}
+read -r claude_old codex_old < <(versions)
+
+echo "==> Updating claude-code and llm-agents"
+nix flake update claude-code llm-agents
+if git diff --quiet -- flake.lock; then
+  echo "Already the newest: Claude Code $claude_old, Codex $codex_old."
+  exit 0
+fi
+read -r claude_new codex_new < <(versions)
+
+change() { [ "$2" = "$3" ] && echo "$1 $2 (unchanged)" || echo "$1 $2 -> $3"; }
+summary="$(change "Claude Code" "$claude_old" "$claude_new"), $(change Codex "$codex_old" "$codex_new")"
+echo "    $summary"
+
+if [ "$rebuild" = 1 ]; then
+  echo "==> Rebuilding"
+  if ! rebuild switch; then
+    git checkout -- flake.lock
+    echo "Rebuild failed: flake.lock is back as it was." >&2
+    exit 1
+  fi
+fi
+
+git commit --quiet -m "Update $summary" -- flake.lock
+echo "==> Committed: $(git log -1 --format='%h %s')"
+echo "    (not pushed: git -C $repo push)"
