@@ -25,6 +25,19 @@ in
   # CPU, ...); our own modules read it too (modules/system/nvidia.nix).
   # Without one, the generic set above still boots.
 
+  # xhci_pci_prom21 is the USB driver for AMD 800-series chipsets
+  # (Promontory 21), split out of xhci_pci in Linux 7.2. An installer
+  # running 7.2 or newer writes it into hardware-configuration.nix, but
+  # older kernels (the 6.18 LTS) don't have it, and a module missing from
+  # the kernel fails the initrd build ("modules-shrunk"). There, xhci_pci
+  # drives those controllers itself, so leave it out of the initrd.
+  # availableKernelModules is a set of names (a list is turned into
+  # { name = true; }), so one name can be switched off; mkForce wins over
+  # the installer's `true`. Each kernel specialisation is evaluated with
+  # its own kernel, so latest and zen (7.2+) still get the module.
+  boot.initrd.availableKernelModules.xhci_pci_prom21 =
+    lib.mkIf (lib.versionOlder config.boot.kernelPackages.kernel.version "7.2") (lib.mkForce false);
+
   # Swap in compressed RAM (on top of any swap partition the installer made).
   zramSwap.enable = true;
 
