@@ -202,6 +202,12 @@ rebuild build            # build only
 home-manager generations # older generations (activate one to go back)
 ```
 
+On a Mac that had other dotfiles, bootstrap moves the old files Home
+Manager can't (chezmoi links, `~/.tmux.conf`, Ghostty's
+`config.ghostty`) aside as `*.hm-backup`, and offers to uninstall
+Homebrew's copies of the tools Nix now provides. Afterwards: quit every
+terminal (and Claude Code) so new ones get the new shell.
+
 The Mac's own settings (full name, theme, git email) are in
 `~/.config/nixconfig-machine/settings.nix`; its own Home Manager modules
 in `~/.config/nixconfig-machine/local/home/*.nix` (`~/.nixos-local`).

@@ -217,10 +217,66 @@ if [ "$mac" = true ]; then
     --override-input machine "path:$machine" \
     --option accept-flake-config true \
     ".#homeConfigurations.mac.activationPackage")
+  # Old dotfiles Home Manager can't move aside by itself, moved aside as
+  # <file>.hm-backup first (what came up on the first Mac):
+  #   - links into a chezmoi checkout (Home Manager only moves real files)
+  #   - ~/.tmux.conf: tmux reads only the first config it finds, and this
+  #     one comes before ~/.config/tmux/tmux.conf
+  #   - Ghostty's config.ghostty and themes/current: Ghostty reads
+  #     config.ghostty as well as Home Manager's config, so the old theme
+  #     would win
+  # (sort -u: a file both searches find is listed once.)
+  stale_dotfiles() {
+    {
+      find "$HOME" "$HOME/.config" -maxdepth 2 -type l 2>/dev/null | while read -r f; do
+        case $(readlink "$f") in */.local/share/chezmoi/*) echo "$f" ;; esac
+      done
+      for f in "$HOME/.tmux.conf" "$HOME/.config/ghostty/config.ghostty" \
+        "$HOME/.config/ghostty/themes/current"; do
+        if [ -e "$f" ] || [ -L "$f" ]; then echo "$f"; fi
+      done
+    } | sort -u
+  }
+
+  # Homebrew's copies of what Nix now provides (home/shell.nix, dev.nix,
+  # git.nix) or replaces (chezmoi, stow, pyenv: NOTES.md, "macOS"), by
+  # Homebrew's names. Two copies on PATH would mean two versions; Nix's
+  # come first, so Homebrew's are only in the way. Keep this list in step
+  # with the home modules' packages.
+  brew_duplicates="tmux neovim starship eza bat fzf zoxide yazi btop fd ripgrep
+    jq dust gh git git-lfs lazygit direnv ffmpeg imagemagick poppler
+    ffmpegthumbnailer sevenzip mediainfo exiftool zsh-autosuggestions
+    zsh-syntax-highlighting zsh-history-substring-search chezmoi stow pyenv
+    pyenv-virtualenv"
+
   if [ "$action" = dry-build ]; then
     echo "built $out (not activated: dry-build)"
+    echo "would move aside:"; stale_dotfiles | sed 's/^/  /'
   else
+    stale_dotfiles | while read -r f; do
+      echo "moving old $f aside ($f.hm-backup)"
+      mv "$f" "$f.hm-backup"
+    done
     HOME_MANAGER_BACKUP_EXT=hm-backup "$out/activate"
+  fi
+
+  # Only after a successful switch (set -e stops the script otherwise):
+  # the Homebrew copies that are installed, each removed on its own, so one
+  # that another formula still needs is kept (Homebrew says which).
+  if command -v brew > /dev/null; then
+    installed=$(brew list --formula -1)
+    remove=""
+    for f in $brew_duplicates; do
+      echo "$installed" | grep -qx "$f" && remove="$remove $f"
+    done
+    if [ -n "$remove" ]; then
+      echo "Homebrew also has what Nix now provides:$remove"
+      if [ "$action" = dry-build ]; then
+        echo "(dry-build: not uninstalling)"
+      elif [ "$(ask_yes_no "Uninstall Homebrew's copies" y)" = true ]; then
+        for f in $remove; do brew uninstall "$f" || echo "  kept $f" >&2; done
+      fi
+    fi
   fi
 else
   # ------------------------------------------------ generated hardware files

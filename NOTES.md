@@ -1412,6 +1412,12 @@ environments**; macOS and global software stay as they are.
   Shells started before the switch keep the old PATH (pyenv shims...):
   restart terminals and Claude Code. Homebrew duplicates and pyenv
   uninstalled.
+- **built** (2026-12-20): bootstrap.sh on a Mac does the rest of the
+  first switch itself: moves aside links into a chezmoi checkout,
+  `~/.tmux.conf` and Ghostty's `config.ghostty` / `themes/current`
+  (as `*.hm-backup`) before activating, then offers to `brew uninstall`
+  Homebrew's copies of what Nix provides or replaces (list in
+  bootstrap.sh, kept in step with the home modules). For the second Mac.
 - **todo**: build and check the Linux side of this change on the desktop
   (only evaluated on the Mac); Java (Homebrew openjdk) was dropped from
   PATH with the old zsh/mac: add back if needed; delete `~/.pyenv`,
