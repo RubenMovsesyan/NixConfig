@@ -263,18 +263,28 @@ if [ "$mac" = true ]; then
   # Only after a successful switch (set -e stops the script otherwise):
   # the Homebrew copies that are installed, each removed on its own, so one
   # that another formula still needs is kept (Homebrew says which).
-  if command -v brew > /dev/null; then
-    installed=$(brew list --formula -1)
+  # Homebrew may not be on PATH here (only the shell setup puts it there):
+  # also look where its installer puts it (Apple Silicon, then Intel).
+  brew=$(command -v brew || true)
+  for b in /opt/homebrew/bin/brew /usr/local/bin/brew; do
+    if [ -z "$brew" ] && [ -x "$b" ]; then brew=$b; fi
+  done
+  if [ -z "$brew" ]; then
+    echo "no Homebrew found: nothing to uninstall"
+  else
+    installed=$("$brew" list --formula -1)
     remove=""
     for f in $brew_duplicates; do
       echo "$installed" | grep -qx "$f" && remove="$remove $f"
     done
-    if [ -n "$remove" ]; then
+    if [ -z "$remove" ]; then
+      echo "Homebrew has none of the tools Nix now provides: nothing to uninstall"
+    else
       echo "Homebrew also has what Nix now provides:$remove"
       if [ "$action" = dry-build ]; then
         echo "(dry-build: not uninstalling)"
       elif [ "$(ask_yes_no "Uninstall Homebrew's copies" y)" = true ]; then
-        for f in $remove; do brew uninstall "$f" || echo "  kept $f" >&2; done
+        for f in $remove; do "$brew" uninstall "$f" || echo "  kept $f" >&2; done
       fi
     fi
   fi
