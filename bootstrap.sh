@@ -228,7 +228,10 @@ if [ "$mac" = true ]; then
   # (sort -u: a file both searches find is listed once.)
   stale_dotfiles() {
     {
-      find "$HOME" "$HOME/.config" -maxdepth 2 -type l 2>/dev/null | while read -r f; do
+      # `|| true`: find fails on folders macOS keeps private (~/Library/
+      # Mail, ~/.Trash, ...); with set -e and pipefail that would stop
+      # the script.
+      { find "$HOME" "$HOME/.config" -maxdepth 2 -type l 2>/dev/null || true; } | while read -r f; do
         case $(readlink "$f") in */.local/share/chezmoi/*) echo "$f" ;; esac
       done
       for f in "$HOME/.tmux.conf" "$HOME/.config/ghostty/config.ghostty" \
