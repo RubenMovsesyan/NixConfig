@@ -1327,7 +1327,7 @@ this system (not general-purpose software).
   fetches them for the build.
 - Claude may SSH into the laptop to test and inspect.
 
-## macOS (built 2026-12-20, branch `mac`; not yet switched on the Mac)
+## macOS (built and switched on the Mac 2026-12-20)
 
 The Mac (Apple Silicon, `aarch64-darwin`; now on the old chezmoi dotfiles)
 joins this flake. Nix manages **only my user's dotfiles and project
@@ -1404,5 +1404,18 @@ environments**; macOS and global software stay as they are.
   provides (tmux nvim starship eza bat fzf zoxide jq yazi btop pyenv
   pyenv-virtualenv), remove `~/.oh-my-zsh`. Keep the chezmoi repo until
   the Arch machine is moved too.
+- **switched** (2026-12-20): bootstrap.sh on the Mac. Chezmoi's files were
+  moved aside as `*.hm-backup`; two of them were symlinks into chezmoi's
+  themes (starship.toml, yazi/theme.toml), which Home Manager won't move:
+  renamed by hand. Ghostty's old `config.ghostty` + `themes/current` too
+  (Ghostty reads `config.ghostty` as well as Home Manager's `config`).
+  Shells started before the switch keep the old PATH (pyenv shims...):
+  restart terminals and Claude Code. Homebrew duplicates and pyenv
+  uninstalled.
+- **todo**: build and check the Linux side of this change on the desktop
+  (only evaluated on the Mac); Java (Homebrew openjdk) was dropped from
+  PATH with the old zsh/mac: add back if needed; delete `~/.pyenv`,
+  `~/.oh-my-zsh`, the `*.hm-backup` files and `chezmoi purge` once sure;
+  keep the chezmoi repo until the Arch machine moves.
 - **limits**: no VM for macOS; test with a second macOS user account first
   (a fresh "install"), roll back with `home-manager generations`.
