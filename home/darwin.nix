@@ -34,6 +34,9 @@ in
   # The `home-manager` command, which `rebuild` uses (home-manager switch),
   # and `home-manager generations` to see or go back to an older one.
   programs.home-manager.enable = true;
+  # No "N unread news items" after every switch (`home-manager news`
+  # still shows them).
+  news.display = "silent";
 
   # Terminal: Ghostty, installed by Homebrew (`brew install --cask
   # ghostty`): package = null writes the config without installing it. Its

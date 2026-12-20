@@ -251,7 +251,13 @@ fi
 # ---------------------------------------------------- pushing from here
 # Fetch over HTTPS (works for anyone), push over SSH (needs this machine's
 # key on GitHub). pushurl only changes where `git push` goes.
-nix shell nixpkgs#git -c git config remote.origin.pushurl "$push_url"
+# git: the machine's own if it has one (a Mac does; Home Manager has just
+# installed one too), else borrowed from nixpkgs (a fresh NixOS).
+if command -v git > /dev/null; then
+  git config remote.origin.pushurl "$push_url"
+else
+  nix shell nixpkgs#git -c git config remote.origin.pushurl "$push_url"
+fi
 key=$HOME/.ssh/id_ed25519
 if [ ! -e "$key" ]; then
   echo "making an SSH key for pushing to GitHub ($key)"

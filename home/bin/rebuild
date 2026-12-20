@@ -32,6 +32,9 @@ action=${1:-switch}
 [ $# -gt 0 ] && shift
 
 if [ "$(uname)" = Darwin ]; then
+  # Nix's programs (home-manager, nix): macOS's /etc/zshrc puts them on PATH
+  # for terminals only, not for scripts run some other way.
+  PATH=$HOME/.nix-profile/bin:/nix/var/nix/profiles/default/bin:$PATH
   machine=$HOME/.config/nixconfig-machine
   mkdir -p "$machine/local/home"
   nixos-local commit "$(hostname -s): rebuild $action, $(date '+%Y-%m-%d %H:%M')" || true
