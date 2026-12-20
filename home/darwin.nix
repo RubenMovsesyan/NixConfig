@@ -47,6 +47,10 @@ in
       window-padding-x = 8;
       window-padding-y = 8;
       mouse-hide-while-typing = true;
+      # Ghostty's own default size on macOS, as before this config. Stylix
+      # would set 14.67 (the theme's 11 pt terminal size, converted for
+      # Linux screens). lib.mkForce: this value wins over Stylix's.
+      font-size = lib.mkForce 13;
     };
   };
 
