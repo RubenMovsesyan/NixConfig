@@ -100,6 +100,16 @@
   xdg.configFile."yazi/yazi.toml".source = live "config/yazi/yazi.toml";
 
   programs.btop.enable = true;
+  # Every graphics card, NVIDIA too. btop reads AMD and Intel chips from
+  # the kernel, but NVIDIA cards only through the driver's library
+  # (libnvidia-ml), which it loads while running. On NixOS the driver's
+  # libraries are in /run/opengl-driver/lib, where a program only looks
+  # if it was built to: nixpkgs' btop does with cudaSupport (it adds that
+  # folder to the program's library path; no CUDA is pulled in).
+  # .override: the same package with some of its build inputs changed.
+  # lib.mkIf: Linux only (the Mac has no such folder).
+  programs.btop.package = lib.mkIf pkgs.stdenv.isLinux
+    (pkgs.btop.override { cudaSupport = true; });
   # Its colours: the "stylix" theme Stylix writes (btop.conf picks it).
   xdg.configFile."btop/btop.conf".source = live "config/btop/btop.conf";
 
