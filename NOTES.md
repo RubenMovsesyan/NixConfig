@@ -1327,33 +1327,73 @@ this system (not general-purpose software).
   fetches them for the build.
 - Claude may SSH into the laptop to test and inspect.
 
-## macOS (later: when we can work on the Mac)
+## macOS (decided 2026-12-20, branch `mac`)
 
-The Mac (currently on the old dotfiles repo) joins this flake. Nix runs next
-to macOS and manages tools and settings, not the OS (no kernel/boot loader;
-Apple updates stay Apple's).
+The Mac (Apple Silicon, `aarch64-darwin`; now on the old chezmoi dotfiles)
+joins this flake. Nix manages **only my user's dotfiles and project
+environments**; macOS and global software stay as they are.
 
-- **pieces**: nix-darwin (macOS-level config in the same module style:
-  defaults like key repeat/Dock/Finder/trackpad, fonts, services such as the
-  AeroSpace window manager, Homebrew casks declared in Nix) + Home Manager
-  (same as on Linux). `darwinConfigurations.<mac>` next to
-  `nixosConfigurations`; `darwin-rebuild switch --flake .#<mac>`.
-- **refactor first** (cheaper the earlier it happens):
-  - `home/` split into `home/common/` (zsh, starship, zoxide, fzf, bat, yazi,
-    tmux, git, direnv, Neovim, btop, dotfiles command) and `home/linux/`
-    (desktop.nix: Hyprland, Quickshell, walker, foot; GTK parts of
-    the theme; Wayland scripts in home/bin). Plus a small `home/darwin/`.
-  - `darwin/` folder of nix-darwin modules (defaults, Homebrew casks, fonts).
-  - `mkDarwin` next to `mkHost`; Mac machines keep their own files too.
-  - Fix Linux assumptions: home is `/Users/rmovs` (live links,
-    `my.dotfiles.repo`); some packages don't build on macOS.
-  - `bootstrap.sh` detects macOS and asks the same questions.
-  - Project templates add `aarch64-darwin` (or x86_64-darwin) to their systems.
-- **converting**: install Nix (Determinate Systems installer survives macOS
-  updates), clone, `darwin-rebuild switch`; existing dotfiles get backed up.
-  Move off the old dotfiles links and brew packages gradually.
-- **limits**: no VM testing from Linux (test on the Mac; rollback with
-  `darwin-rebuild --rollback`); Mac configs build on the Mac.
-- **open**: Apple Silicon or Intel? Which GUI apps via Homebrew casks;
-  terminal on macOS (foot is Linux-only); AeroSpace config from the old
-  dotfiles.
+- **decided: Home Manager on its own, no nix-darwin.** A
+  `homeConfigurations.mac` next to `nixosConfigurations`; switching is
+  `home-manager switch` (no sudo, touches only my home folder). nix-darwin
+  (Dock/Finder defaults, declared Homebrew) can come later; nothing here
+  blocks it.
+- **decided: Homebrew installs global software**, imperatively
+  (`brew install` whenever, no list in the repo): GUI apps (casks: Ghostty,
+  AeroSpace, Raycast, Karabiner, browsers), Claude Code / Codex, one-off
+  CLIs.
+- **decided: the line between them.** A tool whose config this repo owns
+  comes from Nix too, through the same `home/*.nix` as Linux (zsh +
+  plugins, starship, tmux, Neovim, fzf, zoxide, bat, eza, yazi, btop,
+  lazygit, gh, direnv), so config and program versions match on every
+  machine. A GUI app from Homebrew can still have its config here (linked,
+  app not installed by Nix). Compilers/interpreters: project flakes only
+  (templates/ + direnv), as on Linux; Apple's Command Line Tools stay.
+- **decided: as close to Linux as possible.** Same home modules and live
+  config files; Mac differences are small and explicit (`isDarwin` in
+  Nix, `[[ $OSTYPE == darwin* ]]` in shell files), not a second copy.
+- **decided: terminals.** foot on Linux, Ghostty on the Mac. Both configs
+  in the repo; each machine links only its own (no foot config on the
+  Mac, no Ghostty config on Linux).
+- **decided: theme.** Stylix's Home Manager module on the Mac, same
+  `my.theme` and themes/ as Linux (Ghostty, bat, btop, yazi, tmux,
+  starship colours).
+- **decided: no global Python.** pyenv, pyenv-virtualenv and the
+  `python`/`pip` aliases go; Python comes from project flakes.
+- **proposed: repo layout.**
+  - `home/default.nix` keeps the shared modules (shell, git, dev, scripts,
+    agents); the Linux desktop ones (theming/, desktop, apps, folders,
+    zen) move to a list imported only on Linux. `home/darwin.nix`: the
+    Mac's own (Ghostty, AeroSpace config, Homebrew on PATH).
+  - The `my.*` values home modules read from NixOS through `osConfig`
+    (user name/full name, git email, theme) become Home Manager options:
+    NixOS passes its values in; on the Mac the machine's settings file
+    sets them.
+  - The theme loading (themes/defaults.nix + the theme) is shared by
+    modules/desktop/theme.nix and the Mac's Stylix setup.
+  - Linux-only packages (parted, ...) behind `lib.optionals isLinux`.
+  - The Mac's own files (settings.nix: user, email, theme; local/home/*.nix)
+    stay on the Mac, like /etc/nixos on Linux, in a folder the user owns
+    (no sudo); `rebuild` and `bootstrap.sh` detect macOS.
+  - Project templates add `aarch64-darwin` to their systems.
+- **proposed: the Mac's zsh extras** (old `zsh/mac`, `.zshrc`), each kept,
+  moved or dropped:
+  - keep: Homebrew on PATH (`brew shellenv`), after Nix's tools;
+    ssh-agent with the Apple keychain; `~/.config/zsh/secrets` if present.
+  - drop: oh-my-zsh (Home Manager has autosuggestions + syntax
+    highlighting, like Linux); pyenv; nvm (Node from project flakes; Claude
+    Code from Homebrew doesn't need it); Homebrew's CPPFLAGS / LDFLAGS /
+    PKG_CONFIG_PATH / FFMPEG_DIR (compiling is a project flake's job).
+  - open: MacPorts PATH, MoltenVK/Vulkan variables, Swiftly, ghcup,
+    `~/Programs`, `~/scripts`, shadercross, `~/.docker/bin`, `zed -n`:
+    still used? If so: machine-local (local/home/) or a project flake.
+- **converting**: install Nix (Determinate Systems installer: flakes on,
+  survives macOS updates), clone to `~/.local/share/nixconfig`, build
+  without switching (`home-manager build`), then switch with
+  `backupFileExtension` so chezmoi's files are moved aside. Then:
+  `chezmoi purge` (its state only), `brew uninstall` the tools Nix now
+  provides (tmux nvim starship eza bat fzf zoxide jq yazi btop pyenv
+  pyenv-virtualenv), remove `~/.oh-my-zsh`. Keep the chezmoi repo until
+  the Arch machine is moved too.
+- **limits**: no VM for macOS; test with a second macOS user account first
+  (a fresh "install"), roll back with `home-manager generations`.
