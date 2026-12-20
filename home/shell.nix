@@ -113,6 +113,7 @@
     fd
     ripgrep
     jq
+    dust # disk usage as a tree (a nices `du`)
 
     # Used by the shell functions in home/config/zsh/fns
     ffmpeg # video transcoding
