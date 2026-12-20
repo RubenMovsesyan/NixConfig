@@ -135,6 +135,8 @@ nix flake update claude-code                 # or just one input
 update-agents                                # newer Claude Code + Codex: update, rebuild, commit flake.lock
 rebuild                                      # build and activate (this repo + /etc/nixos)
 rebuild test                                 # activate, but don't make it the boot default
+rebuild --pull                               # get the newest config from GitHub first, then rebuild
+                                             # (how a change made on another machine gets here)
 sudo nixos-rebuild switch --rollback         # back to the previous generation
 ```
 

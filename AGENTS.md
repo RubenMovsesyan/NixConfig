@@ -176,7 +176,8 @@ agents/                      agent skills that come with the system:
    nix flake check
    nix run .#nixosConfigurations.vm.config.system.build.vm
    ```
-3. Commit after every change, on `main`. Keep `NOTES.md`, `README.md` and this
-   file in step with the code.
+3. Commit after every change, on `main`, and **push it** (`git push`) right
+   away: the other machines get it from GitHub with `rebuild --pull`. Keep
+   `NOTES.md`, `README.md` and this file in step with the code.
 
 A flake only sees files that git tracks: `git add` new files before building.

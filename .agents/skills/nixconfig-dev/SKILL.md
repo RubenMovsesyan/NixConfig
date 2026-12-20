@@ -29,6 +29,9 @@ they come up and keep the explanatory comments in `.nix` files.
 6. **Commit** every change on `main`, staging files **by name** (never
    `git add -A`: machine-local files like `home/config/nvim/lazyvim.json`
    stay untracked). New files must be added before a build sees them.
+7. **Push** every commit (`git push`) straight away. The owner updates
+   the other machines with `rebuild --pull` (git pull, then rebuild), so
+   an unpushed commit never reaches them.
 
 ## Privacy: the repo is public
 

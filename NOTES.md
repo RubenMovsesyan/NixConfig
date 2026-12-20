@@ -248,6 +248,18 @@ One look from power-on to the desktop: the theme's wallpaper, blurred.
     (keyring unlocked, created when missing), bindings off before the
     lock, the fade, logout -> greeter -> login. Limine's look and the
     handover on real hardware (NVIDIA on the laptop) still to check.
+- **fixed** (2026-12-20): no splash on a desktop whose screen is on the
+  NVIDIA card while the CPU has graphics too. Plymouth skips the firmware
+  framebuffer (simpledrm) and drew on the first real driver, the CPU
+  chip's (in the initrd, no screen); NVIDIA's arrives ~26 s later. Now
+  `plymouth.use-simpledrm` where the hardware report puts a monitor on an
+  NVIDIA card (modules/system/nvidia.nix); laptops unchanged. Not chosen:
+  NVIDIA in the initrd (+70 MB of firmware per initrd, three kernels a
+  generation, 1 GB /boot).
+- **open** (2026-12-20): on the desktop the NVIDIA driver takes ~21 s to
+  start on some boots (1 s on another); every other module load (btrfs,
+  usbhid) waits behind it, so the keyboard, Wi-Fi and the SATA drives
+  arrive late. No errors logged. Cold boot vs reboot is a guess; compare.
 - Not needed now: CPU-optimised kernels (CachyOS). Not in nixpkgs, and may not
   boot on older CPUs; the old laptop's CPU is unknown.
 

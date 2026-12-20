@@ -45,4 +45,10 @@ hl.config({
         disable_hyprland_logo = true, -- hyprpaper draws the wallpaper
         allow_session_lock_restore = true,
     },
+    -- No "please donate" popup at startup, and no "what's new" popup
+    -- after a Hyprland update.
+    ecosystem = {
+        no_donation_nag = true,
+        no_update_news = true,
+    },
 })

@@ -3,8 +3,12 @@
 # uncommitted changes included) + this machine's own files in /etc/nixos
 # (hardware, hardware report, settings, local/: not in the repo).
 #
-#   rebuild [switch|boot|test|dry-build] [more nixos-rebuild options]
+#   rebuild [--pull] [switch|boot|test|dry-build] [more nixos-rebuild options]
 #
+#   --pull            first get the newest config from GitHub (git pull,
+#                     fast-forward only: it stops if this checkout has
+#                     commits of its own that aren't pushed). E.g. on the
+#                     laptop, after a change made and pushed on the desktop.
 #   switch (default)  activate now and make it the boot default
 #   boot              only make it the boot default (next reboot)
 #   test              activate now, but boot the old one next time
@@ -14,6 +18,12 @@
 set -euo pipefail
 
 repo=${NIXCONFIG:-$HOME/.local/share/nixconfig}
+
+if [ "${1:-}" = --pull ]; then
+  shift
+  git -C "$repo" pull --ff-only
+fi
+
 action=${1:-switch}
 [ $# -gt 0 ] && shift
 

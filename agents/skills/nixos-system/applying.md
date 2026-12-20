@@ -23,6 +23,7 @@ nix store diff-closures /run/current-system ./result   # what would change
 | `rebuild` | switch: active now and the boot default |
 | `rebuild boot` | boot default only: for kernel/driver changes |
 | `rebuild dry-build` | only lists what would be built or downloaded |
+| `rebuild --pull [action]` | `git pull --ff-only` the checkout first (the newest config from GitHub), then as above |
 
 Home Manager runs as part of the rebuild (it's a NixOS module here); there
 is no separate `home-manager switch`.
