@@ -87,5 +87,5 @@ need reopening; the boot menu changes at the next boot.
 - For one theme: copy the line into that theme's `default.nix`.
 - Something no theme setting covers yet (a new app's colours): add a
   setting to `defaults.nix` with a comment, read it in `home/theming/` via
-  `osConfig.my.themeSettings`, or use `config.my.palette.<slot>` (hex with
+  `config.my.themeSettings`, or use `config.my.palette.<slot>` (hex with
   `#`) in Home Manager. Never hard-code a colour in a config file.

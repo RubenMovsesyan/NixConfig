@@ -13,10 +13,21 @@
     # edit` and forgotten), move it aside as <file>.hm-backup instead of
     # failing the rebuild.
     backupFileExtension = "hm-backup";
-    # A path, not `import ../../home`: given the file, the module system
+    # Paths, not `import ../../home`: given the file, the module system
     # knows where each option is declared (error messages, the skills'
     # options list); an imported function has lost its file name.
-    # For the main user, whatever its name (modules/system/users.nix).
-    users.${config.my.user.name} = ../../home;
+    # For the main user, whatever its name (modules/system/users.nix):
+    # what every machine shares + the Linux desktop.
+    users.${config.my.user.name}.imports = [ ../../home ../../home/linux.nix ];
+
+    # The machine's answers, which Home Manager has as options of its own
+    # (home/my.nix; on the Mac they're set there directly). sharedModules:
+    # modules added to every user's Home Manager configuration.
+    sharedModules = [{
+      my.user = { inherit (config.my.user) name fullName; };
+      my.git.email = config.my.git.email;
+      my.theme = config.my.theme;
+      my.machineLocal.files = config.my.machineLocal.files;
+    }];
   };
 }

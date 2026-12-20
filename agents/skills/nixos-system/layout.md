@@ -2,7 +2,8 @@
 
 ```
 flake.nix               inputs (nixpkgs, home-manager, stylix, ...), mkHost,
-                        nixosConfigurations: vm, machine
+                        nixosConfigurations: vm, machine; mkMac,
+                        homeConfigurations.mac (the Mac: Home Manager only)
 modules/                system-wide (NixOS); default.nix imports them all
   system/               nix, users, kernel + Limine, hardware, nvidia, laptop,
                         networking, security, peripherals
@@ -10,7 +11,10 @@ modules/                system-wide (NixOS); default.nix imports them all
   packages/             unstable.nix (pkgs.unstable.*), flake-packages.nix
   optional/             gaming, creative, virtualisation (my.* switches)
   vm.nix                VM-only settings
-home/                   Home Manager (the user); default.nix imports them all
+home/                   Home Manager (the user); default.nix: what every
+                        machine shares (my.nix: user, git email, theme as
+                        Home Manager options); linux.nix: the Linux desktop;
+                        darwin.nix: the Mac's own
   *.nix                 shell, dev, git, desktop, apps, scripts
   theming/              theme for what Stylix doesn't cover
   config/<app>/         plain config files, linked LIVE into ~/.config

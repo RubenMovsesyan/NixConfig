@@ -3,7 +3,7 @@
 { config, lib, osConfig, pkgs, ... }:
 
 let
-  look = osConfig.my.themeSettings.look;
+  look = config.my.themeSettings.look;
   palette = config.my.palette;
 
   # A colour from the theme file: a slot name ("base0D") or a hex code.

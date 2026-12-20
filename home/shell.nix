@@ -1,5 +1,5 @@
 # zsh and the terminal tools I use in every directory.
-{ pkgs, live, ... }:
+{ lib, pkgs, live, ... }:
 
 {
   programs.zsh = {
@@ -118,7 +118,6 @@
     # Used by the shell functions in home/config/zsh/fns
     ffmpeg # video transcoding
     imagemagick # image conversion (magick)
-    parted # format-drive
 
     # yazi: file previews (shown as images in foot) and menu actions
     ffmpegthumbnailer # video thumbnails
@@ -126,5 +125,9 @@
     _7zz # archive previews and extraction (7-Zip)
     mediainfo # "Show media info"
     exiftool # "Show EXIF"
+  ]
+  # lib.optionals: the list if the condition holds, else [ ]. Linux only:
+  ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+    parted # format-drive
   ];
 }

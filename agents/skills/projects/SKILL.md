@@ -37,10 +37,16 @@ Write a minimal one next to its code:
 {
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
   outputs = { nixpkgs, ... }:
-    let pkgs = nixpkgs.legacyPackages.x86_64-linux; in {
-      devShells.x86_64-linux.default = pkgs.mkShell {
-        packages = [ pkgs.nodejs pkgs.pnpm ];   # what the project needs
-      };
+    let
+      # Linux and the Mac (Apple Silicon) both get the shell.
+      forAll = f: nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-darwin" ]
+        (system: f nixpkgs.legacyPackages.${system});
+    in {
+      devShells = forAll (pkgs: {
+        default = pkgs.mkShell {
+          packages = [ pkgs.nodejs pkgs.pnpm ];   # what the project needs
+        };
+      });
     };
 }
 ```

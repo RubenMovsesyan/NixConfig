@@ -25,6 +25,10 @@
 # Safe to run again: it keeps files that already exist, and asks before
 # replacing settings.nix.
 #
+# On a Mac (with Nix installed) the same commands set up Home Manager only
+# (flake.nix, mkMac): fewer questions (full name, theme, git email),
+# answers in ~/.config/nixconfig-machine/settings.nix, no sudo, no reboot.
+#
 # Adding a per-machine choice: add a question in the QUESTIONS section below
 # (ask_choice / ask_yes_no / ask) that appends its line to `settings`.
 #
@@ -113,11 +117,24 @@ ask_yes_no() {
   done
 }
 
-# /etc/nixos belongs to root: files there are written through sudo.
-# write <file>: what comes in becomes the file.
-write() { sudo tee "$1" > /dev/null; }
+# A Mac gets Home Manager only (flake.nix, mkMac; NOTES.md, "macOS"): no
+# system to build, no sudo. Its own files go in my home,
+# ~/.config/nixconfig-machine, and there are fewer questions (no machine
+# name, no kernel). macOS's own bash is old (3.2): the parts the Mac runs
+# avoid newer features (mapfile, find -printf).
+mac=false
+[ "$(uname)" = Darwin ] && mac=true
 
-sudo mkdir -p "$machine"
+if [ "$mac" = true ]; then
+  machine=${NIXCONFIG_MACHINE:-$HOME/.config/nixconfig-machine}
+  # write <file>: what comes in becomes the file.
+  write() { cat > "$1"; }
+  mkdir -p "$machine/local/home"
+else
+  # /etc/nixos belongs to root: files there are written through sudo.
+  write() { sudo tee "$1" > /dev/null; }
+  sudo mkdir -p "$machine"
+fi
 settings_file="$machine/settings.nix"
 
 # --------------------------------------------------------------- QUESTIONS
@@ -143,28 +160,34 @@ if [ "$ask_questions" = true ]; then
   # description and git's user.name) defaults to the one the account has.
   settings+=("my.user.name = $(nix_string "$user");")
   echo "main user: $user (the account running this)"
-  gecos=$(getent passwd "$user" | cut -d: -f5 | cut -d, -f1)
+  if [ "$mac" = true ]; then gecos=$(id -F)
+  else gecos=$(getent passwd "$user" | cut -d: -f5 | cut -d, -f1); fi
   fullname=$(ask "Your full name (empty: none)" "$gecos")
   [ -n "$fullname" ] && settings+=("my.user.fullName = $(nix_string "$fullname");")
 
-  # Machine name. The installer's default says nothing about the machine:
-  # no default then.
-  current=$(hostname)
-  [ "$current" = "nixos" ] && current=""
-  while true; do
-    host=$(ask "Machine name (lowercase letters, digits, -)" "$current")
-    [[ "$host" =~ ^[a-z0-9][a-z0-9-]*$ ]] && [ "$host" != "vm" ] && break
-    echo "  not a valid name (and 'vm' is taken by the test VM)" >&2
-  done
-  settings+=("networking.hostName = \"$host\";")
+  # Machine name and kernel: NixOS only (a Mac keeps its own name).
+  if [ "$mac" = false ]; then
+    # The installer's default says nothing about the machine: no default
+    # then.
+    current=$(hostname)
+    [ "$current" = "nixos" ] && current=""
+    while true; do
+      host=$(ask "Machine name (lowercase letters, digits, -)" "$current")
+      [[ "$host" =~ ^[a-z0-9][a-z0-9-]*$ ]] && [ "$host" != "vm" ] && break
+      echo "  not a valid name (and 'vm' is taken by the test VM)" >&2
+    done
+    settings+=("networking.hostName = \"$host\";")
 
-  # Kernel: the default boot entry; the other two stay in the boot menu.
-  kernel=$(ask_choice "Default kernel" lts lts latest zen)
-  settings+=("my.kernel.default = \"$kernel\";")
+    # Kernel: the default boot entry; the other two stay in the boot menu.
+    kernel=$(ask_choice "Default kernel" lts lts latest zen)
+    settings+=("my.kernel.default = \"$kernel\";")
+  fi
 
-  # Theme: one of the folders in themes/ (modules/desktop/theme.nix). The
-  # list comes from the folder, so a new theme shows up here by itself.
-  mapfile -t themes < <(find themes -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort)
+  # Theme: one of the folders in themes/ (themes/load.nix). The list comes
+  # from the folder, so a new theme shows up here by itself. (A pattern
+  # ending in / matches only folders, already sorted.)
+  themes=()
+  for dir in themes/*/; do dir=${dir%/}; themes+=("${dir#themes/}"); done
   theme=$(ask_choice "Theme" dune "${themes[@]}")
   settings+=("my.theme = \"$theme\";")
 
@@ -174,8 +197,8 @@ if [ "$ask_questions" = true ]; then
 
   {
     echo "# This machine's own choices, written by bootstrap.sh. Edit freely,"
-    echo "# then run \`rebuild\`. Every my.* option is declared in modules/ (see"
-    echo "# AGENTS.md in the repo). Stays on this machine: not in the repo."
+    echo "# then run \`rebuild\`. Every my.* option is declared in modules/ or"
+    echo "# home/ (see AGENTS.md in the repo). Stays on this machine: not in the repo."
     echo "{"
     for line in "${settings[@]}"; do echo "  $line"; done
     echo "}"
@@ -183,29 +206,47 @@ if [ "$ask_questions" = true ]; then
   echo "wrote $settings_file"
 fi
 
-# ---------------------------------------------------- generated hardware files
-if [ -e "$machine/hardware-configuration.nix" ]; then
-  echo "using the installer's $machine/hardware-configuration.nix (disks)"
+if [ "$mac" = true ]; then
+  # ---------------------------------------------------------- build (Mac)
+  # Home Manager's own generation, built from this flake (the same Home
+  # Manager version as the config), then activated. HOME_MANAGER_BACKUP_EXT:
+  # a file in the way of a link (the old dotfiles) is moved aside as
+  # <file>.hm-backup. Afterwards `rebuild` does this (home-manager switch).
+  echo "building (the first build downloads a lot)..."
+  out=$(nix build --no-link --print-out-paths \
+    --override-input machine "path:$machine" \
+    --option accept-flake-config true \
+    ".#homeConfigurations.mac.activationPackage")
+  if [ "$action" = dry-build ]; then
+    echo "built $out (not activated: dry-build)"
+  else
+    HOME_MANAGER_BACKUP_EXT=hm-backup "$out/activate"
+  fi
 else
-  echo "no $machine/hardware-configuration.nix: disks will be found by label"
-fi
+  # ------------------------------------------------ generated hardware files
+  if [ -e "$machine/hardware-configuration.nix" ]; then
+    echo "using the installer's $machine/hardware-configuration.nix (disks)"
+  else
+    echo "no $machine/hardware-configuration.nix: disks will be found by label"
+  fi
 
-if [ ! -s "$machine/facter.json" ]; then
-  echo "writing a hardware report to $machine/facter.json (needs sudo)..."
-  sudo nix --extra-experimental-features 'nix-command flakes' \
-    run nixpkgs#nixos-facter -- -o "$machine/facter.json"
-fi
-# Readable by my user: deploy.sh on another machine fetches it over SSH.
-sudo chmod 644 "$machine/facter.json"
+  if [ ! -s "$machine/facter.json" ]; then
+    echo "writing a hardware report to $machine/facter.json (needs sudo)..."
+    sudo nix --extra-experimental-features 'nix-command flakes' \
+      run nixpkgs#nixos-facter -- -o "$machine/facter.json"
+  fi
+  # Readable by my user: deploy.sh on another machine fetches it over SSH.
+  sudo chmod 644 "$machine/facter.json"
 
-# ------------------------------------------------------------------- build
-# .#machine with this machine's folder in place of the repo's stand-in
-# (flake.nix, inputs.machine); afterwards `rebuild` does the same.
-echo "building (the first build downloads a lot)..."
-sudo nixos-rebuild "$action" --flake ".#machine" \
-  --override-input machine "path:$machine" \
-  --option extra-experimental-features 'nix-command flakes' \
-  --option accept-flake-config true
+  # ----------------------------------------------------------------- build
+  # .#machine with this machine's folder in place of the repo's stand-in
+  # (flake.nix, inputs.machine); afterwards `rebuild` does the same.
+  echo "building (the first build downloads a lot)..."
+  sudo nixos-rebuild "$action" --flake ".#machine" \
+    --override-input machine "path:$machine" \
+    --option extra-experimental-features 'nix-command flakes' \
+    --option accept-flake-config true
+fi
 
 # ---------------------------------------------------- pushing from here
 # Fetch over HTTPS (works for anyone), push over SSH (needs this machine's
@@ -225,7 +266,13 @@ https://github.com/settings/ssh/new (once per machine):
   $(cat "$key.pub")
 EOF
 
-if [ "$action" = boot ]; then
+if [ "$mac" = true ] && [ "$action" != dry-build ]; then
+  cat <<EOF
+
+Done. Open a new terminal for the new shell. Change this Mac's settings in
+$settings_file and run \`rebuild\`.
+EOF
+elif [ "$action" = boot ]; then
   cat <<EOF
 
 Done. Reboot to start the new system:  sudo reboot

@@ -1327,7 +1327,7 @@ this system (not general-purpose software).
   fetches them for the build.
 - Claude may SSH into the laptop to test and inspect.
 
-## macOS (decided 2026-12-20, branch `mac`)
+## macOS (built 2026-12-20, branch `mac`; not yet switched on the Mac)
 
 The Mac (Apple Silicon, `aarch64-darwin`; now on the old chezmoi dotfiles)
 joins this flake. Nix manages **only my user's dotfiles and project
@@ -1360,11 +1360,18 @@ environments**; macOS and global software stay as they are.
   starship colours).
 - **decided: no global Python.** pyenv, pyenv-virtualenv and the
   `python`/`pip` aliases go; Python comes from project flakes.
-- **proposed: repo layout.**
+- **built: repo layout.**
   - `home/default.nix` keeps the shared modules (shell, git, dev, scripts,
     agents); the Linux desktop ones (theming/, desktop, apps, folders,
-    zen) move to a list imported only on Linux. `home/darwin.nix`: the
-    Mac's own (Ghostty, AeroSpace config, Homebrew on PATH).
+    zen) are in `home/linux.nix`, imported only on NixOS (`imports` can't
+    depend on pkgs, so not an `isLinux` test). `home/darwin.nix`: the
+    Mac's own (Stylix, Ghostty, AeroSpace config, Homebrew on PATH, SSH
+    key from the keychain).
+  - The Mac links only `rebuild` and `nixos-local` from home/bin, and only
+    the `projects` skill (+ a Mac version of `this-machine`); the others
+    are about NixOS and the Linux desktop. Stylix's gtk, blender, forge,
+    gdu and vencord targets are off on the Mac (they write files even
+    without the app); no cursor theme there.
   - The `my.*` values home modules read from NixOS through `osConfig`
     (user name/full name, git email, theme) become Home Manager options:
     NixOS passes its values in; on the Mac the machine's settings file
@@ -1373,20 +1380,22 @@ environments**; macOS and global software stay as they are.
     modules/desktop/theme.nix and the Mac's Stylix setup.
   - Linux-only packages (parted, ...) behind `lib.optionals isLinux`.
   - The Mac's own files (settings.nix: user, email, theme; local/home/*.nix)
-    stay on the Mac, like /etc/nixos on Linux, in a folder the user owns
-    (no sudo); `rebuild` and `bootstrap.sh` detect macOS.
-  - Project templates add `aarch64-darwin` to their systems.
-- **proposed: the Mac's zsh extras** (old `zsh/mac`, `.zshrc`), each kept,
-  moved or dropped:
-  - keep: Homebrew on PATH (`brew shellenv`), after Nix's tools;
-    ssh-agent with the Apple keychain; `~/.config/zsh/secrets` if present.
-  - drop: oh-my-zsh (Home Manager has autosuggestions + syntax
-    highlighting, like Linux); pyenv; nvm (Node from project flakes; Claude
-    Code from Homebrew doesn't need it); Homebrew's CPPFLAGS / LDFLAGS /
-    PKG_CONFIG_PATH / FFMPEG_DIR (compiling is a project flake's job).
-  - open: MacPorts PATH, MoltenVK/Vulkan variables, Swiftly, ghcup,
-    `~/Programs`, `~/scripts`, shadercross, `~/.docker/bin`, `zed -n`:
-    still used? If so: machine-local (local/home/) or a project flake.
+    stay on the Mac in `~/.config/nixconfig-machine` (no sudo);
+    `rebuild`, `nixos-local` and `bootstrap.sh` detect macOS; the
+    bootstrap app exists for aarch64-darwin too.
+  - Project templates build for `x86_64-linux` and `aarch64-darwin`
+    (tested on the Mac: python, rust, cpp; gdb Linux-only).
+- **decided: the Mac's zsh extras** (old `zsh/mac`, `.zshrc`):
+  - kept (home/darwin.nix): Homebrew on PATH, after Nix's tools; the SSH
+    key's passphrase from Apple's keychain (macOS's own ssh-agent instead
+    of starting one per shell).
+  - dropped: oh-my-zsh (Home Manager has autosuggestions + syntax
+    highlighting, like Linux); pyenv; nvm; Homebrew's CPPFLAGS / LDFLAGS /
+    PKG_CONFIG_PATH / FFMPEG_DIR; MacPorts, MoltenVK/Vulkan, Swiftly,
+    ghcup, `~/Programs`, `~/scripts`, shadercross, `~/.docker/bin`,
+    `zed -n`; `~/.config/zsh/secrets` (doesn't exist).
+  - `~/.zshrc.user` (sourced by the old .zshrc): its lines move to a
+    `local/home/*.nix` file if still wanted.
 - **converting**: install Nix (Determinate Systems installer: flakes on,
   survives macOS updates), clone to `~/.local/share/nixconfig`, build
   without switching (`home-manager build`), then switch with

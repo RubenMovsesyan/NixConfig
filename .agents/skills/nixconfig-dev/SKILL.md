@@ -54,6 +54,14 @@ for addresses and serials before committing anything machine-related.
   (an empty stand-in, `machine/`), overridden with
   `--override-input machine path:/etc/nixos` (`home/bin/rebuild`,
   `deploy.sh`). `vm` needs no folder.
+- The Mac: `mkMac` / `homeConfigurations.mac`, Home Manager only
+  (`home/default.nix` + `home/darwin.nix`; Linux gets `home/linux.nix`).
+  Its folder is `~/.config/nixconfig-machine`. Values a home module needs
+  from the machine (user, git email, theme) are Home Manager options in
+  `home/my.nix`, not `osConfig` (null on the Mac). Check a change to
+  `home/` on both: on the Mac, `nix build
+  .#homeConfigurations.mac.activationPackage`; NixOS as usual. Mac changes
+  can't be tested in the VM.
 - A per-machine choice: a `my.*` option (common case as default) in the
   module that uses it + a question in `bootstrap.sh`'s QUESTIONS section.
 - Hardware is detected (facter report, battery at runtime), not asked.

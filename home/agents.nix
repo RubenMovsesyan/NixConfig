@@ -4,7 +4,8 @@
 # "Agent skills").
 #
 # Each skill folder is linked live, as a whole, into both places agents
-# look:
+# look (on the Mac only the skills that apply there: the others are about
+# NixOS and the Linux desktop):
 #   ~/.agents/skills/<skill>  (Codex, and the shared convention)
 #   ~/.claude/skills/<skill>  (Claude Code)
 # so editing or adding a file in the repo applies at once. Skills
@@ -20,12 +21,19 @@
 let
   reference = import ../agents/reference.nix { inherit lib; };
 
+  # osConfig: the NixOS configuration Home Manager is part of; null on the
+  # Mac, where Home Manager runs on its own (flake.nix, mkMac).
+  nixos = osConfig != null;
+
   # The skill folders in agents/skills: builtins.readDir gives
   # { name = "directory" | "regular" | ...; }, keep the folders' names.
-  skills = lib.attrNames
+  allSkills = lib.attrNames
     (lib.filterAttrs (_: kind: kind == "directory") (builtins.readDir ../agents/skills));
+  skills = if nixos then allSkills else [ "projects" ];
 
-  theme = osConfig.my.themeSettings;
+  theme = config.my.themeSettings;
+  # Where the machine's own Home Manager files are (flake.nix).
+  localDir = if nixos then "/etc/nixos/local" else "~/.config/nixconfig-machine/local";
   roles = {
     base00 = "background"; base01 = "surfaces (popups)"; base02 = "selection";
     base03 = "comments, muted"; base04 = "dim text"; base05 = "text";
@@ -71,58 +79,67 @@ let
     } > $out
   '';
 
-  dirs = config.xdg.userDirs;
+  # The home folders (home/folders.nix: Linux only), for the skill.
+  homeFolders = let dirs = config.xdg.userDirs; in ''
+  ## Home folders
+
+  | Folder | For |
+  |---|---|
+  | `${dirs.documents}` | documents |
+  | `${dirs.download}` | downloads (browsers save here) |
+  | `${dirs.pictures}` | pictures; screenshots in `Screenshots/` |
+  | `${dirs.videos}` | videos; screen recordings in `Recordings/` |
+  | `${dirs.projects}` | projects and code: where they usually go (not a rule) |
+  | `${dirs.extraConfig.SCRATCH}` | things to keep across boots for a while that **may be wiped any time**: put temporary work you want to survive a reboot here. Never cleaned automatically, but nothing here is precious. |
+  | `${dirs.extraConfig.GAMES}` | game installs (Heroic, Lutris) |
+  | `/tmp` | things that needn't survive a boot (cleared at boot) |
+
+  Shell variables: `$XDG_DOCUMENTS_DIR`, `$XDG_DOWNLOAD_DIR`,
+  `$XDG_PICTURES_DIR`, `$XDG_VIDEOS_DIR`, `$XDG_PROJECTS_DIR`,
+  `$XDG_SCRATCH_DIR`, `$XDG_GAMES_DIR`.
+
+  '';
 
   # The generated skill's files. pkgs.writeText: a file in the Nix store
   # with this text; pkgs.linkFarm: a folder of links to such files.
-  thisMachine = pkgs.linkFarm "this-machine-skill" [
+  thisMachine = pkgs.linkFarm "this-machine-skill" ([
     {
       name = "SKILL.md";
       path = pkgs.writeText "SKILL.md" ''
         ---
         name: this-machine
         description: >
-          Facts about this particular machine, generated from its NixOS
+          Facts about this particular machine, generated from its
           configuration at the last rebuild: every my.* option with its value
-          here, the current theme's colours and settings, the desktop bar's
-          IPC commands, and the home folders (what Scratch, Projects and Games
-          are for). Read alongside nixos-system, theming and shell-ipc when
-          the exact current value matters.
+          here, the current theme's colours and settings, ${if nixos
+            then "the desktop bar's IPC commands, and the home folders (what Scratch, Projects and Games are for). Read alongside nixos-system, theming and shell-ipc when the exact current value matters."
+            else "and how this Mac is set up (what Nix manages, what Homebrew does)."}
         ---
 
         # This machine (generated at the last rebuild: don't edit)
 
-        Host `${osConfig.networking.hostName}`, NixOS ${osConfig.system.nixos.release},
+        ${if nixos then "Host `${osConfig.networking.hostName}`, NixOS ${osConfig.system.nixos.release}"
+          else ''
+            macOS, with Home Manager only: Nix manages this user's dotfiles,
+            the tools they configure (zsh, starship, tmux, Neovim, fzf, ...) and
+            project environments (`nix develop`, direnv). Other software,
+            global tools included (Claude Code, Codex, apps), comes from
+            Homebrew: `brew install`. Compilers and interpreters belong in a
+            project's flake (the projects skill), not Homebrew. Apply changes
+            with `rebuild` (home-manager switch, no sudo)''},
         config checked out at `${config.my.dotfiles.repo}` ($NIXCONFIG).
 
         - [options.md](options.md): every `my.*` option, its default, where
           it's declared, and its value here.
         - [theme.md](theme.md): the current theme.
-        - [ipc.md](ipc.md): the bar's `qs ipc call` commands.
+        ${lib.optionalString nixos "- [ipc.md](ipc.md): the bar's `qs ipc call` commands."}
 
-        ## Home folders
-
-        | Folder | For |
-        |---|---|
-        | `${dirs.documents}` | documents |
-        | `${dirs.download}` | downloads (browsers save here) |
-        | `${dirs.pictures}` | pictures; screenshots in `Screenshots/` |
-        | `${dirs.videos}` | videos; screen recordings in `Recordings/` |
-        | `${dirs.projects}` | projects and code: where they usually go (not a rule) |
-        | `${dirs.extraConfig.SCRATCH}` | things to keep across boots for a while that **may be wiped any time**: put temporary work you want to survive a reboot here. Never cleaned automatically, but nothing here is precious. |
-        | `${dirs.extraConfig.GAMES}` | game installs (Heroic, Lutris) |
-        | `/tmp` | things that needn't survive a boot (cleared at boot) |
-
-        Shell variables: `$XDG_DOCUMENTS_DIR`, `$XDG_DOWNLOAD_DIR`,
-        `$XDG_PICTURES_DIR`, `$XDG_VIDEOS_DIR`, `$XDG_PROJECTS_DIR`,
-        `$XDG_SCRATCH_DIR`, `$XDG_GAMES_DIR`.
-
+        ${lib.optionalString nixos homeFolders}
         ## This machine's own settings
 
-        In `/etc/nixos/local` (`~/.nixos-local`; how: the machine-local
-        skill). Its files at the last rebuild:
-        ${if osConfig.my.machineLocal.files == [ ] then "none yet."
-          else lib.concatMapStrings (f: "\n- `${f}`") osConfig.my.machineLocal.files}
+        In `${localDir}` (`~/.nixos-local`; ${if nixos then "how: the machine-local skill" else "every `home/*.nix` there is a Home Manager module of this machine's own; `rebuild` commits it first"}). Its files at the last rebuild:
+        ${if config.my.machineLocal.files == [ ] then "none yet."
+          else lib.concatMapStrings (f: "\n- `${f}`") config.my.machineLocal.files}
       '';
     }
     {
@@ -130,14 +147,16 @@ let
       path = pkgs.writeText "options.md" ''
         # The my.* options (generated at the last rebuild)
 
-        Set them for this machine in a file in /etc/nixos/local (the
-        machine-local skill; /etc/nixos/settings.nix holds bootstrap's
-        answers), or change their defaults in the file that declares them.
-        **here** is the value on this machine.
+        Set them for this machine in a file in ${localDir}
+        (${if nixos then "the machine-local skill; /etc/nixos" else "~/.config/nixconfig-machine"}/settings.nix holds
+        bootstrap's answers), or change their defaults in the file that
+        declares them. **here** is the value on this machine.
 
-        ## System (NixOS)
+        ${lib.optionalString nixos ''
+          ## System (NixOS)
 
-        ${osConfig.my.agents.systemOptions}
+          ${osConfig.my.agents.systemOptions}
+        ''}
         ## The user's (Home Manager)
 
         ${reference.options options.my config}
@@ -148,7 +167,7 @@ let
       path = pkgs.writeText "theme.md" ''
         # The current theme (generated at the last rebuild)
 
-        `my.theme = "${osConfig.my.theme}"`: ${theme.name or osConfig.my.theme}, ${theme.polarity}.
+        `my.theme = "${config.my.theme}"`: ${theme.name or config.my.theme}, ${theme.polarity}.
         Available: ${lib.concatMapStringsSep ", " (t: "`${t}`")
           (lib.attrNames (lib.filterAttrs (_: kind: kind == "directory") (builtins.readDir ../themes)))}.
 
@@ -163,8 +182,7 @@ let
         Opacity: ${builtins.toJSON theme.opacity}.
       '';
     }
-    { name = "ipc.md"; path = ipc; }
-  ];
+  ] ++ lib.optional nixos { name = "ipc.md"; path = ipc; });
 
   destinations = [ ".agents/skills" ".claude/skills" ];
 in

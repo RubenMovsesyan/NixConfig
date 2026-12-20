@@ -5,7 +5,7 @@
 { config, pkgs, osConfig, ... }:
 
 let
-  look = osConfig.my.themeSettings.look;
+  look = config.my.themeSettings.look;
 in
 {
   # builtins.toJSON turns a Nix value into JSON text.

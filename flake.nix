@@ -115,29 +115,31 @@
       #                               the main user. Every .nix file there
       #                               counts (modules/system/machine-local.nix)
       # A module can be a file holding just an attribute set like that.
+
+      # A file of the machine's folder: its path in a list if the machine
+      # has it, else [ ]. lib.optional: [ x ] if the condition holds, else [ ].
+      machineFile = machine: name: lib.optional
+        (machine != null && builtins.pathExists (machine + "/${name}"))
+        (machine + "/${name}");
+
+      # Every .nix file in one of the machine's folders, sorted by name,
+      # or [ ] if there's no such folder. builtins.readDir gives
+      # { "<name>" = "regular" | "directory" | ...; }; lib.filterAttrs
+      # keeps the regular files ending in .nix (not hidden ones, like an
+      # editor's temporary files).
+      machineNixFiles = machine: dir:
+        let path = machine + "/${dir}"; in
+        if machine == null || !builtins.pathExists path then [ ]
+        else map (name: path + "/${name}") (lib.sort lib.lessThan (lib.attrNames
+          (lib.filterAttrs
+            (name: kind: kind == "regular" && lib.hasSuffix ".nix" name && !lib.hasPrefix "." name)
+            (builtins.readDir path))));
       mkHost = { hostName ? null, machine ? null }:
         let
-          # The file's path in a list if the machine has it, else [ ].
-          # lib.optional: [ x ] if the condition holds, else [ ].
-          file = name: lib.optional
-            (machine != null && builtins.pathExists (machine + "/${name}"))
-            (machine + "/${name}");
+          file = machineFile machine;
           installerHardware = file "hardware-configuration.nix";
-
-          # Every .nix file in one of the machine's folders, sorted by name,
-          # or [ ] if there's no such folder. builtins.readDir gives
-          # { "<name>" = "regular" | "directory" | ...; }; lib.filterAttrs
-          # keeps the regular files ending in .nix (not hidden ones, like an
-          # editor's temporary files).
-          nixFiles = dir:
-            let path = machine + "/${dir}"; in
-            if machine == null || !builtins.pathExists path then [ ]
-            else map (name: path + "/${name}") (lib.sort lib.lessThan (lib.attrNames
-              (lib.filterAttrs
-                (name: kind: kind == "regular" && lib.hasSuffix ".nix" name && !lib.hasPrefix "." name)
-                (builtins.readDir path))));
-          localSystem = nixFiles "local";
-          localHome = nixFiles "local/home";
+          localSystem = machineNixFiles machine "local";
+          localHome = machineNixFiles machine "local/home";
         in
         lib.nixosSystem {
           system = "x86_64-linux";
@@ -166,6 +168,32 @@
             ]
             ++ lib.optional (hostName != null) { networking.hostName = hostName; };
         };
+
+      # A Mac: Home Manager on its own, no system configuration (NOTES.md,
+      # "macOS"): Nix manages my dotfiles, the tools they configure and
+      # project environments; Homebrew everything else. Its own folder
+      # (`machine`: ~/.config/nixconfig-machine on the Mac, owned by me, so
+      # no sudo) may hold:
+      #   settings.nix         my.user.name, my.user.fullName, my.git.email,
+      #                        my.theme (home/my.nix): a Home Manager module
+      #   local/home/*.nix     the Mac's own Home Manager settings
+      mkMac = { machine ? null, system ? "aarch64-darwin" }:
+        let localHome = machineNixFiles machine "local/home"; in
+        inputs.home-manager.lib.homeManagerConfiguration {
+          # On NixOS, Home Manager uses the system's pkgs; here we make our
+          # own from the same nixpkgs, for the Mac's platform.
+          pkgs = import nixpkgs {
+            inherit system;
+            config.allowUnfree = true;
+          };
+          # `osConfig` is the NixOS configuration Home Manager is part of;
+          # there is none here (home/agents.nix checks for null).
+          extraSpecialArgs = { inherit inputs; osConfig = null; };
+          modules = [ ./home ./home/darwin.nix ]
+            ++ machineFile machine "settings.nix"
+            ++ localHome
+            ++ [{ my.machineLocal.files = map (f: "home/" + baseNameOf f) localHome; }];
+        };
     in
     {
       # The VM for testing (no machine files: disks by label, which the VM
@@ -176,18 +204,29 @@
         machine = mkHost { machine = inputs.machine; };
       };
 
+      # The Mac, built with its folder the same way as `machine`:
+      #   home-manager switch --flake .#mac \
+      #     --override-input machine path:$HOME/.config/nixconfig-machine
+      # (home/bin/rebuild does that).
+      homeConfigurations.mac = mkMac { machine = inputs.machine; };
+
       # For anyone building their own machines from this config.
-      lib = { inherit mkHost; };
+      lib = { inherit mkHost mkMac; };
 
       # Set up a freshly installed NixOS machine, no clone needed first:
       #   nix --extra-experimental-features 'nix-command flakes' \
       #     run --accept-flake-config github:RubenMovsesyan/NixConfig#bootstrap
       # It runs bootstrap.sh, which clones the repo and continues from there.
-      apps.x86_64-linux.bootstrap = {
-        type = "app";
-        program = toString (nixpkgs.legacyPackages.x86_64-linux.writeShellScript "bootstrap"
-          ''exec ${nixpkgs.legacyPackages.x86_64-linux.bash}/bin/bash ${./bootstrap.sh} "$@"'');
-      };
+      # The same on a Mac (Home Manager only). lib.genAttrs: one entry per
+      # platform, { x86_64-linux = f "x86_64-linux"; aarch64-darwin = ...; }.
+      apps = lib.genAttrs [ "x86_64-linux" "aarch64-darwin" ] (system:
+        let pkgs = nixpkgs.legacyPackages.${system}; in {
+          bootstrap = {
+            type = "app";
+            program = toString (pkgs.writeShellScript "bootstrap"
+              ''exec ${pkgs.bash}/bin/bash ${./bootstrap.sh} "$@"'');
+          };
+        });
 
       # `nix flake check` builds these too (next to every configuration):
       # here, that every agent skill's SKILL.md is well-formed

@@ -3,6 +3,10 @@
 # uncommitted changes included) + this machine's own files in /etc/nixos
 # (hardware, hardware report, settings, local/: not in the repo).
 #
+# On a Mac: Home Manager only (flake.nix, mkMac), with the Mac's own files
+# in ~/.config/nixconfig-machine; switch and build work, boot and test
+# don't (no system, no boot loader). No sudo.
+#
 #   rebuild [--pull] [switch|boot|test|dry-build] [more nixos-rebuild options]
 #
 #   --pull            first get the newest config from GitHub (git pull,
@@ -26,6 +30,24 @@ fi
 
 action=${1:-switch}
 [ $# -gt 0 ] && shift
+
+if [ "$(uname)" = Darwin ]; then
+  machine=$HOME/.config/nixconfig-machine
+  mkdir -p "$machine/local/home"
+  nixos-local commit "$(hostname -s): rebuild $action, $(date '+%Y-%m-%d %H:%M')" || true
+  case $action in
+    switch | build) ;;
+    dry-build) action=build; set -- --dry-run "$@" ;;
+    *) echo "rebuild: '$action' isn't possible on a Mac (switch, build, dry-build)" >&2; exit 1 ;;
+  esac
+  # -b hm-backup: a file in the way of a link (one made by hand or by the
+  # old dotfiles) is moved aside as <file>.hm-backup instead of stopping
+  # the switch, as on NixOS (modules/system/home-manager.nix).
+  exec home-manager "$action" -b hm-backup \
+    --flake "$repo#mac" \
+    --override-input machine "path:$machine" \
+    "$@"
+fi
 
 # This machine's own settings (/etc/nixos/local, a git repo of its own):
 # commit what changed, so each build has its snapshot there.

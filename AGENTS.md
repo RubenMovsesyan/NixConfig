@@ -1,6 +1,7 @@
 # AGENTS.md
 
-Ruben's NixOS configuration, as a flake. Ruben is learning NixOS and the Nix
+Ruben's NixOS configuration, as a flake; his Mac uses its Home Manager
+part (dotfiles, project environments). Ruben is learning NixOS and the Nix
 language while building it: explain Nix concepts as they come up, and keep
 the explanatory comments in the `.nix` files.
 
@@ -8,6 +9,7 @@ the explanatory comments in the `.nix` files.
 
 ```
 flake.nix                    inputs, binary caches, mkHost, vm + machine,
+                             mkMac + homeConfigurations.mac (the Mac),
                              the bootstrap app, templates
 bootstrap.sh                 switch a freshly installed machine to this config
                              (curl | bash or nix run: it clones the repo)
@@ -33,7 +35,14 @@ modules/                     NixOS (system-wide). default.nix lists them all.
   optional/                  gaming, creative, virtualisation (switchable groups)
   vm.nix                     settings used only in VM builds
 
-home/                        Home Manager (my user). default.nix lists them all.
+home/                        Home Manager (my user). default.nix: what every
+                             machine shares; linux.nix: the Linux desktop
+                             (theming, desktop, apps, folders, zen);
+                             darwin.nix: the Mac's own (Stylix, Ghostty,
+                             AeroSpace, Homebrew on PATH)
+  my.nix                     my.user.*, my.git.email, my.theme as Home
+                             Manager options (NixOS passes its values in)
+  theme.nix                  theme settings for every machine
   shell.nix dev.nix git.nix desktop.nix scripts.nix
   theming/                   what Stylix doesn't theme, from the same theme:
                              Quickshell (theme.json), Hyprland's look + lock
@@ -47,6 +56,7 @@ home/                        Home Manager (my user). default.nix lists them all.
   zen.nix                    Zen browser via its flake's HM module: profile
                              "default", keyboard shortcuts
   config/                    plain config files, linked LIVE into ~/.config
+    aerospace/               the Mac's window manager (~/.aerospace.toml)
     quickshell/              the bar and widgets (QML): shell.qml, Theme.qml
                              (colours etc. from theming/'s theme.json), bar/,
                              ui/ (shared popup window + controls),
@@ -74,7 +84,8 @@ home/                        Home Manager (my user). default.nix lists them all.
 
 machine/                     empty stand-in for a machine's own folder,
                              which stays on the machine: /etc/nixos
-themes/                      defaults.nix (everything a theme can set) +
+themes/                      load.nix (loads a theme, Stylix's settings;
+                             NixOS and the Mac), defaults.nix (everything a theme can set) +
                              <name>/default.nix (16 base16 colours, anything
                              it changes) + its wallpaper
 templates/{cpp,python,rust}  project environment templates (nix flake init -t)
@@ -162,6 +173,17 @@ agents/                      agent skills that come with the system:
   options, theme, IPC) come from `agents/reference.nix` / `home/agents.nix`,
   never written by hand. Agents may do anything except sudo, which needs
   the user's OK.
+- **The Mac: Home Manager only** (`homeConfigurations.mac`, no nix-darwin).
+  Nix manages my dotfiles, the tools they configure and project
+  environments; Homebrew installs everything else, imperatively (apps,
+  Claude Code, Codex, other CLIs). A tool whose config the repo owns
+  comes from Nix (same `home/` modules as Linux). Its own files stay on it
+  in `~/.config/nixconfig-machine` (`settings.nix`, `local/home/*.nix`),
+  like `/etc/nixos`. Anything Linux-only goes in `home/linux.nix`'s
+  modules or behind `pkgs.stdenv.hostPlatform.isLinux`; the Mac's own in
+  `home/darwin.nix`. Each terminal's config is linked only where it's used
+  (foot: Linux, Ghostty: Mac). Test Mac changes on the Mac:
+  `nix build .#homeConfigurations.mac.activationPackage`, then `rebuild`.
 - **`system.stateVersion` / `home.stateVersion` are never bumped.**
 
 ## Workflow

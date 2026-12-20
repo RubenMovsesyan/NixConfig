@@ -1,11 +1,15 @@
-# My scripts: every file in home/bin is linked live into ~/.local/bin, plus
+# My scripts: the files in home/bin are linked live into ~/.local/bin, plus
 # the `dotfiles` command, which is packaged (it must work even while I'm
 # editing files with it).
 { config, lib, pkgs, live, ... }:
 
 let
-  # builtins.readDir gives { "name" = "regular"; ... } for a folder.
-  scripts = builtins.attrNames (builtins.readDir ./bin);
+  # builtins.readDir gives { "name" = "regular"; ... } for a folder. Most
+  # of them drive the Linux desktop (Wayland, Quickshell); the Mac gets
+  # only the ones that work there.
+  scripts =
+    if pkgs.stdenv.hostPlatform.isDarwin then [ "rebuild" "nixos-local" ]
+    else builtins.attrNames (builtins.readDir ./bin);
 
   dotfiles = pkgs.writeShellApplication {
     name = "dotfiles";

@@ -10,18 +10,11 @@
 { config, lib, pkgs, inputs, ... }:
 
 let
-  # builtins.readDir ../../themes gives { dune = "directory";
-  # "defaults.nix" = "regular"; ... }: the folders are the themes.
-  themeNames = builtins.attrNames
-    (lib.filterAttrs (name: type: type == "directory") (builtins.readDir ../../themes));
-
-  # The chosen theme: defaults.nix with the theme's own file merged over it.
-  # Both files are functions of { pkgs }, so `import file { inherit pkgs; }`
-  # calls them. lib.recursiveUpdate merges nested sets: the theme's
-  # look.border.colors replaces only that, keeping look.border.width.
-  theme = lib.recursiveUpdate
-    (import ../../themes/defaults.nix { inherit pkgs; })
-    (import ../../themes/${config.my.theme} { inherit pkgs; });
+  # themes/load.nix: the theme names, loading one (defaults.nix + the
+  # theme's own file), and Stylix's settings for it. Shared with the Mac
+  # (home/darwin.nix).
+  themes = import ../../themes/load.nix { inherit lib pkgs; };
+  theme = themes.load config.my.theme;
 in
 {
   # Stylix's NixOS module. It also adds its Home Manager module to my user
@@ -30,12 +23,12 @@ in
 
   options.my = {
     theme = lib.mkOption {
-      type = lib.types.enum themeNames;
+      type = lib.types.enum themes.names;
       default = "dune";
       description = "The theme every app uses: a folder in themes/.";
     };
-    # The merged theme, for home/theming/ to read (as osConfig.my.themeSettings:
-    # Home Manager modules see the system's config as `osConfig`).
+    # The loaded theme, for system modules (startup.nix). Home Manager has
+    # its own copy, from the same my.theme (home/my.nix).
     # readOnly: set here only; internal: left out of documentation.
     themeSettings = lib.mkOption {
       type = lib.types.attrs;
@@ -47,15 +40,6 @@ in
   config = {
     my.themeSettings = theme;
 
-    stylix = {
-      enable = true;
-      # A scheme can be a file or, as here, a set of base00..base0F.
-      base16Scheme = theme.colors // { scheme = theme.name; author = "NixConfig"; };
-      image = theme.wallpaper;
-      polarity = theme.polarity;
-      # `inherit (theme) fonts;` is short for `fonts = theme.fonts;`.
-      inherit (theme) fonts cursor opacity;
-      icons = theme.icons // { enable = true; };
-    };
+    stylix = themes.stylix theme;
   };
 }

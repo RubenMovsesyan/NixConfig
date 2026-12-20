@@ -3,9 +3,9 @@
 #   quickshell.nix  the bar and popups' colours, font, sizes, slide
 #   hyprland.nix    gaps, borders, rounding, animations; the lock screen
 #   walker.nix      the launcher and menus
-# The theme itself is osConfig.my.themeSettings: Home Manager modules see the
-# system's configuration as `osConfig`.
-{ config, lib, pkgs, osConfig, ... }:
+# The theme itself is config.my.themeSettings (home/my.nix). Shared theme
+# settings (Linux and Mac) are in home/theme.nix.
+{ config, lib, pkgs, ... }:
 
 let
   # Stylix's colours as "#rrggbb": base00 ... base0F (it has more, like
@@ -41,9 +41,6 @@ in
       blue = base.base0F;
     };
 
-    # Neovim keeps its own colour scheme (its LazyVim config).
-    stylix.targets.neovim.enable = false;
-
     # The wallpaper (config.stylix.image, from the theme), drawn by swaybg: a
     # small program that just paints a picture on every screen, no GPU
     # needed (hyprpaper, Stylix's choice, crashes without one, as in the VM).
@@ -65,13 +62,8 @@ in
       };
     };
 
-    # tmux's config is a live file (home/config/tmux/tmux.conf), so Stylix's
-    # colours, which it adds to Home Manager's generated tmux.conf, go to a
-    # file of their own that tmux.conf reads.
-    xdg.configFile."tmux/theme.conf".text = config.programs.tmux.extraConfig;
-
     # Dark or light for apps that ask (GTK4/libadwaita, browsers).
     dconf.settings."org/gnome/desktop/interface".color-scheme =
-      if osConfig.my.themeSettings.polarity == "light" then "default" else "prefer-dark";
+      if config.my.themeSettings.polarity == "light" then "default" else "prefer-dark";
   };
 }

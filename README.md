@@ -184,3 +184,26 @@ with my key. Works from any Linux with Nix, not only NixOS.
 nix flake init -t $NIXCONFIG#cpp   # or #python, #rust
 direnv allow
 ```
+
+## The Mac (Home Manager only)
+
+On macOS this repo manages only my user's dotfiles, the tools they
+configure (zsh, starship, tmux, Neovim, fzf, yazi, ...) and project
+environments; the theme comes from the same `my.theme` (Stylix).
+Everything else is installed with Homebrew (`brew install`), including
+Claude Code, Codex, Ghostty and AeroSpace (their config is here).
+
+```sh
+# once: install Nix (Determinate Systems installer), then
+nix run --accept-flake-config github:RubenMovsesyan/NixConfig#bootstrap
+# afterwards
+rebuild                  # home-manager switch with this Mac's own files
+rebuild build            # build only
+home-manager generations # older generations (activate one to go back)
+```
+
+The Mac's own settings (full name, theme, git email) are in
+`~/.config/nixconfig-machine/settings.nix`; its own Home Manager modules
+in `~/.config/nixconfig-machine/local/home/*.nix` (`~/.nixos-local`).
+No sudo for any of it. Project templates work on both
+(`nix flake init -t $NIXCONFIG#rust`).

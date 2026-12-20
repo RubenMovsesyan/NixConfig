@@ -9,7 +9,12 @@
 #   nixos-local path               print the folder
 set -euo pipefail
 
-dir=${NIXOS_LOCAL:-/etc/nixos/local}
+# On a Mac the machine's folder is in my home (home/bin/rebuild).
+if [ "$(uname)" = Darwin ]; then
+  dir=${NIXOS_LOCAL:-$HOME/.config/nixconfig-machine/local}
+else
+  dir=${NIXOS_LOCAL:-/etc/nixos/local}
+fi
 git() { command git -C "$dir" "$@"; }
 
 case ${1:-} in
