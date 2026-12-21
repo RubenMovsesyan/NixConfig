@@ -1,7 +1,9 @@
 hl.config({
     input = {
         kb_layout    = "us",
-        kb_options   = "altwin:swap_lalt_lwin",
+        -- compose:caps: Caps Lock is the compose key (home/compose.nix has
+        -- the sequences: Caps, space, e types my email). No Caps Lock.
+        kb_options   = "altwin:swap_lalt_lwin,compose:caps",
         -- Key repeat, like Omarchy: start repeating after 250 ms, then 40
         -- times a second (Hyprland's defaults: 600 ms, 25/s).
         repeat_delay = 250,
@@ -44,8 +46,9 @@ hl.device({
 -- is a PC layout, so undo the swap for that device only. kb_options in a
 -- device block replaces the global value rather than appending to it.
 -- Inert on machines where this receiver isn't present.
+-- compose:caps again here, as this replaces the global options.
 hl.device({
     name       = "logitech-usb-receiver",
     kb_layout  = "us",
-    kb_options = "",
+    kb_options = "compose:caps",
 })

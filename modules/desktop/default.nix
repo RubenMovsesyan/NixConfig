@@ -76,4 +76,16 @@
 
   # Tell Electron/Chromium apps (Discord, ...) to use Wayland directly.
   environment.sessionVariables.NIXOS_OZONE_WL = "1";
+
+  # The compose key (Caps Lock, home/compose.nix) in GTK apps (Zen,
+  # Nautilus, ...): GTK's own compose handling, which reads ~/.XCompose.
+  # By default GTK hands typing to the compositor's input-method protocol,
+  # and with no input method running (we have none) Compose then does
+  # nothing in GTK apps. Qt, foot and Chromium/Electron read ~/.XCompose
+  # themselves and need nothing. Remove this if an input method (fcitx5,
+  # e.g. for Chinese or Japanese typing) is ever added.
+  # sessionVariables (not Hyprland's env): every login gets them, and so
+  # does systemd's user manager, so apps started by Walker (through a
+  # user service) get it too.
+  environment.sessionVariables.GTK_IM_MODULE = "simple";
 }

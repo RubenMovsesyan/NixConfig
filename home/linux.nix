@@ -14,5 +14,6 @@
     ./apps.nix
     ./folders.nix # Documents, Downloads, ..., Scratch, Games
     ./zen.nix # Zen browser and its settings (keyboard shortcuts)
+    ./compose.nix # Caps Lock compose: ~/.XCompose (name, email, accents)
   ];
 }

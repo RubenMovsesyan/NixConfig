@@ -1012,6 +1012,25 @@ replaces:
 - **built**: a "Keep awake" switch in the display popup too (the same one
   as the power popup's), so staying awake doesn't need the power settings.
 
+### Compose key (built 2026-12-21)
+Like Omarchy's: Caps Lock starts a compose sequence.
+- **decided**: Caps Lock is Compose (`compose:caps`; Omarchy's older
+  setup, not its newer Shift+Caps). No Caps Lock.
+- **decided**: sequences: Compose space n = full name, Compose space e =
+  this machine's git email (both from settings.nix, never in the repo), and
+  the standard list (accents: ' e = é etc.). Not Omarchy's emoji set.
+- **built**: `home/compose.nix` (~/.XCompose, Linux only) and
+  `home/config/hypr/input.lua`. No input method (Omarchy runs fcitx5):
+  apps read ~/.XCompose themselves. GTK apps did nothing with Compose
+  until `GTK_IM_MODULE=simple` (modules/desktop/default.nix): by default
+  GTK hands keys to the Wayland input-method protocol, and nothing serves
+  it. VM-tested (accents, name, email): foot, Nautilus and Zen, opened
+  from Walker too.
+- **later**: the Mac. No compose key there. Candidates: Raycast (Caps Lock
+  as Hyper Key + script commands for name/email, snippets with keywords),
+  a DefaultKeyBinding.dict (prefix-key sequences, native apps only),
+  Espanso.
+
 ### Theming
 - **decided** (2026-12-17): Stylix, for the least upkeep (I don't switch
   themes often): it themes every app it knows from one theme; generated
