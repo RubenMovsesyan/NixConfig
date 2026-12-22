@@ -85,8 +85,8 @@ Some tools only come from their vendor's installer (a work CLI, Devin's
 by its full path, not its folder (`~/.local/bin` isn't on PATH):
 
 ```nix
-# NixOS: /etc/nixos/local/home/programs.nix (machine-local skill);
-# Mac / other distros: ~/.config/nixconfig-machine/settings.nix
+# ~/.nixos-local/home/programs.nix on every machine (NixOS:
+# /etc/nixos/local; Mac, other distros: ~/.config/nixconfig-machine/local)
 { my.programs = [ "~/.local/bin/devin" ]; }
 ```
 

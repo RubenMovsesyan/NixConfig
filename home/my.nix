@@ -47,7 +47,8 @@ in
     # their folder. Linked into my profile (home/scripts.nix): the link
     # holds only the path, so an update of the program (a new version,
     # overwritten in place) needs no rebuild. A program Nix also has comes
-    # from Nix. Per machine: settings.nix or local/home/*.nix.
+    # from Nix. Per machine: ~/.nixos-local/home/programs.nix (bootstrap
+    # writes it on the Mac and other distros).
     programs = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];

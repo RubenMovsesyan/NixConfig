@@ -300,25 +300,6 @@ if [ "$ask_questions" = true ]; then
     [ "$setup" = desktop ] && settings+=("my.desktop.enable = true;")
   fi
 
-  if [ "$kind" != nixos ]; then
-    # Programs installed outside Nix (by their own installers, e.g. Devin's
-    # into ~/.local/bin): with this config only Nix's programs and the
-    # system's are on PATH, plus the ones listed by full path in
-    # my.programs (home/my.nix; not their whole folder).
-    found=$(outside_programs || true)
-    if [ -n "$found" ]; then
-      echo "Programs installed outside Nix that are on your PATH now:"
-      echo "$found" | sed 's/^/  /'
-      echo "Keep which on PATH? (full paths, space-separated; - for none)"
-      keep=$(ask " " "$(echo "$found" | tr '\n' ' ' | sed 's/ $//')")
-      if [ "$keep" != - ] && [ -n "$keep" ]; then
-        list=""
-        for prog in $keep; do list="$list $(nix_string "$prog")"; done
-        settings+=("my.programs = [$list ];")
-      fi
-    fi
-  fi
-
   settings_text=$(
     echo "# This machine's own choices, written by bootstrap.sh. Edit freely,"
     echo "# then run \`rebuild\`. Every my.* option is declared in modules/ or"
@@ -327,6 +308,37 @@ if [ "$ask_questions" = true ]; then
     for line in "${settings[@]}"; do echo "  $line"; done
     echo "}"
   )
+fi
+
+# Programs installed outside Nix (by their own installers, e.g. Devin's
+# into ~/.local/bin): with this config only Nix's programs and the system's
+# are on PATH, plus the ones listed by full path in my.programs (home/my.nix;
+# not their whole folder). My own choice, so it goes in my own folder:
+# ~/.nixos-local/home/programs.nix (the machine folder's local/), not
+# settings.nix. Asked only while that file doesn't exist yet.
+programs_file="$machine/local/home/programs.nix"
+programs_text=""
+if [ "$kind" != nixos ] && [ ! -e "$programs_file" ]; then
+  found=$(outside_programs || true)
+  if [ -n "$found" ]; then
+    echo "Programs installed outside Nix that are on your PATH now:"
+    echo "$found" | sed 's/^/  /'
+    echo "Keep which on PATH? (full paths, space-separated; - for none;"
+    echo "  later: ~/.nixos-local/home/programs.nix, then rebuild)"
+    keep=$(ask " " "$(echo "$found" | tr '\n' ' ' | sed 's/ $//')")
+    if [ "$keep" != - ] && [ -n "$keep" ]; then
+      programs_text=$(
+        echo "# Programs from outside Nix to put on PATH, each by its full path"
+        echo "# (only these, not their folder): my.programs in home/my.nix."
+        echo "# Written by bootstrap.sh; edit freely, then run \`rebuild\`."
+        echo "{"
+        echo "  my.programs = ["
+        for prog in $keep; do echo "    $(nix_string "$prog")"; done
+        echo "  ];"
+        echo "}"
+      )
+    fi
+  fi
 fi
 
 # Another Linux: what needs the system (sudo), asked now too.
@@ -368,6 +380,11 @@ fi
 if [ "$ask_questions" = true ]; then
   printf '%s\n' "$settings_text" | write "$settings_file"
   echo "wrote $settings_file"
+fi
+if [ -n "$programs_text" ]; then
+  mkdir -p "$(dirname "$programs_file")"
+  printf '%s\n' "$programs_text" > "$programs_file"
+  echo "wrote $programs_file"
 fi
 
 if [ "$kind" = linux ] && [ "$action" != dry-build ]; then

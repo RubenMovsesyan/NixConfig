@@ -130,8 +130,8 @@ let
             Homebrew: `brew install`. Compilers and interpreters belong in a
             project's flake (the projects skill), not Homebrew. A program
             installed by its own installer (not Homebrew) is on PATH only if
-            listed by full path in `my.programs` (~/.config/nixconfig-machine/
-            settings.nix): ~/.local/bin isn't on PATH. Apply changes with
+            listed by full path in `my.programs` (~/.nixos-local/home/
+            programs.nix): ~/.local/bin isn't on PATH. Apply changes with
             `rebuild` (home-manager switch, no sudo)''
           else ''
             A Linux distro that isn't NixOS, with Home Manager only: Nix
@@ -145,8 +145,8 @@ let
             project's flake (the projects skill). Programs installed
             outside Nix (by their own installer, e.g. into ~/.local/bin) are
             on PATH only if listed by full path in `my.programs`
-            (~/.config/nixconfig-machine/settings.nix): ~/.local/bin isn't
-            on PATH. Apply changes with `rebuild` (home-manager switch, no sudo)''},
+            (~/.nixos-local/home/programs.nix): ~/.local/bin isn't on
+            PATH. Apply changes with `rebuild` (home-manager switch, no sudo)''},
         config checked out at `${config.my.dotfiles.repo}` ($NIXCONFIG).
 
         - [options.md](options.md): every `my.*` option, its default, where

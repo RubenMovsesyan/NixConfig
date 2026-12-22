@@ -98,6 +98,19 @@ Lists (packages, kernel parameters, ports) don't conflict: they add up.
 }
 ```
 
+**Programs from outside Nix** (a vendor's installer, e.g. Devin's), each
+by its full path, only those (not their folder; `~/.local/bin` isn't on
+PATH):
+```nix
+# home/programs.nix
+{
+  my.programs = [ "~/.local/bin/devin" ];
+}
+```
+On a Mac or another distro this folder is
+`~/.config/nixconfig-machine/local` (still `~/.nixos-local`); bootstrap
+writes `home/programs.nix` there from the programs the old PATH had.
+
 ## Secrets
 
 **Never put a password, key or token in these files.** Every build copies

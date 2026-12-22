@@ -1498,4 +1498,5 @@ old). I use them over SSH.
   longer on PATH anywhere (installers drop anything there): my scripts are
   a package of links into the repo (home/scripts.nix), still live.
   Bootstrap (Mac, other distros) lists the programs the old PATH had and
-  offers to keep them.
+  offers to keep them, in ~/.nixos-local/home/programs.nix (my own
+  folder, not settings.nix, which holds bootstrap's machine answers).
