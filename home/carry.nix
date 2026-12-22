@@ -87,7 +87,7 @@ let
         __HM_SESS_VARS_SOURCED __HM_ZSH_SESS_VARS_SOURCED
       export HOME=$home
       export NIXCONFIG_SHELL=1 NIXCONFIG_REAL_HOME=$real_home
-      export PATH="$profile/bin:$home/.local/bin:$PATH"
+      export PATH="$profile/bin:$PATH"
       exec "$profile/bin/zsh" -l "$@"
     '';
   };

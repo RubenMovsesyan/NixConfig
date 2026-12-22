@@ -3,7 +3,7 @@ name: nixos-system
 description: >
   How this NixOS machine is built and changed. Use before changing anything
   about the system or the user's setup: installed software, services,
-  settings, dotfiles in ~/.config, ~/.local/bin scripts, the kernel, boot,
+  settings, dotfiles in ~/.config, my scripts (home/bin), the kernel, boot,
   users, or this machine's own settings (/etc/nixos). Covers where the
   config lives ($NIXCONFIG), which file a change belongs in, live files vs
   Nix, applying a change (rebuild), rolling back, the my.* options, and
@@ -39,7 +39,7 @@ rules; this skill is the short version for working on the running machine.
 | Change | Where | Applies |
 |---|---|---|
 | Hyprland, Quickshell bar, Walker, btop, nvim, yazi, tmux, zsh files | `$NIXCONFIG/home/config/<app>/` (linked live into `~/.config`) | immediately (reload the app) |
-| My scripts | `$NIXCONFIG/home/bin/` (live in `~/.local/bin`) | immediately |
+| My scripts | `$NIXCONFIG/home/bin/` (on PATH as links to these files: home/scripts.nix; a new script needs a rebuild) | immediately |
 | Settings Home Manager has options for (git, foot, starship, ...) | `$NIXCONFIG/home/*.nix` | rebuild |
 | System packages, services, hardware, boot | `$NIXCONFIG/modules/<topic>/` | rebuild |
 | A choice that differs per machine | a `my.*` option + this machine's `/etc/nixos/settings.nix` | rebuild (sudo to edit) |

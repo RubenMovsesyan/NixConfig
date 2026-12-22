@@ -76,7 +76,7 @@ deploy_nixos() {
   # Its local/ settings repo first: commit what changed there ("|| true": a
   # machine whose checkout doesn't have the script yet).
   # (In single quotes, so $(hostname) and $(date) run there.)
-  ssh "$addr" '~/.local/bin/nixos-local commit "$(hostname): deploy '"$action"', $(date "+%Y-%m-%d %H:%M")" 2>/dev/null || true'
+  ssh "$addr" '~/.local/share/nixconfig/home/bin/nixos-local commit "$(hostname): deploy '"$action"', $(date "+%Y-%m-%d %H:%M")" 2>/dev/null || true'
   # Whichever of these it has (tar fails on a missing file, so `ls` picks
   # the ones that exist); local/ without its git history.
   ssh "$addr" 'cd /etc/nixos && tar cf - --exclude=.git $(ls -d hardware-configuration.nix facter.json settings.nix local 2>/dev/null)' |
@@ -118,7 +118,7 @@ deploy_home() {
   fi
   echo "==> Fetching $addr:~/.config/nixconfig-machine"
   mkdir -p "$machine"
-  ssh "$addr" '~/.local/bin/nixos-local commit "$(hostname): deploy, $(date "+%Y-%m-%d %H:%M")" 2>/dev/null || true'
+  ssh "$addr" '~/.local/share/nixconfig/home/bin/nixos-local commit "$(hostname): deploy, $(date "+%Y-%m-%d %H:%M")" 2>/dev/null || true'
   ssh "$addr" 'cd ~/.config/nixconfig-machine && tar cf - --exclude=.git $(ls -d settings.nix local 2>/dev/null)' |
     tar xf - -C "$machine"
   [ -e "$machine/settings.nix" ] || {

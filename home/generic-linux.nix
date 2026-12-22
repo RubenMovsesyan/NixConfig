@@ -7,7 +7,7 @@
 # installer puts them there), /usr/bin and the rest after. So a program
 # both have comes from Nix for me (and from apt for everyone else), and
 # what only the distro has (systemctl, apt, the server's own software)
-# still works. Programs installed outside both: my.extraPath (home/my.nix).
+# still works. Programs installed outside both: my.programs (home/my.nix).
 { config, lib, pkgs, ... }:
 
 let
@@ -41,9 +41,6 @@ in
     bashrcExtra = ''
       . "${pkgs.nix}/etc/profile.d/nix.sh"
       . "${profile}/etc/profile.d/hm-session-vars.sh"
-      # My scripts (rebuild, ...) and programs installed into ~/.local/bin
-      # (Devin): zsh adds it in its own setup (config/zsh/envs), bash here.
-      case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) PATH="$HOME/.local/bin:$PATH" ;; esac
     '';
     # A login shell (an SSH session, a console login) becomes Nix's zsh:
     # `exec` replaces bash with it. Not for `bash` typed by hand, a script,

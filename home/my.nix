@@ -42,15 +42,17 @@ in
       description = "Set up our desktop (Hyprland, the bar, apps), not just the terminal environment.";
     };
 
-    # Folders of programs installed outside Nix (by their own installer,
-    # e.g. ~/.devin/bin), added to PATH after Nix's. Installers usually add
-    # them to ~/.bashrc or ~/.profile, which Home Manager writes on another
-    # distro: bootstrap.sh finds such lines and offers to keep them here.
-    extraPath = lib.mkOption {
+    # Programs installed outside Nix (by their own installer, e.g. Devin's
+    # in ~/.local/bin), each by its full path: only these, not the rest of
+    # their folder. Linked into my profile (home/scripts.nix): the link
+    # holds only the path, so an update of the program (a new version,
+    # overwritten in place) needs no rebuild. A program Nix also has comes
+    # from Nix. Per machine: settings.nix or local/home/*.nix.
+    programs = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
-      example = [ "$HOME/.devin/bin" ];
-      description = "Extra folders for PATH (this machine's programs from outside Nix).";
+      example = [ "~/.local/bin/devin" "/opt/tools/bin/sometool" ];
+      description = "Programs from outside Nix to put on PATH, by full path (~/ allowed).";
     };
 
     theme = lib.mkOption {

@@ -89,7 +89,8 @@ home/                        Home Manager (my user). default.nix: what every
                              startup/ (the lock at boot and the loading
                              cover after login; lines.txt, the splash's
                              loading lines)
-  bin/                       my scripts, linked live into ~/.local/bin
+  bin/                       my scripts, on PATH as links to these files
+                             (home/scripts.nix: live; ~/.local/bin isn't on PATH)
   dotfiles.sh                the `dotfiles` command (edit/save/revert)
 
 machine/                     empty stand-in for a machine's own folder,
@@ -202,7 +203,8 @@ agents/                      agent skills that come with the system:
   Nix's zsh. Terminal only unless `my.desktop.enable` (the desktop on
   another distro isn't built yet). Nothing there may change what other
   users or a GNOME session see (Stylix themes only the terminal programs:
-  home/standalone.nix). Programs installed outside Nix: `my.extraPath`.
+  home/standalone.nix). Programs installed outside Nix: by full path in
+  `my.programs` (only those, not their folder; ~/.local/bin isn't on PATH).
   Updated with `deploy.sh` from here or `rebuild --pull` there. Test in
   an Ubuntu VM (cloud image) before the servers.
 - **The carry-in shell** (`nix run .#shell`, home/carry.nix): the same

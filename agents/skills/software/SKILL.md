@@ -77,3 +77,19 @@ See the **projects** skill. For a quick script: `nix shell nixpkgs#python3
   commits flake.lock only if the rebuild worked; `--no-rebuild` to just
   commit). Running it rebuilds, so ask the user first. Don't install a
   second copy with npm or mise.
+
+## A program from its own installer (not Nix)
+
+Some tools only come from their vendor's installer (a work CLI, Devin's
+`curl | bash`). Only with the user's OK; then put the one program on PATH
+by its full path, not its folder (`~/.local/bin` isn't on PATH):
+
+```nix
+# NixOS: /etc/nixos/local/home/programs.nix (machine-local skill);
+# Mac / other distros: ~/.config/nixconfig-machine/settings.nix
+{ my.programs = [ "~/.local/bin/devin" ]; }
+```
+
+`rebuild`. It's linked into the profile, after Nix's programs (a name Nix
+also has comes from Nix); the link holds only the path, so the tool's own
+updates need no rebuild.

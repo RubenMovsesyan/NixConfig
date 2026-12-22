@@ -18,7 +18,7 @@ home/                   Home Manager (the user); default.nix: what every
   *.nix                 shell, dev, git, desktop, apps, scripts
   theming/              theme for what Stylix doesn't cover
   config/<app>/         plain config files, linked LIVE into ~/.config
-  bin/                  scripts, linked live into ~/.local/bin
+  bin/                  scripts, on PATH as links to these files (live)
 agents/skills/          these skills (each folder linked into
                         ~/.agents/skills and ~/.claude/skills; the
                         generated this-machine skill comes from

@@ -1491,3 +1491,11 @@ old). I use them over SSH.
   home/carry.nix; bootstrap.sh's three kinds; `rebuild`, `nixos-local`
   and `deploy.sh` for other distros. Tested in an Ubuntu 24.04 cloud
   image VM (a second user, apt packages, an installer's PATH line).
+- **decided 2026-12-21: programs from outside Nix by full path**
+  (`my.programs`, replaces `my.extraPath`): each listed program is linked
+  into my profile (after Nix's; links hold only the path, so the tool's own
+  updates need no rebuild); never a whole folder. `~/.local/bin` is no
+  longer on PATH anywhere (installers drop anything there): my scripts are
+  a package of links into the repo (home/scripts.nix), still live.
+  Bootstrap (Mac, other distros) lists the programs the old PATH had and
+  offers to keep them.

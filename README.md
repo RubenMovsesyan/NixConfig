@@ -236,10 +236,20 @@ rebuild                  # or rebuild --pull
 ```
 
 The machine's own settings are in `~/.config/nixconfig-machine/settings.nix`
-(full name, theme, git email, `my.desktop.enable`, `my.extraPath`: folders
-of programs installed outside Nix, such as Devin's). Bootstrap offers to
-keep the PATH folders the old shell files added; the old files themselves
-stay next to the new ones as `*.hm-backup`. Terminal only for now:
+(full name, theme, git email, `my.desktop.enable`, `my.programs`).
+
+Programs installed outside Nix (Devin's installer, a work tool) are on
+PATH only if listed by their full path in `my.programs`; only those, not
+the rest of their folder (`~/.local/bin` isn't on PATH). They come after
+Nix's, as links, so an update in place needs no rebuild:
+
+```nix
+my.programs = [ "~/.local/bin/devin" "/opt/tools/bin/sometool" ];
+```
+
+Bootstrap lists the programs your old PATH had (from the old shell files
+and `~/.local/bin`) and offers to keep them; the old files themselves stay
+next to the new ones as `*.hm-backup`. The same works on the Mac. Terminal only for now:
 `my.desktop.enable` is recorded but the desktop isn't built for other
 distros yet.
 

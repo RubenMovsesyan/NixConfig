@@ -4,8 +4,8 @@ export VISUAL=nvim
 export PAGER=less
 export NVIM_PROFILE="home"
 
-# Scripts from this repo are linked into ~/.local/bin.
-export PATH="$HOME/.local/bin:$PATH"
+# My scripts and my.programs are in my profile (home/scripts.nix); ~/.local/bin
+# isn't on PATH: installers drop anything there.
 
 # Removed from the old (non-NixOS) version:
 #   XDG_DATA_DIRS=/usr/share...  would hide every Nix-installed app

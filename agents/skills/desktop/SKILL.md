@@ -101,7 +101,7 @@ one picture: the theme's wallpaper blurred at build time.
   (the session's own output; needs root, or look in the user journal).
 - The text consoles (Ctrl+Alt+F2...) still give a plain login.
 
-## Tools (in ~/.local/bin, live from `$NIXCONFIG/home/bin`)
+## Tools (on PATH, live from `$NIXCONFIG/home/bin`)
 
 | Command | Does |
 |---|---|

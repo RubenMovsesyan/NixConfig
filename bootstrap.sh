@@ -168,7 +168,7 @@ ask_yes_no() {
 # old_path_dirs: folders my old shell files add to PATH (an installer's
 # `export PATH="$HOME/.devin/bin:$PATH"` and the like), one per line,
 # without the system's and Nix's own. Home Manager replaces those files
-# on another distro; these can be kept (my.extraPath).
+# on another distro (outside_programs offers what is in them).
 old_path_dirs() {
   local f
   for f in "$HOME/.bashrc" "$HOME/.profile" "$HOME/.bash_profile" "$HOME/.zshrc" \
@@ -179,8 +179,29 @@ old_path_dirs() {
     grep -E '^[[:space:]]*(export[[:space:]]+)?PATH=' "$f" 2>/dev/null |
       sed -E 's/^[[:space:]]*(export[[:space:]]+)?PATH=//; s/["'\'']//g; s/[[:space:]]*(#.*)?$//' |
       tr ':' '\n'
-  done | grep -vE '^\$\{?PATH\}?$|^$|^/usr/|^/bin$|^/sbin$|^/snap/|^/nix/|\.nix-profile' |
+  done | grep -vE '^\$\{?PATH\}?$|^$|^/usr/|^/opt/homebrew/|^/bin$|^/sbin$|^/snap/|^/nix/|\.nix-profile' |
     awk '!seen[$0]++' # each once, in order
+}
+
+# outside_programs: programs installed outside Nix that are on my PATH now:
+# those in the folders my old shell files add, and in ~/.local/bin (where
+# installers such as Devin's put theirs; it isn't on PATH with this config).
+# One full path per line, ~/ for the home folder; Nix's own links (Home
+# Manager's, this repo's scripts) left out. Offered for my.programs.
+outside_programs() {
+  local dir f target tilde="~" # (a literal ~: bash expands one written in place)
+  { old_path_dirs; echo "$HOME/.local/bin"; } | while read -r dir; do
+    dir=${dir/#\~/$HOME}
+    dir=${dir//\$\{HOME\}/$HOME}
+    dir=${dir//\$HOME/$HOME}
+    [ -d "$dir" ] || continue
+    for f in "$dir"/*; do
+      [ -f "$f" ] && [ -x "$f" ] || continue
+      target=$(readlink "$f" 2>/dev/null || true)
+      case $target in /nix/store/* | */nixconfig/*) continue ;; esac
+      echo "${f/#"$HOME"/$tilde}"
+    done
+  done | awk '!seen[$0]++'
 }
 
 # The machine's own folder: /etc/nixos on NixOS (root's: written through
@@ -277,20 +298,23 @@ if [ "$ask_questions" = true ]; then
     echo "  the choice is recorded, and the terminal is set up)."
     setup=$(ask_choice "Set up" terminal terminal desktop)
     [ "$setup" = desktop ] && settings+=("my.desktop.enable = true;")
+  fi
 
-    # Programs installed outside Nix (by their own installers) that my old
-    # shell files put on PATH: Home Manager replaces those files, so keep
-    # the folders in settings.nix (my.extraPath). ~/.local/bin is on PATH
-    # anyway (home/config/zsh/envs).
-    found=$(old_path_dirs | grep -vE '^(\$HOME|~|'"$HOME"')/\.local/bin/?$' || true)
+  if [ "$kind" != nixos ]; then
+    # Programs installed outside Nix (by their own installers, e.g. Devin's
+    # into ~/.local/bin): with this config only Nix's programs and the
+    # system's are on PATH, plus the ones listed by full path in
+    # my.programs (home/my.nix; not their whole folder).
+    found=$(outside_programs || true)
     if [ -n "$found" ]; then
-      echo "Your current shell files add these folders to PATH:"
+      echo "Programs installed outside Nix that are on your PATH now:"
       echo "$found" | sed 's/^/  /'
-      keep=$(ask "Keep which on PATH, after Nix's (space-separated; - for none)" "$(echo "$found" | tr '\n' ' ' | sed 's/ $//')")
+      echo "Keep which on PATH? (full paths, space-separated; - for none)"
+      keep=$(ask " " "$(echo "$found" | tr '\n' ' ' | sed 's/ $//')")
       if [ "$keep" != - ] && [ -n "$keep" ]; then
         list=""
-        for dir in $keep; do list="$list $(nix_string "$dir")"; done
-        settings+=("my.extraPath = [$list ];")
+        for prog in $keep; do list="$list $(nix_string "$prog")"; done
+        settings+=("my.programs = [$list ];")
       fi
     fi
   fi
@@ -338,7 +362,7 @@ esac
 # and the Mac, where it isn't needed yet or at all).
 if [ "$kind" = linux ] && [ "$action" != dry-build ] &&
   { [ "$install_nix_now" = true ] || [ "$trust" = true ]; }; then
-  sudo -v
+  sudo true
 fi
 
 if [ "$ask_questions" = true ]; then
