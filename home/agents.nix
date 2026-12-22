@@ -21,9 +21,11 @@
 let
   reference = import ../agents/reference.nix { inherit lib; };
 
-  # osConfig: the NixOS configuration Home Manager is part of; null on the
-  # Mac, where Home Manager runs on its own (flake.nix, mkMac).
+  # osConfig: the NixOS configuration Home Manager is part of; null where
+  # Home Manager runs on its own (the Mac, another distro: flake.nix,
+  # mkHome).
   nixos = osConfig != null;
+  mac = pkgs.stdenv.hostPlatform.isDarwin;
 
   # The skill folders in agents/skills: builtins.readDir gives
   # { name = "directory" | "regular" | ...; }, keep the folders' names.
@@ -113,19 +115,32 @@ let
           configuration at the last rebuild: every my.* option with its value
           here, the current theme's colours and settings, ${if nixos
             then "the desktop bar's IPC commands, and the home folders (what Scratch, Projects and Games are for). Read alongside nixos-system, theming and shell-ipc when the exact current value matters."
-            else "and how this Mac is set up (what Nix manages, what Homebrew does)."}
+            else if mac then "and how this Mac is set up (what Nix manages, what Homebrew does)."
+            else "and how this machine is set up (a Linux distro with Home Manager only: what Nix manages, what the distro does)."}
         ---
 
         # This machine (generated at the last rebuild: don't edit)
 
         ${if nixos then "Host `${osConfig.networking.hostName}`, NixOS ${osConfig.system.nixos.release}"
-          else ''
+          else if mac then ''
             macOS, with Home Manager only: Nix manages this user's dotfiles,
             the tools they configure (zsh, starship, tmux, Neovim, fzf, ...) and
             project environments (`nix develop`, direnv). Other software,
             global tools included (Claude Code, Codex, apps), comes from
             Homebrew: `brew install`. Compilers and interpreters belong in a
             project's flake (the projects skill), not Homebrew. Apply changes
+            with `rebuild` (home-manager switch, no sudo)''
+          else ''
+            A Linux distro that isn't NixOS, with Home Manager only: Nix
+            manages this user's dotfiles, the tools they configure (zsh,
+            starship, tmux, Neovim, fzf, ...) and project environments (`nix
+            develop`, direnv). Nix's programs come first on PATH; the
+            distro's (apt, /usr/bin) are the fallback, and are what other
+            users of this machine and `sudo` get. Don't install or remove
+            system packages (apt) without the user's OK: other people may
+            use this machine. Compilers and interpreters belong in a
+            project's flake (the projects skill). Programs installed
+            outside Nix: their folders go in `my.extraPath`. Apply changes
             with `rebuild` (home-manager switch, no sudo)''},
         config checked out at `${config.my.dotfiles.repo}` ($NIXCONFIG).
 

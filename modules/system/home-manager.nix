@@ -27,6 +27,8 @@
       my.user = { inherit (config.my.user) name fullName; };
       my.git.email = config.my.git.email;
       my.theme = config.my.theme;
+      # A NixOS machine always has our desktop.
+      my.desktop.enable = true;
       my.machineLocal.files = config.my.machineLocal.files;
     }];
   };

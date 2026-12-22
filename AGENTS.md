@@ -1,19 +1,24 @@
 # AGENTS.md
 
-Ruben's NixOS configuration, as a flake; his Mac uses its Home Manager
-part (dotfiles, project environments). Ruben is learning NixOS and the Nix
-language while building it: explain Nix concepts as they come up, and keep
-the explanatory comments in the `.nix` files.
+Ruben's NixOS configuration, as a flake; his Mac and his work's Ubuntu
+servers use its Home Manager part (dotfiles, project environments).
+Ruben is learning NixOS and the Nix language while building it: explain
+Nix concepts as they come up, and keep the explanatory comments in the
+`.nix` files.
 
 ## Layout
 
 ```
 flake.nix                    inputs, binary caches, mkHost, vm + machine,
-                             mkMac + homeConfigurations.mac (the Mac),
-                             the bootstrap app, templates
-bootstrap.sh                 switch a freshly installed machine to this config
+                             mkHome: mkMac + homeConfigurations.mac (the
+                             Mac), mkLinux + .linux (other distros), the
+                             carry-in shell (packages/apps .shell), the
+                             bootstrap app, templates
+bootstrap.sh                 set up a machine with this config: detects NixOS,
+                             macOS or another Linux; asks first, then works
                              (curl | bash or nix run: it clones the repo)
-deploy.sh                    build a machine here, switch it over SSH
+deploy.sh                    build machines here, switch them over SSH
+                             (NixOS: the system; other distros: Home Manager)
 flake.lock                   exact pinned versions of every input
 NOTES.md                     features wanted: decided / open / later. The plan.
 README.md                    commands: VM testing, installing, updating
@@ -38,8 +43,13 @@ modules/                     NixOS (system-wide). default.nix lists them all.
 home/                        Home Manager (my user). default.nix: what every
                              machine shares; linux.nix: the Linux desktop
                              (theming, desktop, apps, folders, zen);
-                             darwin.nix: the Mac's own (Stylix, Ghostty,
-                             AeroSpace, Homebrew on PATH)
+                             darwin.nix: the Mac's own (Ghostty,
+                             AeroSpace, Homebrew on PATH);
+                             generic-linux.nix: another distro (bash hands
+                             over to Nix's zsh, Nix's PATH first);
+                             standalone.nix: what those two and the carry-in
+                             shell share (Stylix for the terminal only);
+                             carry.nix: the carry-in shell
   my.nix                     my.user.*, my.git.email, my.theme as Home
                              Manager options (NixOS passes its values in)
   theme.nix                  theme settings for every machine
@@ -184,6 +194,21 @@ agents/                      agent skills that come with the system:
   `home/darwin.nix`. Each terminal's config is linked only where it's used
   (foot: Linux, Ghostty: Mac). Test Mac changes on the Mac:
   `nix build .#homeConfigurations.mac.activationPackage`, then `rebuild`.
+- **Other Linux distros (Ubuntu servers, shared with other users): Home
+  Manager only** (`homeConfigurations.linux`), like the Mac. Nix is
+  installed system-wide (bootstrap.sh); apt and the system stay as they
+  are for everyone; only my home changes. Nix's programs come first on my
+  PATH, the distro's after; bash stays the login shell and hands over to
+  Nix's zsh. Terminal only unless `my.desktop.enable` (the desktop on
+  another distro isn't built yet). Nothing there may change what other
+  users or a GNOME session see (Stylix themes only the terminal programs:
+  home/standalone.nix). Programs installed outside Nix: `my.extraPath`.
+  Updated with `deploy.sh` from here or `rebuild --pull` there. Test in
+  an Ubuntu VM (cloud image) before the servers.
+- **The carry-in shell** (`nix run .#shell`, home/carry.nix): the same
+  home modules with a home of its own under ~/.cache/nixconfig-shell, for
+  machines that aren't set up (shared accounts, borrowed machines). It
+  changes nothing in the real home.
 - **`system.stateVersion` / `home.stateVersion` are never bumped.**
 
 ## Workflow

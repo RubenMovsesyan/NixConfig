@@ -5,11 +5,12 @@
 
 let
   # builtins.readDir gives { "name" = "regular"; ... } for a folder. Most
-  # of them drive the Linux desktop (Wayland, Quickshell); the Mac gets
-  # only the ones that work there.
+  # of them drive our desktop (Wayland, Quickshell); a machine without it
+  # (the Mac, a terminal-only Ubuntu: my.desktop.enable) gets only the
+  # ones that work there.
   scripts =
-    if pkgs.stdenv.hostPlatform.isDarwin then [ "rebuild" "nixos-local" ]
-    else builtins.attrNames (builtins.readDir ./bin);
+    if config.my.desktop.enable then builtins.attrNames (builtins.readDir ./bin)
+    else [ "rebuild" "nixos-local" ];
 
   dotfiles = pkgs.writeShellApplication {
     name = "dotfiles";

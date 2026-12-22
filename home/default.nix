@@ -49,6 +49,13 @@
     # `cd $NIXCONFIG`, `nix flake init -t $NIXCONFIG#cpp`.
     home.sessionVariables.NIXCONFIG = config.my.dotfiles.repo;
 
+    # This machine's programs from outside Nix (my.extraPath, home/my.nix),
+    # at the END of PATH: a program Nix also has comes from Nix.
+    # (home.sessionPath would put them first.) lib.concatMapStrings: one
+    # line per folder, joined.
+    home.sessionVariablesExtra = lib.concatMapStrings
+      (dir: "export PATH=\"$PATH:${dir}\"\n") config.my.extraPath;
+
     # Same meaning as system.stateVersion, for Home Manager. Never bump it.
     home.stateVersion = "26.11";
   };

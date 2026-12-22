@@ -169,19 +169,23 @@
             ++ lib.optional (hostName != null) { networking.hostName = hostName; };
         };
 
-      # A Mac: Home Manager on its own, no system configuration (NOTES.md,
-      # "macOS"): Nix manages my dotfiles, the tools they configure and
-      # project environments; Homebrew everything else. Its own folder
-      # (`machine`: ~/.config/nixconfig-machine on the Mac, owned by me, so
-      # no sudo) may hold:
+      # Home Manager on its own, without NixOS: the Mac (NOTES.md, "macOS")
+      # and other Linux distros (NOTES.md, "Other Linux distros"). Nix
+      # manages my dotfiles, the tools they configure and project
+      # environments; the machine's own system (macOS, Ubuntu, ...) stays as
+      # it is. Its own folder (`machine`: ~/.config/nixconfig-machine, owned
+      # by me, so no sudo) may hold:
       #   settings.nix         my.user.name, my.user.fullName, my.git.email,
-      #                        my.theme (home/my.nix): a Home Manager module
-      #   local/home/*.nix     the Mac's own Home Manager settings
-      mkMac = { machine ? null, system ? "aarch64-darwin" }:
+      #                        my.theme, my.desktop.enable (home/my.nix):
+      #                        a Home Manager module
+      #   local/home/*.nix     the machine's own Home Manager settings
+      # `modules`: what this kind of machine adds to home/ (home/darwin.nix,
+      # home/generic-linux.nix).
+      mkHome = { machine ? null, system, modules }:
         let localHome = machineNixFiles machine "local/home"; in
         inputs.home-manager.lib.homeManagerConfiguration {
           # On NixOS, Home Manager uses the system's pkgs; here we make our
-          # own from the same nixpkgs, for the Mac's platform.
+          # own from the same nixpkgs, for the machine's platform.
           pkgs = import nixpkgs {
             inherit system;
             config.allowUnfree = true;
@@ -189,11 +193,25 @@
           # `osConfig` is the NixOS configuration Home Manager is part of;
           # there is none here (home/agents.nix checks for null).
           extraSpecialArgs = { inherit inputs; osConfig = null; };
-          modules = [ ./home ./home/darwin.nix ]
+          modules = [ ./home ./home/standalone.nix ] ++ modules
             ++ machineFile machine "settings.nix"
             ++ localHome
             ++ [{ my.machineLocal.files = map (f: "home/" + baseNameOf f) localHome; }];
         };
+      mkMac = { machine ? null, system ? "aarch64-darwin" }:
+        mkHome { inherit machine system; modules = [ ./home/darwin.nix ]; };
+      # Any other Linux distro (Ubuntu, ...): terminal environment, or
+      # (later) the desktop too (my.desktop.enable).
+      mkLinux = { machine ? null, system ? "x86_64-linux" }:
+        mkHome { inherit machine system; modules = [ ./home/generic-linux.nix ]; };
+
+      # The carry-in shell (home/carry.nix): my shell and tools, with a home
+      # of their own, on any machine with Nix. Built from the same home
+      # modules, with no machine folder; `nix run .#shell` starts it.
+      carryShell = system: (mkHome {
+        inherit system;
+        modules = [ ./home/carry.nix ];
+      }).config.my.carry.launcher;
     in
     {
       # The VM for testing (no machine files: disks by label, which the VM
@@ -209,22 +227,39 @@
       #     --override-input machine path:$HOME/.config/nixconfig-machine
       # (home/bin/rebuild does that).
       homeConfigurations.mac = mkMac { machine = inputs.machine; };
+      # Any other Linux distro (Ubuntu, ...), the same way, with its folder
+      # in ~/.config/nixconfig-machine.
+      homeConfigurations.linux = mkLinux { machine = inputs.machine; };
 
       # For anyone building their own machines from this config.
-      lib = { inherit mkHost mkMac; };
+      lib = { inherit mkHost mkHome mkMac mkLinux; };
+
+      # The carry-in shell as a package (`nix build .#shell`), and as an
+      # app below.
+      packages = lib.genAttrs [ "x86_64-linux" "aarch64-darwin" ] (system: {
+        shell = carryShell system;
+      });
 
       # Set up a freshly installed NixOS machine, no clone needed first:
       #   nix --extra-experimental-features 'nix-command flakes' \
       #     run --accept-flake-config github:RubenMovsesyan/NixConfig#bootstrap
       # It runs bootstrap.sh, which clones the repo and continues from there.
-      # The same on a Mac (Home Manager only). lib.genAttrs: one entry per
-      # platform, { x86_64-linux = f "x86_64-linux"; aarch64-darwin = ...; }.
+      # The same on a Mac or another Linux distro (Home Manager only).
+      # lib.genAttrs: one entry per platform,
+      # { x86_64-linux = f "x86_64-linux"; aarch64-darwin = ...; }.
+      #
+      # `shell`: the carry-in shell (home/carry.nix), on any machine with Nix:
+      #   nix run github:RubenMovsesyan/NixConfig#shell
       apps = lib.genAttrs [ "x86_64-linux" "aarch64-darwin" ] (system:
         let pkgs = nixpkgs.legacyPackages.${system}; in {
           bootstrap = {
             type = "app";
             program = toString (pkgs.writeShellScript "bootstrap"
               ''exec ${pkgs.bash}/bin/bash ${./bootstrap.sh} "$@"'');
+          };
+          shell = {
+            type = "app";
+            program = "${carryShell system}/bin/nixconfig-shell";
           };
         });
 

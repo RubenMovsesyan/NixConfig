@@ -166,17 +166,19 @@ this repo itself are in `.agents/skills/`.
 
 ## Deploy from another computer
 
-Build a machine's system here and switch it over SSH, without pulling or
+Build machines here and switch them over SSH, without pulling or
 building on the machine (it updates the machine's repo copy too, for live
 dotfiles; only committed work is sent):
 
 ```sh
 ./deploy.sh <user>@<address>         # fetch its /etc/nixos, build, copy, switch
 ./deploy.sh <user>@<address> test    # try it; reboot = old one
+./deploy.sh a@one b@two c@three       # several; another distro gets Home Manager
 ```
 
 The machine needs this config once already (for `trusted-users`) and SSH
-with my key. Works from any Linux with Nix, not only NixOS.
+with my key. A machine that isn't NixOS gets my Home Manager setup
+(switch only, no sudo). Works from any Linux with Nix, not only NixOS.
 
 ## New project environment
 
@@ -213,3 +215,44 @@ The Mac's own settings (full name, theme, git email) are in
 in `~/.config/nixconfig-machine/local/home/*.nix` (`~/.nixos-local`).
 No sudo for any of it. Project templates work on both
 (`nix flake init -t $NIXCONFIG#rust`).
+
+## Other Linux distros (Home Manager only)
+
+On a Linux that isn't NixOS (the work Ubuntu servers, shared with other
+users), this repo manages only my home: the same shell, tools and project
+environments as everywhere else, from Nix. The distro, apt and its
+packages stay as they are, for everyone; other users and their GNOME
+sessions see no change. In my sessions Nix's programs come first on PATH
+and the distro's after; bash stays my login shell and hands over to Nix's
+zsh (`NIXCONFIG_BASH=1 bash -l` for plain bash once).
+
+```sh
+# once (installs Nix multi-user if it's missing; asks everything first)
+curl -fsSL https://raw.githubusercontent.com/RubenMovsesyan/NixConfig/main/bootstrap.sh | bash
+# afterwards, on the machine
+rebuild                  # or rebuild --pull
+# or from the desktop, for several at once (built here, copied over SSH)
+./deploy.sh me@server1 me@server2 me@server3 me@server4
+```
+
+The machine's own settings are in `~/.config/nixconfig-machine/settings.nix`
+(full name, theme, git email, `my.desktop.enable`, `my.extraPath`: folders
+of programs installed outside Nix, such as Devin's). Bootstrap offers to
+keep the PATH folders the old shell files added; the old files themselves
+stay next to the new ones as `*.hm-backup`. Terminal only for now:
+`my.desktop.enable` is recorded but the desktop isn't built for other
+distros yet.
+
+## The carry-in shell
+
+My shell on a machine that isn't set up (a shared account, a borrowed
+machine), for as long as it runs. It needs only Nix:
+
+```sh
+nix run --accept-flake-config github:RubenMovsesyan/NixConfig#shell
+nix run github:RubenMovsesyan/NixConfig#shell -- -c 'command'
+```
+
+Its dotfiles live in a home of its own (`~/.cache/nixconfig-shell/home`,
+`NIXCONFIG_SHELL_HOME` to move it); the real home isn't changed, only its
+`~/.ssh` is used. Exit to leave it. `rebuild` doesn't work inside it.

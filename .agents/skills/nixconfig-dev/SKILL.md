@@ -70,6 +70,17 @@ for addresses and serials before committing anything machine-related.
   `/etc/nixos/settings.nix` + `facter.json`, builds, sets the push URL to
   SSH. Test it in the VM with `NIXCONFIG_URL=/mnt/nixconfig
   NIXCONFIG_REPO=/tmp/x NIXCONFIG_MACHINE=/tmp/y BOOTSTRAP_ACTION=dry-build`.
+- Without NixOS (`bootstrap.sh` detects which): the Mac
+  (`homeConfigurations.mac`) and other Linux distros
+  (`homeConfigurations.linux`, home/generic-linux.nix) are Home Manager
+  only, with their own folder in `~/.config/nixconfig-machine`. Shared
+  parts in home/standalone.nix (Stylix for terminal programs only: other
+  users' desktops must not change). `rebuild` and `deploy.sh` (several
+  addresses) handle all three. Test other distros in an Ubuntu cloud
+  image VM (QEMU, cloud-init user), never first on the servers.
+- The carry-in shell (`nix run .#shell`, home/carry.nix): the home
+  modules built for a placeholder home, copied to
+  ~/.cache/nixconfig-shell/home at launch.
 
 ## Conventions
 

@@ -32,6 +32,27 @@ in
       description = "Email for git commits on this machine.";
     };
 
+    # Terminal only, or our desktop too? On NixOS always on (the system
+    # passes true in: modules/system/home-manager.nix); on another distro a
+    # bootstrap question (NOTES.md, "Other Linux distros"); off there, my
+    # home has nothing a desktop session sees.
+    desktop.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Set up our desktop (Hyprland, the bar, apps), not just the terminal environment.";
+    };
+
+    # Folders of programs installed outside Nix (by their own installer,
+    # e.g. ~/.devin/bin), added to PATH after Nix's. Installers usually add
+    # them to ~/.bashrc or ~/.profile, which Home Manager writes on another
+    # distro: bootstrap.sh finds such lines and offers to keep them here.
+    extraPath = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      example = [ "$HOME/.devin/bin" ];
+      description = "Extra folders for PATH (this machine's programs from outside Nix).";
+    };
+
     theme = lib.mkOption {
       type = lib.types.enum themes.names;
       default = "dune";

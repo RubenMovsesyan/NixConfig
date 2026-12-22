@@ -9,8 +9,9 @@
 #   nixos-local path               print the folder
 set -euo pipefail
 
-# On a Mac the machine's folder is in my home (home/bin/rebuild).
-if [ "$(uname)" = Darwin ]; then
+# Without NixOS (a Mac, another distro) the machine's folder is in my home
+# (home/bin/rebuild).
+if [ "$(uname)" = Darwin ] || [ ! -e /etc/NIXOS ]; then
   dir=${NIXOS_LOCAL:-$HOME/.config/nixconfig-machine/local}
 else
   dir=${NIXOS_LOCAL:-/etc/nixos/local}

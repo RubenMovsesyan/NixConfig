@@ -1444,3 +1444,50 @@ environments**; macOS and global software stay as they are.
   keep the chezmoi repo until the Arch machine moves.
 - **limits**: no VM for macOS; test with a second macOS user account first
   (a fresh "install"), roll back with `home-manager generations`.
+
+## Other Linux distros and the carry-in shell (decided 2026-12-21)
+
+Work: four shared Ubuntu servers (other users, GNOME desktops I don't
+touch; I'm an admin; Ubuntu's version and apt are set by work, apt is
+old). I use them over SSH.
+
+- **decided: Home Manager on its own**, as on the Mac:
+  `homeConfigurations.linux` (any distro, x86_64). Nix itself is
+  installed system-wide (multi-user, the official installer; one sudo
+  step). apt stays as it is for everyone; only my home changes.
+- **decided: one bootstrap for all three kinds** (NixOS: `/etc/NIXOS`;
+  macOS; any other Linux): it detects which and asks everything it needs
+  first, then works without questions.
+- **decided: terminal or desktop, per machine** (`my.desktop.enable`, a
+  bootstrap question; on NixOS always on). Terminal: shell, git, Neovim,
+  tmux, btop, direnv, templates; nothing GNOME sees (Stylix's GUI targets
+  off). **later**: the desktop on another distro (Hyprland from Home
+  Manager, nixGL, the session file, PAM for the lock screen: needs
+  system files; maybe system-manager). The question is asked; choosing it
+  says it isn't built yet and sets up the terminal.
+- **decided: apt for others, Nix for me.** My PATH has Nix's folders before
+  /usr/bin (Nix's version wins, apt's is the fallback for what Nix doesn't
+  have). Login shell stays bash (no /etc/shells edit; still works if Nix
+  breaks); bash hands over to Nix's zsh. Commands run over SSH without a
+  shell (`ssh host git ...`, rsync, scp) get Nix's PATH too. `sudo` keeps
+  root's PATH (apt's tools).
+- **decided: updating the four**: `deploy.sh` detects a machine without
+  NixOS and does a Home Manager deploy (fetch its
+  ~/.config/nixconfig-machine, build here, copy, activate; no sudo);
+  several addresses in one call. Or `rebuild --pull` on each.
+- **decided: the carry-in shell**: `nix run github:RubenMovsesyan/NixConfig#shell`:
+  my zsh and tools on any machine with Nix, without changing its home
+  (a home of its own in ~/.cache/nixconfig-shell; the dotfiles are the
+  repo at that commit, not live). For shared accounts and borrowed
+  machines.
+- The Nix store is readable by every user: name and email in generated
+  files are visible to the other users on a shared machine; secrets never
+  go through Nix.
+- Nix's installer itself adds a few lines to the system's shell files
+  (/etc/bash.bashrc, /etc/zsh/zshrc, /etc/profile.d): every user gets
+  the `nix` commands on PATH (nothing of apt's is shadowed: the default
+  profile holds only Nix itself). That's the one system-wide change.
+- **built 2026-12-21**: home/generic-linux.nix, home/standalone.nix,
+  home/carry.nix; bootstrap.sh's three kinds; `rebuild`, `nixos-local`
+  and `deploy.sh` for other distros. Tested in an Ubuntu 24.04 cloud
+  image VM (a second user, apt packages, an installer's PATH line).

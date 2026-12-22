@@ -108,7 +108,7 @@
   # folder to the program's library path; no CUDA is pulled in).
   # .override: the same package with some of its build inputs changed.
   # lib.mkIf: Linux only (the Mac has no such folder).
-  programs.btop.package = lib.mkIf pkgs.stdenv.isLinux
+  programs.btop.package = lib.mkIf pkgs.stdenv.hostPlatform.isLinux
     (pkgs.btop.override { cudaSupport = true; });
   # Its colours: the "stylix" theme Stylix writes (btop.conf picks it).
   xdg.configFile."btop/btop.conf".source = live "config/btop/btop.conf";

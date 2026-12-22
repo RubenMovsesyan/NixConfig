@@ -3,9 +3,10 @@
 # uncommitted changes included) + this machine's own files in /etc/nixos
 # (hardware, hardware report, settings, local/: not in the repo).
 #
-# On a Mac: Home Manager only (flake.nix, mkMac), with the Mac's own files
-# in ~/.config/nixconfig-machine; switch and build work, boot and test
-# don't (no system, no boot loader). No sudo.
+# Without NixOS (a Mac, or another Linux distro such as Ubuntu): Home
+# Manager only (flake.nix, mkHome), with the machine's own files in
+# ~/.config/nixconfig-machine; switch and build work, boot and test don't
+# (no system, no boot loader). No sudo.
 #
 #   rebuild [--pull] [switch|boot|test|dry-build] [more nixos-rebuild options]
 #
@@ -21,6 +22,13 @@
 # Building this machine from another one: deploy.sh there.
 set -euo pipefail
 
+# The carry-in shell (home/carry.nix) is the repo at one commit, with no
+# machine to rebuild.
+if [ -n "${NIXCONFIG_SHELL:-}" ]; then
+  echo "rebuild: not in the carry-in shell (it has no machine to rebuild; exit it first)" >&2
+  exit 1
+fi
+
 repo=${NIXCONFIG:-$HOME/.local/share/nixconfig}
 
 if [ "${1:-}" = --pull ]; then
@@ -31,9 +39,15 @@ fi
 action=${1:-switch}
 [ $# -gt 0 ] && shift
 
-if [ "$(uname)" = Darwin ]; then
-  # Nix's programs (home-manager, nix): macOS's /etc/zshrc puts them on PATH
-  # for terminals only, not for scripts run some other way.
+# Which kind of machine: NixOS has /etc/NIXOS; the others build a Home
+# Manager configuration (flake.nix: homeConfigurations.mac / .linux).
+if [ "$(uname)" = Darwin ]; then home=mac
+elif [ ! -e /etc/NIXOS ]; then home=linux
+else home=""; fi
+
+if [ -n "$home" ]; then
+  # Nix's programs (home-manager, nix): the shell setup puts them on PATH
+  # for terminals, not for scripts run some other way.
   PATH=$HOME/.nix-profile/bin:/nix/var/nix/profiles/default/bin:$PATH
   machine=$HOME/.config/nixconfig-machine
   mkdir -p "$machine/local/home"
@@ -41,13 +55,13 @@ if [ "$(uname)" = Darwin ]; then
   case $action in
     switch | build) ;;
     dry-build) action=build; set -- --dry-run "$@" ;;
-    *) echo "rebuild: '$action' isn't possible on a Mac (switch, build, dry-build)" >&2; exit 1 ;;
+    *) echo "rebuild: '$action' isn't possible without NixOS (switch, build, dry-build)" >&2; exit 1 ;;
   esac
   # -b hm-backup: a file in the way of a link (one made by hand or by the
   # old dotfiles) is moved aside as <file>.hm-backup instead of stopping
   # the switch, as on NixOS (modules/system/home-manager.nix).
   exec home-manager "$action" -b hm-backup \
-    --flake "$repo#mac" \
+    --flake "$repo#$home" \
     --override-input machine "path:$machine" \
     "$@"
 fi
