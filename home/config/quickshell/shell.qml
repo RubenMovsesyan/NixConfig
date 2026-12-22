@@ -1,3 +1,7 @@
+//@ pragma UseQApplication
+// (QApplication mode: the tray apps' right-click menus, bar/Tray.qml, are
+// "platform menus", which need it. Pragmas go first in the root file.)
+//
 // Quickshell's entry point: everything the shell shows starts here.
 // Started by Hyprland (home/config/hypr/autostart.lua) with `qs`.
 //

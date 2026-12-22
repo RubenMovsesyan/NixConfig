@@ -74,5 +74,11 @@ Exact volumes and devices: `wpctl status`, `wpctl set-volume @DEFAULT_AUDIO_SINK
   Its warnings and errors: `qs log` (the running instance's log). Restart
   it: `qs kill; hyprctl dispatch 'hl.dsp.exec_cmd("qs")'`. After editing,
   check the bar still shows: a QML error can leave it blank.
+- `shell.qml` starts with `//@ pragma UseQApplication`: the tray apps'
+  right-click menus (platform menus, `QsMenuAnchor`) need it. Changing a
+  pragma needs a full restart (a live reload of it crashes once).
+- The tray (`bar/Tray.qml`): an arrow shows when apps are in it; hover
+  opens it, a click on the arrow keeps it open; the apps' menus come from
+  the apps (dbusmenu). An icon the icon theme lacks gets a glyph instead.
 - The widgets' own settings (notification rules, DND, sounds) live in
   `~/.local/state/quickshell/`: runtime state, not the repo.
