@@ -456,7 +456,7 @@ if [ "$kind" = mac ]; then
   # come first, so Homebrew's are only in the way. Keep this list in step
   # with the home modules' packages.
   brew_duplicates="tmux neovim starship eza bat fzf zoxide yazi btop fd ripgrep
-    jq dust gh git git-lfs lazygit direnv ffmpeg imagemagick poppler
+    jq dust gh git git-lfs lazygit hunk direnv ffmpeg imagemagick poppler
     ffmpegthumbnailer sevenzip mediainfo exiftool zsh-autosuggestions
     zsh-syntax-highlighting zsh-history-substring-search chezmoi stow pyenv
     pyenv-virtualenv"

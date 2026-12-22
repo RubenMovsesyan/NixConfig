@@ -44,6 +44,11 @@
         ])}
       '';
     })
+
+    # hunk: a terminal diff viewer for reviewing changesets, e.g. what an
+    # agent changed (`hunk diff`). Home Manager has no module for it: just
+    # the package.
+    pkgs.hunk
   ];
   xdg.configFile."nvim".source = live "config/nvim";
 
