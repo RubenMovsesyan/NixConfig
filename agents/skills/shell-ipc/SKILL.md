@@ -68,7 +68,8 @@ Exact volumes and devices: `wpctl status`, `wpctl set-volume @DEFAULT_AUDIO_SINK
   theme's `theme.json`; never hard-code colours, use `Theme.*`), `bar/`,
   `ui/` (shared popup + controls), one folder per feature with its state
   singleton (`Net`, `Bt`, `Audio`, `Power`, `Display`, `Monitors`, `Notifs`,
-  `Drives`, `Capture`, `Status`).
+  `Drives`, `Capture`, `Status`, `Update`: the config update icon by the
+  clock, read from `nixconfig-status`'s file).
 - A new IPC function: add it to that feature's `IpcHandler { target: ... }`.
 - Quickshell (started by Hyprland's autostart as `qs`) reloads on save.
   Its warnings and errors: `qs log` (the running instance's log). Restart

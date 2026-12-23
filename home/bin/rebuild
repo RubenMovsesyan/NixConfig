@@ -36,6 +36,11 @@ if [ "${1:-}" = --pull ]; then
   git -C "$repo" pull --ff-only
 fi
 
+# After a build that worked (set -e stops before it otherwise): the update
+# reminder (nixconfig-status) learns this machine is now built from the
+# checkout's commit (no need to ask GitHub again).
+refresh_status() { nixconfig-status check --no-fetch 2> /dev/null || true; }
+
 action=${1:-switch}
 [ $# -gt 0 ] && shift
 
@@ -60,10 +65,12 @@ if [ -n "$home" ]; then
   # -b hm-backup: a file in the way of a link (one made by hand or by the
   # old dotfiles) is moved aside as <file>.hm-backup instead of stopping
   # the switch, as on NixOS (modules/system/home-manager.nix).
-  exec home-manager "$action" -b hm-backup \
+  home-manager "$action" -b hm-backup \
     --flake "$repo#$home" \
     --override-input machine "path:$machine" \
     "$@"
+  refresh_status
+  exit 0
 fi
 
 # This machine's own settings (/etc/nixos/local, a git repo of its own):
@@ -73,7 +80,8 @@ nixos-local commit "$(hostname): rebuild $action, $(date '+%Y-%m-%d %H:%M')" || 
 # .#machine builds whichever machine's folder it's given: --override-input
 # swaps the repo's empty stand-in (machine/) for /etc/nixos (flake.nix,
 # inputs.machine).
-exec sudo nixos-rebuild "$action" \
+sudo nixos-rebuild "$action" \
   --flake "$repo#machine" \
   --override-input machine path:/etc/nixos \
   "$@"
+refresh_status

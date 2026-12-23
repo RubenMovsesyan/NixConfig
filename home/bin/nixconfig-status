@@ -1,0 +1,200 @@
+#!/usr/bin/env bash
+# Is this machine's config up to date? Three things can be out of date,
+# each with its own fix (nixconfig-update does them all, in order):
+#   behind     GitHub's main has commits this checkout doesn't   -> git pull
+#   notbuilt   the running build is from an older commit than the
+#              checkout (~/.local/state/nixconfig/built-revision, written
+#              by every build: home/default.nix)                  -> rebuild
+#   unpushed   commits here that GitHub doesn't have              -> git push
+#
+#   nixconfig-status check [--if-older MIN] [--no-fetch]
+#       find out (git fetch: downloads GitHub's main into origin/main;
+#       the checkout's files and branch are left alone), and write the
+#       answer to ~/.cache/nixconfig/status. --if-older: only if the last
+#       check is older than MIN minutes. --no-fetch: without asking GitHub
+#       (after a rebuild). Prints nothing.
+#   nixconfig-status show
+#       print the last answer, if there is something to do: a refresh arrow
+#       with the commits to its right (each shell does this: home/config/
+#       zsh/update). Prints nothing when up to date.
+#   nixconfig-status
+#       check, then show.
+#
+# The status file, read by the bar too (quickshell/update/Update.qml), one
+# item per line:
+#   checked <unix time>     fetch ok|failed|skipped
+#   head <commit>           built <commit>|unknown
+#   behind <n>              notbuilt <n>              unpushed <n>
+#   commit <state> <short hash> <message>      (newest first, per state)
+#
+# Written for macOS's old bash too (3.2: no mapfile, no associative arrays).
+set -uo pipefail
+
+repo=${NIXCONFIG:-$HOME/.local/share/nixconfig}
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/nixconfig
+status=$cache/status
+built_file=$HOME/.local/state/nixconfig/built-revision
+
+check() {
+  local if_older="" fetch=true
+  while [ $# -gt 0 ]; do
+    case $1 in
+      --if-older) if_older=$2; shift 2 ;;
+      --no-fetch) fetch=false; shift ;;
+      *) echo "nixconfig-status: unknown option $1" >&2; return 1 ;;
+    esac
+  done
+  [ -d "$repo/.git" ] || return 0
+  mkdir -p "$cache"
+  # find -mmin -N: the file was changed less than N minutes ago (works on
+  # Linux and macOS alike, unlike stat).
+  if [ -n "$if_older" ] && [ -n "$(find "$status" -mmin "-$if_older" 2>/dev/null)" ]; then
+    return 0
+  fi
+  # One check at a time (a second shell opened meanwhile skips it). mkdir is
+  # atomic: only one of them can create the folder. A lock older than 5
+  # minutes is left over from a check that was killed.
+  lock=$cache/check.lock   # (not local: the EXIT trap needs it)
+  [ -n "$(find "$lock" -maxdepth 0 -mmin +5 2>/dev/null)" ] && rmdir "$lock" 2>/dev/null
+  mkdir "$lock" 2>/dev/null || return 0
+  trap 'rmdir "$lock" 2>/dev/null' EXIT
+
+  local fetched=skipped
+  if [ "$fetch" = true ]; then
+    # No password prompts (fetching is over HTTPS: none needed); give up on
+    # a connection slower than 1 KB/s for 10 s instead of hanging.
+    if GIT_TERMINAL_PROMPT=0 git -C "$repo" -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=10 \
+      fetch --quiet origin main 2> /dev/null; then
+      fetched=ok
+    else
+      fetched=failed
+    fi
+  fi
+
+  local head upstream built behind=0 unpushed=0 notbuilt=0 range_built=""
+  head=$(git -C "$repo" rev-parse HEAD 2> /dev/null) || return 0
+  upstream=$(git -C "$repo" rev-parse --verify --quiet origin/main 2> /dev/null || true)
+  if [ -n "$upstream" ]; then
+    behind=$(git -C "$repo" rev-list --count "HEAD..$upstream")
+    unpushed=$(git -C "$repo" rev-list --count "$upstream..HEAD")
+  fi
+  # A build from a checkout with uncommitted changes records <commit>-dirty:
+  # it's still that commit's build.
+  built=$(cat "$built_file" 2> /dev/null || echo unknown)
+  built=${built%-dirty}
+  if [ "$built" != unknown ] && [ "$built" != "$head" ]; then
+    if git -C "$repo" cat-file -e "$built^{commit}" 2> /dev/null; then
+      notbuilt=$(git -C "$repo" rev-list --count "$built..HEAD")
+      range_built="$built..HEAD"
+      # Built from a commit the checkout has gone back from (a reset): still
+      # not the checkout's build.
+      [ "$notbuilt" -eq 0 ] && notbuilt=1 && range_built=""
+    else
+      notbuilt=1   # a commit this checkout doesn't know: count it, no list
+    fi
+  fi
+
+  # Written to a temporary file, then moved: whoever reads it (the bar)
+  # never sees half a file.
+  local tmp=$status.tmp.$$
+  {
+    echo "checked $(date +%s)"
+    echo "fetch $fetched"
+    echo "head $head"
+    echo "built $built"
+    echo "behind $behind"
+    echo "notbuilt $notbuilt"
+    echo "unpushed $unpushed"
+    [ "$behind" -gt 0 ] && git -C "$repo" log --format='commit behind %h %s' "HEAD..$upstream"
+    [ -n "$range_built" ] && git -C "$repo" log --format='commit notbuilt %h %s' "$range_built"
+    [ "$unpushed" -gt 0 ] && git -C "$repo" log --format='commit unpushed %h %s' "$upstream..HEAD"
+  } > "$tmp"
+  mv "$tmp" "$status"
+}
+
+# value <key>: one value from the status file.
+value() { sed -n "s/^$1 //p" "$status" | head -n1; }
+
+show() {
+  [ -f "$status" ] || return 0
+  local behind notbuilt unpushed
+  behind=$(value behind); notbuilt=$(value notbuilt); unpushed=$(value unpushed)
+  [ "${behind:-0}" -gt 0 ] || [ "${notbuilt:-0}" -gt 0 ] || [ "${unpushed:-0}" -gt 0 ] || return 0
+
+  # Colours: the terminal's own palette (themed by Stylix), so it matches.
+  local reset=$'\e[0m' bold=$'\e[1m' dim=$'\e[2m' art=$'\e[34m'
+  local c_behind=$'\e[36m' c_notbuilt=$'\e[33m' c_unpushed=$'\e[35m'
+
+  # A refresh arrow, 8 lines (each padded to the same width below).
+  local art_lines=(
+    "     ▄▄█████▄▄  ▄"
+    "   ▄██▀     ▀████"
+    "  ██▀        ▀███"
+    " ██         █████"
+    " ██"
+    " ██▄          ▄██"
+    "  ▀██▄      ▄██▀"
+    "    ▀▀██████▀▀"
+  )
+  local art_width=19
+
+  # Right of the art: a summary line, then the commits until the art ends.
+  local summary="" parts=()
+  [ "${behind:-0}" -gt 0 ] && parts+=("${c_behind}↓ $behind on GitHub${reset}")
+  [ "${notbuilt:-0}" -gt 0 ] && parts+=("${c_notbuilt}● $notbuilt not rebuilt${reset}")
+  [ "${unpushed:-0}" -gt 0 ] && parts+=("${c_unpushed}↑ $unpushed unpushed${reset}")
+  local p
+  for p in "${parts[@]}"; do summary="${summary:+$summary${dim}, ${reset}}$p"; done
+
+  local right=("${bold}Config update${reset}  $summary"
+    "${dim}run ${reset}${bold}nixconfig-update${reset}")
+  local rows=${#art_lines[@]} room
+  room=$((rows - ${#right[@]}))
+  # Width for a commit line: the terminal's, less the art.
+  local cols=${COLUMNS:-$(tput cols 2> /dev/null || echo 80)}
+  local text_width=$((cols - art_width - 2))
+  [ "$text_width" -lt 20 ] && text_width=20
+
+  local commits total
+  commits=$(grep '^commit ' "$status")
+  total=$(printf '%s\n' "$commits" | grep -c '^commit ' || true)
+  local shown=0 line state hash msg mark colour
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    if [ "$shown" -eq $((room - 1)) ] && [ "$total" -gt "$room" ]; then
+      right+=("${dim}⋮  $((total - shown)) more${reset}")
+      break
+    fi
+    line=${line#commit }
+    state=${line%% *}; line=${line#* }
+    hash=${line%% *}; msg=${line#* }
+    case $state in
+      behind) mark="↓"; colour=$c_behind ;;
+      notbuilt) mark="●"; colour=$c_notbuilt ;;
+      *) mark="↑"; colour=$c_unpushed ;;
+    esac
+    # Long messages end in … (the hash and mark take 11 columns).
+    if [ ${#msg} -gt $((text_width - 11)) ]; then msg="${msg:0:$((text_width - 12))}…"; fi
+    right+=("${colour}${mark}${reset} ${dim}${hash}${reset} ${msg}")
+    shown=$((shown + 1))
+  done <<< "$commits"
+
+  local i pad
+  echo
+  for ((i = 0; i < rows || i < ${#right[@]}; i++)); do
+    pad=$(printf '%-*s' "$art_width" "")
+    if [ $i -lt $rows ]; then
+      # Pad by characters, not bytes (the blocks are 3 bytes each).
+      pad="${art_lines[$i]}${pad:${#art_lines[$i]}}"
+    fi
+    printf '%s%s%s %s\n' "$art" "$pad" "$reset" "${right[$i]:-}"
+  done
+  echo
+}
+
+case ${1:-} in
+  check) shift; check "$@" ;;
+  show) show ;;
+  "") check; show ;;
+  *) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac

@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# Bring this machine's config up to date, doing whatever nixconfig-status
+# finds out of date, in this order:
+#   1. behind GitHub   git pull (fast-forward only)
+#   2. not rebuilt     rebuild (NixOS: asks for the sudo password)
+#   3. unpushed        git push
+# Behind AND unpushed (both sides have commits: diverged): stops, since
+# that needs a decision (`git pull --rebase`, then run this again).
+#
+#   nixconfig-update [--wait-on-error]
+#
+#   --wait-on-error   on failure, wait for Enter before exiting: for a
+#                     terminal window that closes when this exits (the
+#                     bar's update icon opens one: quickshell/update/).
+# Written for macOS's old bash too.
+set -uo pipefail
+
+repo=${NIXCONFIG:-$HOME/.local/share/nixconfig}
+status=${XDG_CACHE_HOME:-$HOME/.cache}/nixconfig/status
+wait_on_error=false
+[ "${1:-}" = --wait-on-error ] && wait_on_error=true
+
+bold=$'\e[1m' red=$'\e[31m' green=$'\e[32m' reset=$'\e[0m'
+step() { printf '\n%s==> %s%s\n' "$bold" "$1" "$reset"; }
+
+fail() {
+  printf '\n%s%s%s\n' "$red" "$1" "$reset" >&2
+  if [ "$wait_on_error" = true ]; then
+    read -r -p "Press Enter to close. " _
+  fi
+  exit 1
+}
+
+if [ -n "${NIXCONFIG_SHELL:-}" ]; then
+  fail "nixconfig-update: not in the carry-in shell (it has no machine to update)."
+fi
+
+value() { sed -n "s/^$1 //p" "$status" | head -n1; }
+
+step "Checking GitHub"
+nixconfig-status check || true
+[ -f "$status" ] || fail "Couldn't find out the state ($status is missing)."
+[ "$(value fetch)" = ok ] || echo "(couldn't reach GitHub: only this machine's own state is used)"
+behind=$(value behind); unpushed=$(value unpushed); notbuilt=$(value notbuilt)
+built=$(value built)
+
+if [ "${behind:-0}" -gt 0 ] && [ "${unpushed:-0}" -gt 0 ]; then
+  fail "This checkout and GitHub both have new commits ($unpushed here, $behind there).
+Combine them first:  git -C $repo pull --rebase
+then run nixconfig-update again."
+fi
+
+did=false
+if [ "${behind:-0}" -gt 0 ]; then
+  step "Pulling $behind new commit(s) from GitHub"
+  git -C "$repo" pull --ff-only || fail "git pull failed (see above)."
+  did=true
+fi
+
+# Rebuild when the build isn't from the checkout's commit: after the pull,
+# or when it already wasn't. (built unknown: from before builds recorded
+# their commit; rebuilding once fixes that.)
+head=$(git -C "$repo" rev-parse HEAD)
+if [ "$did" = true ] || [ "${notbuilt:-0}" -gt 0 ] || [ "${built:-unknown}" = unknown ] ||
+  [ "${built%-dirty}" != "$head" ]; then
+  step "Rebuilding"
+  rebuild || fail "rebuild failed (see above)."
+  did=true
+fi
+
+if [ "${unpushed:-0}" -gt 0 ]; then
+  step "Pushing $unpushed commit(s) to GitHub"
+  git -C "$repo" push || fail "git push failed (see above)."
+  did=true
+fi
+
+nixconfig-status check --no-fetch || true
+if [ "$did" = true ]; then
+  printf '\n%sUp to date.%s\n' "$green" "$reset"
+else
+  printf '\n%sAlready up to date.%s\n' "$green" "$reset"
+fi

@@ -15,7 +15,7 @@ let
   # ones that work there.
   scripts =
     if config.my.desktop.enable then builtins.attrNames (builtins.readDir ./bin)
-    else [ "rebuild" "nixos-local" ];
+    else [ "rebuild" "nixos-local" "nixconfig-status" "nixconfig-update" ];
 
   # linkFarm <name> <bin/name -> path>: a package whose bin/ is links to
   # the paths given. A path outside /nix/store is only text to Nix: it

@@ -27,6 +27,7 @@
       source ~/.config/zsh/functions
       source ~/.config/zsh/shell
       source ~/.config/zsh/inputrc
+      source ~/.config/zsh/update
 
       # Edit the command line in $EDITOR with Ctrl-X Ctrl-E
       autoload -U edit-command-line

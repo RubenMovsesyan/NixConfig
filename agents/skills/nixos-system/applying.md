@@ -24,6 +24,7 @@ nix store diff-closures /run/current-system ./result   # what would change
 | `rebuild boot` | boot default only: for kernel/driver changes |
 | `rebuild dry-build` | only lists what would be built or downloaded |
 | `rebuild --pull [action]` | `git pull --ff-only` the checkout first (the newest config from GitHub), then as above |
+| `nixconfig-update` | whatever is out of date, in order: pull (if GitHub has new commits), rebuild (if the running build isn't from the checkout's commit), push (unpushed commits). `nixconfig-status` shows what is (each new shell and the bar's icon by the clock show it too) |
 
 Home Manager runs as part of the rebuild (it's a NixOS module here); there
 is no separate `home-manager switch`.

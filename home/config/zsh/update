@@ -1,0 +1,10 @@
+# Config update reminder (nixconfig-status; NOTES.md, "Update reminders"):
+# when this machine's config is out of date, a refresh arrow and the
+# commits, from the last check (instant: it only reads a file). Then a new
+# check in the background, detached (&!: no job message, nothing printed),
+# at most every 15 minutes: the next shell shows its answer.
+# Not in the carry-in shell (no machine to update) or a non-interactive one.
+if [[ -o interactive && -z ${NIXCONFIG_SHELL:-} ]] && (( $+commands[nixconfig-status] )); then
+  nixconfig-status show
+  nixconfig-status check --if-older 15 &>/dev/null &!
+fi

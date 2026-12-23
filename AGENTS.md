@@ -83,6 +83,8 @@ home/                        Home Manager (my user). default.nix: what every
                              app rules, do-not-disturb, sounds), status/
                              (our own short messages: a pill from the clock),
                              drives/ (removable drives: mount, open, eject),
+                             update/ (config out of date: the icon by the
+                             clock, from home/bin/nixconfig-status),
                              capture/ (screenshot/recording/text menu,
                              thumbnail; the work is done by home/bin/
                              screenshot, record and screen-text),

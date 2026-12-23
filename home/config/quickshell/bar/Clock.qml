@@ -1,6 +1,8 @@
 // Day and time ("Tuesday 07:42 PM"). Click to switch to the date
 // ("15 December W51 2026") and back, like waybar's clock.
 //
+// Right of it: the config update icon while there is one (UpdateIcon.qml).
+//
 // Our own short messages (status/Status.qml: "Connected to TestNet") slide
 // out from under it to the right, stay a moment and slide back, on the bar
 // of the screen in use.
@@ -51,6 +53,14 @@ Text {
         anchors.verticalCenter: parent.verticalCenter
     }
 
+    // ---- Config update: an icon right of the clock, while there's one ----
+    UpdateIcon {
+        id: updateIcon
+        x: clock.width + 10
+        anchors.verticalCenter: parent.verticalCenter
+        height: parent.height
+    }
+
     // ---- The status pill ----
     property var screen: null
     readonly property bool here: screen?.name === (Hyprland.focusedMonitor?.name ?? screen?.name)
@@ -58,7 +68,8 @@ Text {
     // A clipped strip starting at the clock's right edge: the pill moves in
     // from its left side, so it seems to come out from under the clock.
     Item {
-        x: clock.width + 6
+        // (after the update icon when it shows)
+        x: clock.width + 6 + (updateIcon.visible ? updateIcon.width + 10 : 0)
         anchors.verticalCenter: parent.verticalCenter
         width: pill.width + 4
         height: pill.height

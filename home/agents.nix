@@ -132,7 +132,9 @@ let
             installed by its own installer (not Homebrew) is on PATH only if
             listed by full path in `my.programs` (~/.nixos-local/home/
             programs.nix): ~/.local/bin isn't on PATH. Apply changes with
-            `rebuild` (home-manager switch, no sudo)''
+            `rebuild` (home-manager switch, no sudo); `nixconfig-update` does
+            whatever is out of date (pull, rebuild, push; a new shell shows
+            when something is)''
           else ''
             A Linux distro that isn't NixOS, with Home Manager only: Nix
             manages this user's dotfiles, the tools they configure (zsh,
@@ -146,7 +148,9 @@ let
             outside Nix (by their own installer, e.g. into ~/.local/bin) are
             on PATH only if listed by full path in `my.programs`
             (~/.nixos-local/home/programs.nix): ~/.local/bin isn't on
-            PATH. Apply changes with `rebuild` (home-manager switch, no sudo)''},
+            PATH. Apply changes with `rebuild` (home-manager switch, no sudo); `nixconfig-update` does
+            whatever is out of date (pull, rebuild, push; a new shell shows
+            when something is)''},
         config checked out at `${config.my.dotfiles.repo}` ($NIXCONFIG).
 
         - [options.md](options.md): every `my.*` option, its default, where

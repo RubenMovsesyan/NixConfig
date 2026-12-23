@@ -137,8 +137,17 @@ rebuild                                      # build and activate (this repo + /
 rebuild test                                 # activate, but don't make it the boot default
 rebuild --pull                               # get the newest config from GitHub first, then rebuild
                                              # (how a change made on another machine gets here)
+nixconfig-update                             # whatever is out of date: pull, rebuild, push
+nixconfig-status                             # what is out of date (asks GitHub)
 sudo nixos-rebuild switch --rollback         # back to the previous generation
 ```
+
+Every machine reminds you when its config is out of date: behind GitHub,
+not rebuilt since the checkout changed, or with commits not pushed. A new
+shell shows a refresh arrow with the commits (from a check it runs in the
+background, at most every 15 minutes); on NixOS an icon by the clock does
+too (checked hourly, one notification per new set of commits), and
+clicking it runs `nixconfig-update` in a floating terminal.
 
 This machine's own settings (hostname, kernel, theme, git email) are in
 `/etc/nixos/settings.nix`: edit with sudo, then `rebuild`.

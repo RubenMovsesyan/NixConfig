@@ -11,7 +11,7 @@
 #   - plain files in home/config/, linked LIVE from this repo with `live`
 #     below, so editing them applies immediately, no rebuild; git tracks the
 #     changes (git diff to see, git checkout to revert, commit to keep).
-{ config, lib, ... }:
+{ config, lib, inputs, ... }:
 
 {
   imports = [
@@ -48,6 +48,13 @@
     # $NIXCONFIG: the checkout, for scripts (rebuild, dotfiles) and for me:
     # `cd $NIXCONFIG`, `nix flake init -t $NIXCONFIG#cpp`.
     home.sessionVariables.NIXCONFIG = config.my.dotfiles.repo;
+
+    # The commit this build is from, for nixconfig-status ("not rebuilt":
+    # the checkout has moved on since). inputs.self is this repo as the flake
+    # saw it: .rev is its commit, .dirtyRev the same plus "-dirty" when it
+    # had uncommitted changes. `a.b or c`: c when a.b doesn't exist.
+    home.file.".local/state/nixconfig/built-revision".text =
+      inputs.self.rev or inputs.self.dirtyRev or "unknown";
 
     # Same meaning as system.stateVersion, for Home Manager. Never bump it.
     home.stateVersion = "26.11";

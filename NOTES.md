@@ -1501,3 +1501,34 @@ old). I use them over SSH.
   Bootstrap (Mac, other distros) lists the programs the old PATH had and
   offers to keep them, in ~/.nixos-local/home/programs.nix (my own
   folder, not settings.nix, which holds bootstrap's machine answers).
+
+## Update reminders (decided 2026-12-22)
+
+Many machines run this config; each should remind me when it's out of
+date, without updating by itself.
+
+- **decided: three states**, each with its fix: *behind* GitHub (`git
+  pull`), *not rebuilt* (the running build is from an older commit than
+  the checkout: rebuild), *unpushed* (commits here not on GitHub: push).
+  Every build records its commit (`self.rev`, or `dirtyRev`) in
+  ~/.local/state/nixconfig/built-revision.
+- **decided: one checker, `nixconfig-status`**: `git fetch` of main (the
+  checkout's files and branch untouched; a timeout; offline keeps the last
+  answer), writes ~/.cache/nixconfig/status (counts + each commit's hash
+  and message). The terminal and the bar only read that file.
+- **decided: one updater, `nixconfig-update`**: does what the state needs,
+  in order: pull (fast-forward), rebuild, push. Behind and unpushed at once
+  (diverged): stops and says so.
+- **decided: terminal**: every new interactive shell shows, when there's
+  something to do, ASCII art of a refresh arrow with the commits listed to
+  its right (hash + message, marked by state), "⋮ N more" when they don't
+  fit; then starts a check in the background (detached; skipped if the
+  last one is under 15 minutes old). Every machine (NixOS, Mac, Ubuntu);
+  not the carry-in shell.
+- **decided: the bar (NixOS)**: an icon right of the clock while there's
+  something to do (tooltip: the commits); Quickshell checks at startup and
+  every 60 minutes, and follows the status file (a shell's check shows at
+  once); no daemon or timer unit. Click: a floating terminal (like btop's)
+  runs `nixconfig-update`, closes when it succeeded, stays open on an
+  error. One notification per new set of commits from GitHub (not for
+  "not rebuilt"/"unpushed": those follow every commit made here).
