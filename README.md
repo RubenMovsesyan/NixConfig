@@ -174,6 +174,20 @@ anything there except sudo, which they ask for. Skills for working on
 this repo itself are in `.agents/skills/`. My own permanent skills, not about
 this system, are in `agents/personal/skills/`, linked on every machine.
 
+Skills and plugins from other repos are chosen per machine:
+`my.skills.repos` in `~/.nixos-local/home/skills.nix` (options:
+`home/skills.nix`), then `rebuild`. Drafts live in `~/SkillSandbox`.
+
+```sh
+skills                             # every skill and where it comes from
+skills update                      # what's new in the repos; asks, then pulls
+skills new <name>                  # start a draft
+skills promote <name> permanent    # finished: into this repo (or a skill repo)
+```
+
+`rtk` (shorter command output for agents) is installed everywhere; hook it
+into the agents once per machine: `rtk init -g`, `rtk init -g --codex`.
+
 ## Deploy from another computer
 
 Build machines here and switch them over SSH, without pulling or

@@ -1369,7 +1369,21 @@ are.
 - **decided: the bundle id prefix of my iOS apps is a machine setting**
   (`my.apple.bundlePrefix`, optional), asked by bootstrap.sh on Macs next
   to the git name and email; the skill reads it from this-machine.
-- **later**: the `team` plugin stays in ~/AgentDev for now.
+- **built: the `skills` command** (home/skills.py, home/skills.nix: list,
+  sync, update, new, promote) and the `skill-dev` skill. In Python, from
+  Nix: macOS's bash is too old. Repo URLs must be SSH. Plugins: Claude Code
+  loads a plugin folder linked into ~/.claude/skills in place, Devin links
+  it (`devin plugins install --local`), Codex installs a copy (from a
+  marketplace the script generates), so sync reinstalls it when its files
+  change. ~/.claude/skills is therefore a folder of its own, not a link to
+  ~/.agents/skills. Not tested: Devin (work machine).
+- **decided and built: rtk on every machine** (home/agents.nix, from
+  nixos-unstable). Its hook goes in the agents' own settings: `rtk init -g`
+  once per machine.
+- **decided: caveman** (it was installed twice: as a plugin, and as copied
+  skills) is the first repo in my.skills.repos, as a plugin, on the Mac.
+- **later**: the `team` plugin stays in ~/AgentDev for now. Permanent
+  plugins (agents/personal/plugins/): when there is one.
 
 ## Home folder layout (decided 2026-12-18)
 - **decided**: the standard folders are Documents, Downloads, Pictures,

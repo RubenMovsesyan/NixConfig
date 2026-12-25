@@ -61,7 +61,10 @@ home/                        Home Manager (my user). default.nix: what every
   agents.nix                 links each agents/skills and
                              agents/personal/skills folder into
                              ~/.agents/skills and ~/.claude/skills, and makes
-                             the generated `this-machine` skill
+                             the generated `this-machine` skill; rtk
+  skills.nix skills.py       the `skills` command: skills and plugins from
+                             other repos (my.skills.repos, per machine),
+                             drafts in ~/SkillSandbox
   folders.nix                Documents Downloads Pictures Videos Projects
                              Scratch Games (xdg.userDirs) + sidebar bookmarks
   zen.nix                    Zen browser via its flake's HM module: profile
@@ -145,7 +148,7 @@ agents/                      agent skills that come with the system:
 - **Our own options live under `my.*`**, declared in the module that uses them
   (`my.kernel.default`, `my.ssh.enable`, `my.laptop.chargeLimit`,
   `my.nvidia.enable`, `my.gaming.*`, `my.creative.*`, `my.virtualisation.*`,
-  `my.theme`, `my.user.name`, `my.user.fullName`, `my.git.email`; in Home Manager: `my.apple.bundlePrefix` (Macs), `my.dotfiles.repo`, `my.palette`). Toggles go there, not in
+  `my.theme`, `my.user.name`, `my.user.fullName`, `my.git.email`; in Home Manager: `my.apple.bundlePrefix` (Macs), `my.dotfiles.repo`, `my.palette`, `my.skills.repos`). Toggles go there, not in
   comments.
 - **Hardware is generic.** Disks come from the installer's generated
   `hardware-configuration.nix` (in the machine's `/etc/nixos`) when it exists (normal

@@ -110,5 +110,7 @@ in
     my.dotfiles.repo = "${inputs.self}";
     # No machine folder, so no ~/.nixos-local link (home/standalone.nix).
     home.file.".nixos-local".enable = false;
+    # Nor drafts of skills (home/skills.nix).
+    home.file."SkillSandbox".enable = false;
   };
 }

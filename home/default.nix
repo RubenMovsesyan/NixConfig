@@ -22,6 +22,7 @@
     ./dev.nix
     ./scripts.nix
     ./agents.nix # agent skills (agents/skills), linked for every agent
+    ./skills.nix # skills and plugins from other repos (the `skills` command)
   ];
 
   # Where this repo is checked out. Every machine needs the checkout: live

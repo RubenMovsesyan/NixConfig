@@ -21,7 +21,7 @@
 # theme, the bar's commands, the home folders). It lists this machine's
 # settings, so it can't live in the (public) repo: it's a folder in the
 # Nix store, linked the same way.
-{ config, lib, pkgs, options, osConfig, liveRepo, ... }:
+{ config, lib, pkgs, options, osConfig, inputs, liveRepo, ... }:
 
 let
   reference = import ../agents/reference.nix { inherit lib; };
@@ -220,6 +220,17 @@ let
   destinations = [ ".agents/skills" ".claude/skills" ];
 in
 {
+  # rtk: shortens the output of commands (git, tests, builds) before an agent
+  # reads it, which saves tokens. From nixos-unstable, where it's newer:
+  # legacyPackages.<system> is a nixpkgs flake's whole package set
+  # (pkgs.unstable, modules/packages/unstable.nix, exists only on NixOS).
+  # Agents use it through a hook in their own settings, which they also write
+  # themselves, so not made here: `rtk init -g` once per machine (Claude
+  # Code; add `--codex` for Codex).
+  home.packages = [
+    inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.rtk
+  ];
+
   # One entry per skill and destination:
   #   ".agents/skills/desktop" = { source = <live link to the repo's folder>; };
   # lib.listToAttrs turns [ { name; value; } ... ] into an attribute set;
