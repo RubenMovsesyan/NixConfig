@@ -1350,6 +1350,10 @@ are.
   the agent picks the answers up when I'm back in the chat. Hunk filters by
   file only, so scripts/review.py writes a patch (real line numbers) and
   loads that. explain-code is retired: what was useful is in here.
+- **decided and built: research-branch** (permanent), cut down to three
+  jobs on any branch, without the old scratch/<user>/ naming: convert
+  research into a feature (a clean branch built from what was learned),
+  extract chosen commits, split a history by topic (backup branch first).
 - **retired so far**, besides those above: link-skills, sync-skills (the
   script replaces them), iterate.
 - **decided: self-evolving skills are dropped**: skillvolution,
