@@ -11,6 +11,10 @@
 # so editing or adding a file in the repo applies at once. Skills
 # installed from elsewhere sit next to them.
 #
+# My own permanent skills (agents/personal/skills/: not about this system,
+# just ones I use everywhere) are linked the same way, on every machine
+# (NOTES.md, "Personal skills, skill repos and plugins").
+#
 # Plus one skill made here at each rebuild, `this-machine`: facts generated
 # from the configuration (the my.* options and this machine's values, the
 # theme, the bar's commands, the home folders). It lists this machine's
@@ -27,11 +31,12 @@ let
   nixos = osConfig != null;
   mac = pkgs.stdenv.hostPlatform.isDarwin;
 
-  # The skill folders in agents/skills: builtins.readDir gives
+  # The skill folders in one folder: builtins.readDir gives
   # { name = "directory" | "regular" | ...; }, keep the folders' names.
-  allSkills = lib.attrNames
-    (lib.filterAttrs (_: kind: kind == "directory") (builtins.readDir ../agents/skills));
-  skills = if nixos then allSkills else [ "projects" ];
+  foldersIn = dir: lib.attrNames
+    (lib.filterAttrs (_: kind: kind == "directory") (builtins.readDir dir));
+  skills = if nixos then foldersIn ../agents/skills else [ "projects" ];
+  personalSkills = foldersIn ../agents/personal/skills;
 
   theme = config.my.themeSettings;
   # Where the machine's own Home Manager files are (flake.nix).
@@ -218,6 +223,7 @@ in
   home.file = lib.listToAttrs (lib.concatMap
     (dir:
       map (skill: lib.nameValuePair "${dir}/${skill}" { source = liveRepo "agents/skills/${skill}"; }) skills
+      ++ map (skill: lib.nameValuePair "${dir}/${skill}" { source = liveRepo "agents/personal/skills/${skill}"; }) personalSkills
       ++ [ (lib.nameValuePair "${dir}/this-machine" { source = thisMachine; }) ])
     destinations);
 }

@@ -272,7 +272,7 @@
         in
         pkgs.runCommand "check-skills" { }
           ''
-            ${pkgs.bash}/bin/bash ${./agents/check-skills.sh} ${./agents/skills} ${./.agents/skills}
+            ${pkgs.bash}/bin/bash ${./agents/check-skills.sh} ${./agents/skills} ${./agents/personal/skills} ${./.agents/skills}
             touch $out
           '';
 

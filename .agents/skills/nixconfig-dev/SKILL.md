@@ -95,5 +95,7 @@ for addresses and serials before committing anything machine-related.
 - System skills: `agents/skills/<name>/` (SKILL.md + topic files), each
   folder linked live. Generated facts go in the `this-machine` skill
   (`home/agents.nix`): never machine data in `agents/skills`. Repo-only
-  skills: `.agents/skills/`.
+  skills: `.agents/skills/`. The user's own permanent skills, linked on
+  every machine: `agents/personal/skills/` (public: no private project
+  names).
 - Never bump `stateVersion`.

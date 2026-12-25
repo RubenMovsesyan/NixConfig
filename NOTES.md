@@ -1299,7 +1299,7 @@ it in the public repo or in bootstrap's settings.nix.
   declarations lose their file names. A new skill file needs a rebuild
   for its link; edits to existing ones are live.
 
-## Personal skills, skill repos and plugins (decided 2026-12-25, not built)
+## Personal skills, skill repos and plugins (decided 2026-12-25)
 
 Replaces ~/Agent/personal-skills (its own repo, link script and 10-minute
 auto-sync), which is retired. The system's own skills (above) stay as they
@@ -1327,12 +1327,16 @@ are.
   (hooks, agents, MCP servers). A repo is used as skills or as plugins,
   never both (no duplicates).
 - **decided: a sandbox for drafts, outside any git repo**:
-  ~/.local/share/agents/sandbox, with a link in my home (proposed:
-  ~/Skills). Drafts are linked for the agents at once, to test them; a
+  ~/.local/share/agents/sandbox, with a link in my home,
+  ~/SkillSandbox. Drafts are linked for the agents at once, to test them; a
   finished one moves to the permanent skills or into one of the cloned
   repos. A skill teaches agents this workflow.
 - **decided: links** go in ~/.agents/skills (Codex, Devin), plus
   ~/.claude/skills for Claude Code. The script removes only links it made.
+- **built** (2026-12-25): agents/personal/skills/, linked by
+  home/agents.nix. Reviewed so far: cpp-project (permanent; now with a
+  flake.nix + .envrc in its template, SSH-only submodules; the `projects`
+  skill points to it for new C++ projects).
 - **later**: the `team` plugin stays in ~/AgentDev for now.
 
 ## Home folder layout (decided 2026-12-18)

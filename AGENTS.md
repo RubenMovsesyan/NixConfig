@@ -58,7 +58,8 @@ home/                        Home Manager (my user). default.nix: what every
                              Quickshell (theme.json), Hyprland's look + lock
                              screen, Walker; the wallpaper (swaybg)
   apps.nix                   viewers/players + which app opens what (mimeapps)
-  agents.nix                 links each agents/skills folder into
+  agents.nix                 links each agents/skills and
+                             agents/personal/skills folder into
                              ~/.agents/skills and ~/.claude/skills, and makes
                              the generated `this-machine` skill
   folders.nix                Documents Downloads Pictures Videos Projects
@@ -105,6 +106,8 @@ templates/{cpp,python,rust}  project environment templates (nix flake init -t)
 agents/                      agent skills that come with the system:
   skills/<name>/             SKILL.md + topic files (nixos-system, software,
                              desktop, shell-ipc, theming, diagnose, projects)
+  personal/skills/<name>/    my own permanent skills, not about this system;
+                             linked on every machine
   reference.nix              writes the generated files (options, theme, IPC)
   check-skills.sh            frontmatter/link check (nix flake check)
 .agents/skills/              skills for working on THIS repo (nixconfig-dev,

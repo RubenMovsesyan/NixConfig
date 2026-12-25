@@ -171,7 +171,8 @@ commands, themes, diagnosing problems, projects. They are in
 `~/.claude/skills` with a few files generated at each rebuild (the `my.*`
 options, the current theme, the bar's IPC commands). Agents may do
 anything there except sudo, which they ask for. Skills for working on
-this repo itself are in `.agents/skills/`.
+this repo itself are in `.agents/skills/`. My own permanent skills, not about
+this system, are in `agents/personal/skills/`, linked on every machine.
 
 ## Deploy from another computer
 

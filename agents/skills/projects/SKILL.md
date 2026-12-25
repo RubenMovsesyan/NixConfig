@@ -2,7 +2,8 @@
 name: projects
 description: >
   Setting up and working in programming projects on this NixOS machine:
-  starting a C++, Python or Rust project from the system's templates, giving
+  starting a Python or Rust project from the system's templates (a new C++
+  project: the cpp-project skill), giving
   a project its own compilers and tools (a flake devShell loaded by direnv),
   adding dependencies, and fixing "command not found" for a compiler or
   build tool inside a project. Use whenever a project needs a toolchain.
@@ -15,6 +16,11 @@ brings its own in a `flake.nix` (a **devShell**), and **direnv** loads it
 when you `cd` into the folder (the `.envrc` says `use flake`).
 
 ## Start a project from a template
+
+A new C++ project of the user's own: use the **cpp-project** skill instead.
+It sets up their full layout (buildcpp, submodules, formatting) with its own
+`flake.nix` and `.envrc`. The `cpp` template below is only the environment,
+e.g. for C++ code that has another build system.
 
 ```sh
 mkdir ~/Projects/<name> && cd ~/Projects/<name>
