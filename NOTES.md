@@ -1355,7 +1355,12 @@ are.
   research into a feature (a clean branch built from what was learned),
   extract chosen commits, split a history by topic (backup branch first).
 - **retired so far**, besides those above: link-skills, sync-skills (the
-  script replaces them), iterate, skill-builder, skill-sanitizer.
+  script replaces them), iterate, skill-builder, skill-sanitizer,
+  temp-env, tidy.
+- **built: wiring-only and up-to-date** (permanent): project commands run in
+  the project's own environment; wiring-only knows buildcpp and shaders;
+  up-to-date finds the base branch itself. The review of personal-skills is
+  done: 6 permanent, 11 retired.
 - **decided: self-evolving skills are dropped**: skillvolution,
   skillvolution-engine and evolve-skill are retired; skills that had their
   footer and usage log (skillvolution_state/) move here without them.
