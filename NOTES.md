@@ -1340,6 +1340,11 @@ are.
   only: `macOnly` in home/agents.nix; a flake.nix without a compiler,
   `mkShellNoCC`, since iOS needs Xcode's; its starter app moved to the
   scene life cycle, which the iOS 27 SDK requires).
+- **decided: self-evolving skills are dropped**: skillvolution,
+  skillvolution-engine and evolve-skill are retired; skills that had their
+  footer and usage log (skillvolution_state/) move here without them.
+- **decided: rebuild once, at the end** of the review (after deleting the
+  old links into ~/Agent/personal-skills, which are in the new links' way).
 - **decided: the bundle id prefix of my iOS apps is a machine setting**
   (`my.apple.bundlePrefix`, optional), asked by bootstrap.sh on Macs next
   to the git name and email; the skill reads it from this-machine.
