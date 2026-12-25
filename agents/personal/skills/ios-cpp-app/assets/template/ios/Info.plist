@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>__APP_NAME__</string>
+    <key>CFBundleDisplayName</key>
+    <string>__APP_NAME__</string>
+    <key>CFBundleIdentifier</key>
+    <string>__BUNDLE_ID__</string>
+    <!-- Must match the binary's filename inside the .app, or launch fails. -->
+    <key>CFBundleExecutable</key>
+    <string>__APP_NAME__</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.1</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+
+    <!-- Without this the app is treated as a Mac binary and simctl refuses to install. -->
+    <key>LSRequiresIPhoneOS</key>
+    <true/>
+    <!-- build.cpp rewrites this to iPhoneOS for a device build. -->
+    <key>CFBundleSupportedPlatforms</key>
+    <array>
+        <string>iPhoneSimulator</string>
+    </array>
+
+    <!-- 1 = iPhone only. Must agree with the -target triple's deployment version. -->
+    <key>UIDeviceFamily</key>
+    <array>
+        <integer>1</integer>
+    </array>
+    <key>MinimumOSVersion</key>
+    <string>17.0</string>
+
+    <!-- An empty UILaunchScreen dict is enough to opt into the modern launch path.
+         Without a launch screen the app runs letterboxed at a legacy screen size. -->
+    <key>UILaunchScreen</key>
+    <dict/>
+
+    <!-- Scene life cycle: required by the iOS 27 SDK. The class is in main.mm. -->
+    <key>UIApplicationSceneManifest</key>
+    <dict>
+        <key>UIApplicationSupportsMultipleScenes</key>
+        <false/>
+        <key>UISceneConfigurations</key>
+        <dict>
+            <key>UIWindowSceneSessionRoleApplication</key>
+            <array>
+                <dict>
+                    <key>UISceneConfigurationName</key>
+                    <string>Default</string>
+                    <key>UISceneDelegateClassName</key>
+                    <string>SceneDelegate</string>
+                </dict>
+            </array>
+        </dict>
+    </dict>
+
+    <key>UISupportedInterfaceOrientations</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+    </array>
+</dict>
+</plist>

@@ -1336,7 +1336,13 @@ are.
 - **built** (2026-12-25): agents/personal/skills/, linked by
   home/agents.nix. Reviewed so far: cpp-project (permanent; now with a
   flake.nix + .envrc in its template, SSH-only submodules; the `projects`
-  skill points to it for new C++ projects).
+  skill points to it for new C++ projects); ios-cpp-app (permanent, Macs
+  only: `macOnly` in home/agents.nix; a flake.nix without a compiler,
+  `mkShellNoCC`, since iOS needs Xcode's; its starter app moved to the
+  scene life cycle, which the iOS 27 SDK requires).
+- **decided: the bundle id prefix of my iOS apps is a machine setting**
+  (`my.apple.bundlePrefix`, optional), asked by bootstrap.sh on Macs next
+  to the git name and email; the skill reads it from this-machine.
 - **later**: the `team` plugin stays in ~/AgentDev for now.
 
 ## Home folder layout (decided 2026-12-18)

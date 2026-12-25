@@ -288,6 +288,16 @@ if [ "$ask_questions" = true ]; then
   email=$(ask "Git email (empty: none)" "")
   [ -n "$email" ] && settings+=("my.git.email = $(nix_string "$email");")
 
+  # The start of my iOS apps' bundle ids (home/my.nix): Macs only.
+  if [ "$kind" = mac ]; then
+    while true; do
+      prefix=$(ask "Bundle id prefix for iOS apps, e.g. com.example (empty: none)" "")
+      [[ -z "$prefix" || "$prefix" =~ ^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*$ ]] && break
+      echo "  letters, digits and - only, separated by dots" >&2
+    done
+    [ -n "$prefix" ] && settings+=("my.apple.bundlePrefix = $(nix_string "$prefix");")
+  fi
+
   if [ "$kind" = linux ]; then
     # Home Manager assumes /home/<user>; some machines keep homes elsewhere.
     [ "$HOME" = "/home/$user" ] || settings+=("home.homeDirectory = $(nix_string "$HOME");")

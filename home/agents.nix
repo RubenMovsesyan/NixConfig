@@ -13,6 +13,7 @@
 #
 # My own permanent skills (agents/personal/skills/: not about this system,
 # just ones I use everywhere) are linked the same way, on every machine
+# (those in `macOnly` below: only on Macs)
 # (NOTES.md, "Personal skills, skill repos and plugins").
 #
 # Plus one skill made here at each rebuild, `this-machine`: facts generated
@@ -36,7 +37,10 @@ let
   foldersIn = dir: lib.attrNames
     (lib.filterAttrs (_: kind: kind == "directory") (builtins.readDir dir));
   skills = if nixos then foldersIn ../agents/skills else [ "projects" ];
-  personalSkills = foldersIn ../agents/personal/skills;
+  # My own skills that only work on a Mac (they need Xcode).
+  macOnly = [ "ios-cpp-app" ];
+  personalSkills = lib.filter (skill: mac || !lib.elem skill macOnly)
+    (foldersIn ../agents/personal/skills);
 
   theme = config.my.themeSettings;
   # Where the machine's own Home Manager files are (flake.nix).

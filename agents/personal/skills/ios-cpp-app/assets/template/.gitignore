@@ -1,0 +1,13 @@
+.build/
+.build-ios/
+.build-ios-device/
+build
+build.dSYM/
+compile_commands.json
+.cache/
+
+# Models are downloaded or generated, never committed: tools/download_model.sh
+models/*
+!models/.gitkeep
+
+.direnv/

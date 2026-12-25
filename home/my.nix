@@ -32,6 +32,15 @@ in
       description = "Email for git commits on this machine.";
     };
 
+    # Macs only (null elsewhere): bootstrap.sh asks there. Read by the
+    # ios-cpp-app skill, from the this-machine skill's options list.
+    apple.bundlePrefix = lib.mkOption {
+      type = lib.types.nullOr (lib.types.strMatching "[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*");
+      default = null;
+      example = "com.example";
+      description = "Start of the bundle ids of my iOS apps (reverse domain); an app adds its name.";
+    };
+
     # Terminal only, or our desktop too? On NixOS always on (the system
     # passes true in: modules/system/home-manager.nix); on another distro a
     # bootstrap question (NOTES.md, "Other Linux distros"); off there, my

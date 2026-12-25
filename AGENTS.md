@@ -107,7 +107,8 @@ agents/                      agent skills that come with the system:
   skills/<name>/             SKILL.md + topic files (nixos-system, software,
                              desktop, shell-ipc, theming, diagnose, projects)
   personal/skills/<name>/    my own permanent skills, not about this system;
-                             linked on every machine
+                             linked on every machine (Mac-only ones: `macOnly`
+                             in home/agents.nix)
   reference.nix              writes the generated files (options, theme, IPC)
   check-skills.sh            frontmatter/link check (nix flake check)
 .agents/skills/              skills for working on THIS repo (nixconfig-dev,
@@ -144,7 +145,7 @@ agents/                      agent skills that come with the system:
 - **Our own options live under `my.*`**, declared in the module that uses them
   (`my.kernel.default`, `my.ssh.enable`, `my.laptop.chargeLimit`,
   `my.nvidia.enable`, `my.gaming.*`, `my.creative.*`, `my.virtualisation.*`,
-  `my.theme`, `my.user.name`, `my.user.fullName`, `my.git.email`; in Home Manager: `my.dotfiles.repo`, `my.palette`). Toggles go there, not in
+  `my.theme`, `my.user.name`, `my.user.fullName`, `my.git.email`; in Home Manager: `my.apple.bundlePrefix` (Macs), `my.dotfiles.repo`, `my.palette`). Toggles go there, not in
   comments.
 - **Hardware is generic.** Disks come from the installer's generated
   `hardware-configuration.nix` (in the machine's `/etc/nixos`) when it exists (normal

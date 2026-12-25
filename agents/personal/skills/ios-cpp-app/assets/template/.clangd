@@ -1,0 +1,19 @@
+CompileFlags:
+    Add:
+        - -std=c++23
+        - -stdlib=libc++
+        - -Wall
+    Remove:
+        - -march=native
+
+Index:
+    Background: Skip
+
+Diagnostics:
+    UnusedIncludes: None
+---
+If:
+    PathMatch: (external|buildcpp)/.*
+
+Diagnostics:
+    Suppress: "*"
