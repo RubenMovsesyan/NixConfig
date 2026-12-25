@@ -56,5 +56,6 @@
   programs.lazygit.enable = true;
 
   # claude, codex and herdr come from their own flakes:
-  # modules/packages/flake-packages.nix
+  # modules/packages/flake-packages.nix (NixOS); herdr on the Mac:
+  # home/darwin.nix
 }

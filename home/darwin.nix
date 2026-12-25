@@ -7,12 +7,21 @@
 #     want: apps (Ghostty, AeroSpace, ...), Claude Code, Codex, other CLIs.
 #     Programs from Homebrew can still have their config here (Ghostty,
 #     AeroSpace below).
-{ config, lib, live, ... }:
+#   - The exception: herdr, from its own flake (below), so the Mac has the
+#     same version as the NixOS machines.
+{ config, lib, pkgs, inputs, live, ... }:
 
 {
   # Stylix, the home-manager command and ~/.nixos-local: home/standalone.nix
   # (shared with other Linux distros).
   home.homeDirectory = "/Users/${config.my.user.name}";
+
+  # herdr, from its own flake (flake.nix), as on NixOS
+  # (modules/packages/flake-packages.nix, which the Mac doesn't load).
+  # Update: `nix flake update herdr`, then `rebuild`.
+  home.packages = [
+    inputs.herdr.packages.${pkgs.stdenv.hostPlatform.system}.herdr
+  ];
 
   # Terminal: Ghostty, installed by Homebrew (`brew install --cask
   # ghostty`): package = null writes the config without installing it. Its
