@@ -1382,6 +1382,9 @@ are.
   once per machine.
 - **decided: caveman** (it was installed twice: as a plugin, and as copied
   skills) is the first repo in my.skills.repos, as a plugin, on the Mac.
+- **switched over: the Mac** (2026-12-25): old links, the auto-sync job and
+  ~/Agent are gone. On another machine that had personal-skills: pull and
+  rebuild, then remove its old links, sync job and clone the same way.
 - **later**: the `team` plugin stays in ~/AgentDev for now. Permanent
   plugins (agents/personal/plugins/): when there is one.
 
