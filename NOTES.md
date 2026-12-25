@@ -1355,7 +1355,7 @@ are.
   research into a feature (a clean branch built from what was learned),
   extract chosen commits, split a history by topic (backup branch first).
 - **retired so far**, besides those above: link-skills, sync-skills (the
-  script replaces them), iterate.
+  script replaces them), iterate, skill-builder, skill-sanitizer.
 - **decided: self-evolving skills are dropped**: skillvolution,
   skillvolution-engine and evolve-skill are retired; skills that had their
   footer and usage log (skillvolution_state/) move here without them.
