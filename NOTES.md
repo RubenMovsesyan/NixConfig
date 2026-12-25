@@ -1299,6 +1299,42 @@ it in the public repo or in bootstrap's settings.nix.
   declarations lose their file names. A new skill file needs a rebuild
   for its link; edits to existing ones are live.
 
+## Personal skills, skill repos and plugins (decided 2026-12-25, not built)
+
+Replaces ~/Agent/personal-skills (its own repo, link script and 10-minute
+auto-sync), which is retired. The system's own skills (above) stay as they
+are.
+
+- **decided: permanent skills live in this repo** (public), on every
+  machine, linked live like the system's skills: agents/personal/skills/,
+  and agents/personal/plugins/ for plugins. Only skills I really use:
+  personal-skills is reviewed one skill at a time, each one moved here or
+  retired.
+- **decided: other skill repos are listed per machine**, never shared:
+  `my.skills.repos` in ~/.nixos-local/home/skills.nix. What every machine
+  should have is a permanent skill instead.
+- **decided: a script clones them** (~/.local/share/agents/repos), not Nix
+  (no flake inputs, no store copies): skills stay editable in place,
+  private repos use my own git login, an update needs no rebuild. Nix only
+  holds the list. Skills are found in `skills/` (categories included) and
+  `plugins/*/skills/`, with include/exclude and a path per repo.
+- **decided: updates are manual**, by the script, showing what changed
+  (skills are instructions agents follow). A repo with a `flake.nix` is
+  kept up to date through its flake instead. No repo has one yet: how is
+  open until the first does.
+- **decided: plugins work the same way.** Links carry only a plugin's
+  skills, so its clone is registered with each agent as a local plugin
+  (hooks, agents, MCP servers). A repo is used as skills or as plugins,
+  never both (no duplicates).
+- **decided: a sandbox for drafts, outside any git repo**:
+  ~/.local/share/agents/sandbox, with a link in my home (proposed:
+  ~/Skills). Drafts are linked for the agents at once, to test them; a
+  finished one moves to the permanent skills or into one of the cloned
+  repos. A skill teaches agents this workflow.
+- **decided: links** go in ~/.agents/skills (Codex, Devin), plus
+  ~/.claude/skills for Claude Code. The script removes only links it made.
+- **later**: the `team` plugin stays in ~/AgentDev for now.
+
 ## Home folder layout (decided 2026-12-18)
 - **decided**: the standard folders are Documents, Downloads, Pictures,
   Videos, Projects, Scratch and Games, created and registered by the
