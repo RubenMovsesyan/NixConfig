@@ -1350,6 +1350,8 @@ are.
   the agent picks the answers up when I'm back in the chat. Hunk filters by
   file only, so scripts/review.py writes a patch (real line numbers) and
   loads that. explain-code is retired: what was useful is in here.
+- **retired so far**, besides those above: link-skills, sync-skills (the
+  script replaces them), iterate.
 - **decided: self-evolving skills are dropped**: skillvolution,
   skillvolution-engine and evolve-skill are retired; skills that had their
   footer and usage log (skillvolution_state/) move here without them.
