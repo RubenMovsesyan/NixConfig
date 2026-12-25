@@ -1340,6 +1340,16 @@ are.
   only: `macOnly` in home/agents.nix; a flake.nix without a compiler,
   `mkShellNoCC`, since iOS needs Xcode's; its starter app moved to the
   scene life cycle, which the iOS 27 SDK requires).
+- **decided and built: vibe-review is a review in Hunk**, rewritten: only
+  when asked, the agent loads a trimmed diff into the Hunk window I have
+  open in that directory (it never opens one). Left out: tests, docs, lock
+  and generated files, comment blocks (single-line ones stay), imports,
+  formatting, and the wiring the agent recognises; interfaces in headers
+  stay; what was hidden is said in chat. Short agent comments only on
+  non-obvious logic, and its questions, are in Hunk; I answer there, and
+  the agent picks the answers up when I'm back in the chat. Hunk filters by
+  file only, so scripts/review.py writes a patch (real line numbers) and
+  loads that. explain-code is retired: what was useful is in here.
 - **decided: self-evolving skills are dropped**: skillvolution,
   skillvolution-engine and evolve-skill are retired; skills that had their
   footer and usage log (skillvolution_state/) move here without them.
