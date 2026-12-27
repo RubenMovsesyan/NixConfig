@@ -63,8 +63,15 @@ in this repository, replaces its contents, and prints the session id.
 - No window: ask the user to run `hunk diff` in a pane in this directory. Wait.
 - Several: ask which one, then pass `--session <id>`.
 
-At the start of a new review, first remove your old comments:
-`hunk session comment clear <id> --yes` (it leaves the user's).
+At the start of a new review, first remove what is left of the last one: your old
+comments, and every thread that is settled (see step 6), the user's notes in it
+included. Once a note is understood there is no reason to keep it, so don't ask.
+Handle a user note you haven't answered yet before removing it.
+
+`hunk session comment clear <id> --yes` removes only your comments, and refuses
+while a user's note hangs on one. Then remove the thread note by note, replies
+before what they reply to: `hunk session comment rm <id> <noteId>`
+(`comment list <id> --type all --json` has the ids and each `parentId`).
 
 ## 4. Comment in Hunk
 
@@ -110,7 +117,10 @@ When the user comes back:
    `hunk session comment add <id> --reply-to <noteId> --summary "..."`
 4. If code changed: run the project's checks, then steps 2 and 3 again so Hunk
    shows the new code. Line numbers have moved: work out `--hide` ranges anew.
-5. In chat: what changed, check results, what is still open. In parts: offer the
+5. A thread is settled when its change is made or its question answered, and the
+   user has come back since your reply (so they could read it) without adding to
+   it. Remove settled threads, the user's notes included.
+6. In chat: what changed, check results, what is still open. In parts: offer the
    next one.
 
 Never commit as part of a review.

@@ -1350,6 +1350,8 @@ are.
   the agent picks the answers up when I'm back in the chat. Hunk filters by
   file only, so scripts/review.py writes a patch (real line numbers) and
   loads that. explain-code is retired: what was useful is in here.
+  Settled threads are removed from Hunk without asking, my notes included:
+  once a note is understood there is no reason to keep it.
 - **decided and built: research-branch** (permanent), cut down to three
   jobs on any branch, without the old scratch/<user>/ naming: convert
   research into a feature (a clean branch built from what was learned),
