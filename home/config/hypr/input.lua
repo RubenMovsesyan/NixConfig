@@ -15,6 +15,11 @@ hl.config({
         -- This hits every pointer, so the touchpads below opt back in
         -- to "adaptive", which suits a touchpad better.
         accel_profile = "flat",
+        -- Faster pointer for every mouse (-1 to 1, default 0). With the
+        -- flat profile it's a plain multiplier: 0.3 is about 1.3x. The
+        -- touchpads below set their own sensitivity, so this doesn't
+        -- change them; it does speed up the laptop's TrackPoint.
+        sensitivity = 0.3,
         -- Like my Mac (and my Omarchy setup before this config).
         touchpad = {
             natural_scroll = true,
@@ -38,9 +43,8 @@ hl.config({
 hl.device({ name = "apple-inc.-magic-trackpad",   sensitivity = 0.35, accel_profile = "adaptive" })
 hl.device({ name = "apple-inc.-magic-trackpad-1", sensitivity = 0.35, accel_profile = "adaptive" })
 
--- Pointer speed must be scoped per-device. input.sensitivity is a global
--- default applied to every pointer, so setting it there would also speed up
--- the MX Master 3S and the TrackPoint. This laptop's touchpad only.
+-- A device block's sensitivity replaces the global input.sensitivity (the
+-- mice's speed) for that device only. This laptop's touchpad only.
 -- Device blocks naming a device that isn't present are ignored, so this is
 -- inert on the desktop.
 hl.device({
