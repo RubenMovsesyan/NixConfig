@@ -16,10 +16,10 @@ hl.config({
         -- to "adaptive", which suits a touchpad better.
         accel_profile = "flat",
         -- Faster pointer for every mouse (-1 to 1, default 0). With the
-        -- flat profile it's a plain multiplier: 0.3 is about 1.3x. The
+        -- flat profile it's a plain multiplier: 0.35 is about 1.35x. The
         -- touchpads below set their own sensitivity, so this doesn't
         -- change them; it does speed up the laptop's TrackPoint.
-        sensitivity = 0.3,
+        sensitivity = 0.35,
         -- Like my Mac (and my Omarchy setup before this config).
         touchpad = {
             natural_scroll = true,
