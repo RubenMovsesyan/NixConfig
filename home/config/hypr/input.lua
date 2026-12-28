@@ -9,6 +9,12 @@ hl.config({
         repeat_delay = 250,
         repeat_rate  = 40,
         follow_mouse = 1,
+        -- No pointer acceleration for mice: the same hand movement always
+        -- moves the pointer the same distance (libinput's default,
+        -- "adaptive", made aiming in games like Minecraft feel off).
+        -- This hits every pointer, so the touchpads below opt back in
+        -- to "adaptive", which suits a touchpad better.
+        accel_profile = "flat",
         -- Like my Mac (and my Omarchy setup before this config).
         touchpad = {
             natural_scroll = true,
@@ -28,8 +34,9 @@ hl.config({
 
 -- Apple Magic Trackpad (the desktop): faster pointer (-1 to 1, default 0).
 -- It shows up as two devices; set both.
-hl.device({ name = "apple-inc.-magic-trackpad",   sensitivity = 0.35 })
-hl.device({ name = "apple-inc.-magic-trackpad-1", sensitivity = 0.35 })
+-- accel_profile: keep acceleration on touchpads (input.accel_profile is flat).
+hl.device({ name = "apple-inc.-magic-trackpad",   sensitivity = 0.35, accel_profile = "adaptive" })
+hl.device({ name = "apple-inc.-magic-trackpad-1", sensitivity = 0.35, accel_profile = "adaptive" })
 
 -- Pointer speed must be scoped per-device. input.sensitivity is a global
 -- default applied to every pointer, so setting it there would also speed up
@@ -39,6 +46,7 @@ hl.device({ name = "apple-inc.-magic-trackpad-1", sensitivity = 0.35 })
 hl.device({
     name        = "syna8018:00-06cb:ce67-touchpad",
     sensitivity = 0.1,
+    accel_profile = "adaptive",
 })
 
 -- The global kb_options above swaps Alt/Super so the bluetooth MX KEYS S
