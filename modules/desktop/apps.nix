@@ -1,10 +1,26 @@
 # Everyday graphical apps. (Zen browser comes from its own flake:
 # modules/packages/flake-packages.nix.)
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   environment.systemPackages = with pkgs; [
-    discord # official client; alternatives (Vesktop, native client): later
+    # Official client; alternatives (Vesktop, native client): later.
+    # Workaround (2026-12-28, Discord 1.0.171): the package ships its modules
+    # as modules/<name>/, but this Discord only finds them through the new
+    # updater (modules/<name>-<version>/) or build_info.json's
+    # localModulesRoot. Without that it fails at start with "Cannot find
+    # module 'discord_desktop_core'". Pointing localModulesRoot at the bundled
+    # modules fixes it. Drop this once nixpkgs fixes the package.
+    (discord.override {
+      unwrappedDiscord = discord.unwrappedDiscord.overrideAttrs (old: {
+        postInstall = (old.postInstall or "") + ''
+          bi=$out/opt/Discord/resources/build_info.json
+          ${lib.getExe jq} --arg m "$out/opt/Discord/modules" \
+            '. + {localModulesRoot: $m}' "$bi" > build_info.tmp
+          install -m444 build_info.tmp "$bi"
+        '';
+      });
+    })
     spotify
     localsend # share files with phones/other machines (has a window rule)
 
