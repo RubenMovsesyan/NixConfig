@@ -43,7 +43,13 @@ in
     (lib.mkIf cfg.lutris { environment.systemPackages = [ pkgs.lutris ]; })
     # nixpkgs' package brings the Java versions Minecraft needs, for Prism
     # alone (no Java on everyone's PATH).
-    (lib.mkIf cfg.prismlauncher { environment.systemPackages = [ pkgs.prismlauncher ]; })
+    (lib.mkIf cfg.prismlauncher {
+      environment.systemPackages = [ pkgs.prismlauncher ];
+      # Minecraft LAN worlds: others on the network join over TCP. "Open to
+      # LAN" picks a random port unless you type one, so set 25565 there
+      # (Minecraft's usual port) and this lets it through the firewall.
+      networking.firewall.allowedTCPPorts = [ 25565 ];
+    })
 
     (lib.mkIf cfg.performanceTools {
       # Performance boost while a game runs: `gamemoderun %command%` in Steam.
