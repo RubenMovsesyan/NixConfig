@@ -1,0 +1,24 @@
+BasedOnStyle: LLVM
+Standard: Latest
+IndentWidth: 4
+ContinuationIndentWidth: 4
+AccessModifierOffset: -4
+UseTab: Never
+ColumnLimit: 115
+PointerAlignment: Left
+IndentCaseLabels: true
+BreakBeforeBraces: Attach
+InsertBraces: true
+AllowShortBlocksOnASingleLine: Never
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortLambdasOnASingleLine: None
+AllowShortEnumsOnASingleLine: false
+MaxEmptyLinesToKeep: 2
+WrapNamespaceBodyWithEmptyLines: Leave
+KeepEmptyLines:
+  AtStartOfBlock: true
+SeparateDefinitionBlocks: Leave
+SortIncludes: Never

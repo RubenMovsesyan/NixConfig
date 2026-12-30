@@ -1,0 +1,152 @@
+#!/usr/bin/env python3
+"""Format this project's own C++ files: clang-format, then the order of includes and the blank lines.
+
+tools/format            formats every file that git knows or could add. Submodules are left alone
+tools/format --check    only lists the files that aren't formatted, and exits with 1 if there are any
+tools/format a.cpp ...  only these files
+"""
+import argparse
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+# This project's own settings.
+# Copied code and generated files that git tracks, as the start of their path: "third_party/".
+EXCLUDE = ()
+# The project's own headers that no file here has, because the build generates them: "idl/", "constants.hpp".
+GENERATED_HEADERS = ()
+
+ROOT = Path(__file__).resolve().parents[1]
+SUFFIXES = {".cpp", ".hpp", ".cc", ".h", ".mm"}
+IMPLEMENTATIONS = {".cpp", ".cc", ".mm"}
+FIRST_HEADERS = {"common.h", "rlog.h", "attr.h", "build.hpp"}  # devtools and buildcpp
+
+INCLUDE = re.compile(r'^#\s*include\s*[<"]([^>"]+)[>"]')
+NAMESPACE_OPEN = re.compile(r"^(?:inline )?namespace\b[^;{]*\{(?:\s*//.*)?$")
+NAMESPACE_CLOSE = re.compile(r"^}\s*//\s*namespace\b")
+FUNCTION = re.compile(r"^ +(?:[\w:~<>,*& ]|\[\[\w+\]\])*(?:operator\W+)?\(")
+STATEMENT = re.compile(r"^ +(?:if|switch|for|while|catch|return|else|do)\b")
+
+
+def include_group(name, own):
+    if name.rsplit("/", 1)[-1] in FIRST_HEADERS:
+        return 0
+    if name.startswith(GENERATED_HEADERS) or any(path == name or path.endswith("/" + name) for path in own):
+        return 1
+    return 2
+
+
+def order_includes(lines, own):
+    # Each run of includes on its own, so that none moves across a #define or an #if. In order: devtools, the
+    # project, everything else. Alphabetical in each group, and one blank line between them.
+    out = []
+    i = 0
+    while i < len(lines):
+        if not INCLUDE.match(lines[i]):
+            out.append(lines[i])
+            i += 1
+            continue
+        run = []
+        end = i
+        while end < len(lines) and (not lines[end] or INCLUDE.match(lines[end])):
+            if lines[end]:
+                run.append(lines[end])
+                i = end + 1
+            end += 1
+        previous = None
+        for group, _, line in sorted((include_group(INCLUDE.match(x)[1], own), INCLUDE.match(x)[1], x) for x in run):
+            if previous not in (None, group):
+                out.append("")
+            out.append(line)
+            previous = group
+    return out
+
+
+def defines_function(lines, i):
+    # Whether a function's body starts here, maybe below its comment and with parameters on several lines. A call that
+    # gets a lambda also ends in "{", but inside its parentheses.
+    while i < len(lines) and re.match(r"^\s*(//|template\b.*>$)", lines[i]):
+        i += 1
+    if i == len(lines) or not FUNCTION.match(lines[i]) or STATEMENT.match(lines[i]):
+        return False
+    depth = 0
+    for line in lines[i:]:
+        code = re.sub(r'"(?:\\.|[^"\\])*"|//.*', "", line).rstrip()
+        depth += code.count("(") - code.count(")")
+        if not code or code.endswith(";"):
+            return False
+        if code.endswith("{"):
+            return depth == 0
+    return False
+
+
+def space_scopes(lines, implementation):
+    # clang-format can keep blank lines, but can't ask for different numbers of them after statements, functions and
+    # namespaces.
+    out = []
+    gap = 0
+    for i, line in enumerate(lines):
+        if not line:
+            gap += 1
+            continue
+        previous = out[-1] if out else ""
+        if NAMESPACE_CLOSE.match(line):
+            gap = 0
+        elif NAMESPACE_OPEN.match(previous) or NAMESPACE_CLOSE.match(previous):
+            gap = 2
+        elif previous.strip() in ("}", "};", "});") and not line.lstrip().startswith(("}", ")", "]", ",")):
+            gap = max(gap, 1)
+            if implementation and previous.strip() == "}":
+                # Between functions, also those inside a class.
+                if previous == "}" or defines_function(lines, i):
+                    gap = 2
+                elif gap > 1:
+                    gap = 1
+        out.extend([""] * gap)
+        out.append(line)
+        gap = 0
+    return out
+
+
+def first_party():
+    command = ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
+    names = subprocess.check_output(command, cwd=ROOT, text=True).split("\0")
+    return sorted(
+        name for name in set(names)
+        if Path(name).suffix in SUFFIXES and not name.startswith(EXCLUDE) and (ROOT / name).is_file()
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--check", action="store_true", help="only list files that aren't formatted")
+    parser.add_argument("files", nargs="*", type=Path)
+    args = parser.parse_args()
+
+    own = first_party()
+    chosen = {str(path.resolve().relative_to(ROOT)) for path in args.files}
+    unknown = chosen - set(own)
+    if unknown:
+        parser.error("not this project's own C++: " + ", ".join(sorted(unknown)))
+
+    failed = False
+    for name in own:
+        if chosen and name not in chosen:
+            continue
+        path = ROOT / name
+        lines = subprocess.check_output(["clang-format", "--style=file", str(path)], text=True).splitlines()
+        lines = space_scopes(order_includes(lines, own), path.suffix in IMPLEMENTATIONS)
+        result = "\n".join(lines) + "\n"
+        if path.read_text() == result:
+            continue
+        print(name)
+        if args.check:
+            failed = True
+        else:
+            path.write_text(result)
+    return int(failed)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
