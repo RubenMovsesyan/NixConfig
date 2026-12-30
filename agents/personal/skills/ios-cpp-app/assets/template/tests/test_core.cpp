@@ -1,7 +1,6 @@
-#include "test.hpp"
-
 #include "core/status.hpp"
 #include "core/tensor.hpp"
+#include "test.hpp"
 
 TEST(status_success_and_error) {
     core::Status ok = core::Status::success();
@@ -13,12 +12,14 @@ TEST(status_success_and_error) {
     CHECK(bad.message() == "nope");
 }
 
+
 TEST(tensor_shape) {
     core::Tensor tensor(1, 3, 4, 5);
     CHECK(tensor.elementCount() == 60);
     CHECK(tensor.byteCount() == 60 * sizeof(f32));
     CHECK(tensor.shapeString() == "1x3x4x5 NCHW");
 }
+
 
 TEST(tensor_layout_roundtrip) {
     core::Tensor nchw(1, 3, 4, 4, core::Layout::NCHW);

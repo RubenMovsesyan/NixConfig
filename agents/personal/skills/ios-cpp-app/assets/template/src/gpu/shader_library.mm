@@ -6,9 +6,10 @@
 
 namespace gpu {
 
+
 struct ShaderLibrary::Impl {
-    Gpu*                                                        gpu = nullptr;
-    id<MTLLibrary>                                              library = nil;
+    Gpu* gpu = nullptr;
+    id<MTLLibrary> library = nil;
     std::unordered_map<std::string, id<MTLComputePipelineState>> pipelines;
 };
 
@@ -16,13 +17,16 @@ ShaderLibrary::ShaderLibrary(Gpu& gpu) : impl_(new Impl) {
     impl_->gpu = &gpu;
 }
 
+
 ShaderLibrary::~ShaderLibrary() {
     delete impl_;
 }
 
+
 bool ShaderLibrary::loaded() const {
     return impl_->library != nil;
 }
+
 
 core::Status ShaderLibrary::loadFromFile(const std::string& path) {
     if (!impl_->gpu->valid()) {
@@ -30,17 +34,19 @@ core::Status ShaderLibrary::loadFromFile(const std::string& path) {
     }
 
     id<MTLDevice> device = (__bridge id<MTLDevice>)impl_->gpu->device();
-    NSError*      error = nil;
-    NSString*     ns_path = [NSString stringWithUTF8String:path.c_str()];
+    NSError* error = nil;
+    NSString* ns_path = [NSString stringWithUTF8String:path.c_str()];
 
     impl_->library = [device newLibraryWithURL:[NSURL fileURLWithPath:ns_path] error:&error];
     if (impl_->library == nil) {
-        return core::Status::error("failed to load metallib \"" + path + "\": " + std::string(error.localizedDescription.UTF8String));
+        return core::Status::error("failed to load metallib \"" + path +
+                                   "\": " + std::string(error.localizedDescription.UTF8String));
     }
 
     impl_->pipelines.clear();
     return core::Status::success();
 }
+
 
 core::Status ShaderLibrary::pipeline(const std::string& kernel_name, void** out_pipeline) {
     if (!loaded()) {
@@ -53,21 +59,22 @@ core::Status ShaderLibrary::pipeline(const std::string& kernel_name, void** out_
         return core::Status::success();
     }
 
-    id<MTLFunction> function = [impl_->library newFunctionWithName:[NSString stringWithUTF8String:kernel_name.c_str()]];
+    id<MTLFunction> function =
+        [impl_->library newFunctionWithName:[NSString stringWithUTF8String:kernel_name.c_str()]];
     if (function == nil) {
         return core::Status::error("no kernel named \"" + kernel_name + "\" in library");
     }
 
-    NSError*                     error = nil;
-    id<MTLDevice>                device = (__bridge id<MTLDevice>)impl_->gpu->device();
+    NSError* error = nil;
+    id<MTLDevice> device = (__bridge id<MTLDevice>)impl_->gpu->device();
     id<MTLComputePipelineState> state = [device newComputePipelineStateWithFunction:function error:&error];
     if (state == nil) {
-        return core::Status::error("pipeline for \"" + kernel_name + "\" failed: " + std::string(error.localizedDescription.UTF8String));
+        return core::Status::error("pipeline for \"" + kernel_name +
+                                   "\" failed: " + std::string(error.localizedDescription.UTF8String));
     }
 
     impl_->pipelines[kernel_name] = state;
     *out_pipeline = (__bridge void*)state;
     return core::Status::success();
 }
-
 } // namespace gpu

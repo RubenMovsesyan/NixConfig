@@ -1,9 +1,8 @@
-#include "test.hpp"
-
 #include "coreml/coreml_model.hpp"
 #include "gpu/gpu.hpp"
 #include "gpu/scale.hpp"
 #include "gpu/shader_library.hpp"
+#include "test.hpp"
 
 #include <vector>
 
@@ -13,8 +12,9 @@ TEST(gpu_device) {
     CHECK(gpu.maxThreadsPerThreadgroup() > 0);
 }
 
+
 TEST(gpu_scale_kernel) {
-    gpu::Gpu           gpu;
+    gpu::Gpu gpu;
     gpu::ShaderLibrary library(gpu);
     CHECK_OK(library.loadFromFile(tests::metallibPath()));
 
@@ -30,8 +30,9 @@ TEST(gpu_scale_kernel) {
     }
 }
 
+
 TEST(gpu_missing_kernel_is_an_error) {
-    gpu::Gpu           gpu;
+    gpu::Gpu gpu;
     gpu::ShaderLibrary library(gpu);
     CHECK_OK(library.loadFromFile(tests::metallibPath()));
 
@@ -39,13 +40,14 @@ TEST(gpu_missing_kernel_is_an_error) {
     CHECK(!library.pipeline("does_not_exist", &pipeline).ok());
 }
 
+
 TEST(coreml_reachable) {
     CHECK(coreml::available());
 
     // A real error from MLModel proves the framework is linked and reachable without
     // needing a model in the tree.
     coreml::Model model;
-    core::Status  status = model.load("does/not/exist.mlpackage");
+    core::Status status = model.load("does/not/exist.mlpackage");
     CHECK(!status.ok());
     CHECK(!model.loaded());
 }

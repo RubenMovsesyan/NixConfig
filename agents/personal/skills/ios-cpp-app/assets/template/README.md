@@ -70,7 +70,7 @@ ios/
   run.sh              simulator: create/boot, install, launch
   install-device.sh   device: sign and install
 tests/                macOS unit tests (tiny built-in harness, test.hpp)
-tools/                helper scripts (e.g. a pinned model download)
+tools/                format (formats all code), other helper scripts (e.g. a pinned model download)
 models/               downloaded/generated, gitignored (.gitkeep only)
 build.cpp             the build script
 flake.nix, .envrc     tools (Nix devShell, loaded by direnv); the compiler is Xcode's

@@ -13,6 +13,7 @@ C++ / Obj-C++ iOS app, no Xcode project. See README.md for layout and convention
 ## Rules
 
 - Apple headers only in `.mm`; `.hpp` stays plain C++ (pimpl `Impl`, `void*` handles, `core::Status` errors).
+- Run `direnv exec . tools/format` after changing C++ or Obj-C++, never clang-format alone.
 - Register every new source in `build.cpp` (`CPP_SOURCES` / `OBJCPP_SOURCES` / `SHADER_SOURCES`).
 - Verify UI changes in the simulator: `./ios/run.sh --screenshot` and read the image; check NSLog output via `--logs`.
 - `IOS_VERSION` in build.cpp must stay <= the installed simulator runtime.

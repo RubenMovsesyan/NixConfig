@@ -1363,6 +1363,12 @@ are.
   the project's own environment; wiring-only knows buildcpp and shaders;
   up-to-date finds the base branch itself. The review of personal-skills is
   done: 6 permanent, 11 retired.
+- **decided and built: format-cpp** (permanent): my C++ layout, as a
+  .clang-format and a script (tools/format) that adds what clang-format
+  can't: blank lines after blocks and between functions, grouped includes.
+  The skill has the only original; cpp-project and ios-cpp-app copy it into
+  new projects. ios-cpp-app now follows cpp-project's conventions for the
+  project layout and lists only what is different for iOS.
 - **decided: self-evolving skills are dropped**: skillvolution,
   skillvolution-engine and evolve-skill are retired; skills that had their
   footer and usage log (skillvolution_state/) move here without them.

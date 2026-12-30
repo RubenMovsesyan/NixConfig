@@ -16,7 +16,7 @@ src/main.cpp                # thin app entry point
 src/<module>/<module>.hpp   # declarations beside implementation
 src/<module>/<module>.cpp
 tests/<module>/             # focused behavior tests, when logic exists
-tools/                      # support/download/conversion scripts, when needed
+tools/format                # formats all C++; other support scripts beside it
 resources/                  # runtime resources, when needed
 README.md
 AGENTS.md
@@ -100,8 +100,9 @@ https://github.com/nlohmann/json.git. Never add all of them by default.
   Use them when useful. If using rlog in the app, define RLOG_IMPLEMENTATION in
   exactly one app translation unit and call the checked-out API's initLog. The
   separate build executable has its own implementation in build.hpp.
-- Formatting (assets/template/.clang-format): four spaces, 150 columns,
-  attached braces, left-aligned pointers, no namespace indentation.
+- Formatting: .clang-format and tools/format from the [format-cpp](../../format-cpp/SKILL.md)
+  skill, which describes the layout. Run tools/format after changing C++, never
+  clang-format alone. AGENTS.md of the new project says so.
 - Ignore build, build.dSYM/, .build/, .cache/, .direnv/, compile_commands.json. Add only
   applicable generated-output directories; keep downloaded models and local venvs
   untracked. Document reproducible downloads rather than committing large artifacts.
@@ -121,7 +122,7 @@ metallib. Model shaders as task dependencies and load/bundle the runtime metalli
 For native macOS apps use src/app or src/platform/macos and add a bundle only when
 the requested app needs one. Do not copy another project's app-specific frameworks.
 
-Prefer the existing ios-cpp-app skill for iOS. If unavailable, use ios/main.mm and
+Prefer the existing ios-cpp-app skill for iOS. It follows the layout above and lists where it differs. If unavailable, use ios/main.mm and
 ios/Info.plist, a portable src/core, separate .build/, .build-ios/, and
 .build-ios-device/ output, and SDK/target/deployment flags on compilation AND linking.
 Discover installed SDKs/runtimes instead of hardcoding a host architecture or simulator.

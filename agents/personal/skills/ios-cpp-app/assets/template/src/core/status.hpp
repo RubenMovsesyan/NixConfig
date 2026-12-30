@@ -8,21 +8,35 @@
 // trap, so every boundary function returns a Status instead.
 namespace core {
 
+
 class Status {
-    public:
-        Status() = default;
+public:
+    Status() = default;
 
-        static Status success() { return Status(); }
-        static Status error(std::string message) { return Status(std::move(message)); }
+    static Status success() {
+        return Status();
+    }
 
-        bool               ok() const { return message_.empty(); }
-        explicit           operator bool() const { return ok(); }
-        const std::string& message() const { return message_; }
+    static Status error(std::string message) {
+        return Status(std::move(message));
+    }
 
-    private:
-        explicit Status(std::string message) : message_(std::move(message)) {}
+    bool ok() const {
+        return message_.empty();
+    }
 
-        std::string message_;
+    explicit operator bool() const {
+        return ok();
+    }
+
+    const std::string& message() const {
+        return message_;
+    }
+
+private:
+    explicit Status(std::string message) : message_(std::move(message)) {
+    }
+
+    std::string message_;
 };
-
 } // namespace core

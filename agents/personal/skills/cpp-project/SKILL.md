@@ -25,8 +25,10 @@ Create a working starter in the user's established style, adapted to the project
    nest a new repository in an existing repository without explicit authorization.
    A new empty standalone destination gets git init; an explicitly requested in-repo
    component uses its existing git root and correctly rooted submodule paths.
-4. Start with assets/template, dotfiles included (.envrc, .gitignore, .clang-format,
-   .clangd). Replace __PROJECT_NAME__ everywhere;
+4. Start with assets/template, dotfiles included (.envrc, .gitignore, .clangd). Add the
+   code layout from the format-cpp skill, next to this one: copy
+   ../format-cpp/assets/clang-format to .clang-format and ../format-cpp/assets/format to
+   tools/format (executable). Replace __PROJECT_NAME__ everywhere;
    choose a filesystem-safe binary name. Adapt source modules and targets to the purpose.
    Create only directories and files the starter uses, plus README.md and AGENTS.md
    with the actual architecture, bootstrap/build/run commands, and dependency notes.
@@ -42,6 +44,7 @@ Create a working starter in the user's established style, adapted to the project
    tracks), then `direnv allow`. Run every build command inside it, with
    `direnv exec . <command>`: no compiler is installed globally. Keep the flake.lock
    this creates. Add tools and libraries to `packages` in flake.nix, never globally.
+   Run `direnv exec . tools/format` over the code you wrote.
    Bootstrap and run the build, then smoke-run the executable or an example linking
    the library. Run focused tests for actual starter logic. Check submodule status,
    unresolved placeholders, and ignored outputs. Report any unavailable toolchain,

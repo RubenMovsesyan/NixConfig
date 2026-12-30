@@ -8,35 +8,40 @@
 
 namespace tests {
 
+
 namespace {
 
-int         g_failures_in_case = 0;
-std::string g_metallib_path;
 
+int g_failures_in_case = 0;
+std::string g_metallib_path;
 } // namespace
+
 
 std::vector<Case>& registry() {
     static std::vector<Case> cases;
     return cases;
 }
 
+
 const std::string& metallibPath() {
     return g_metallib_path;
 }
+
 
 void fail(const char* file, int line, const std::string& message) {
     ++g_failures_in_case;
     std::fprintf(stderr, "    %s:%d: %s\n", file, line, message.c_str());
 }
-
 } // namespace tests
+
 
 int main(int argc, char** argv) {
     initLog(4096);
 
     // .build/bin/<tests> -> .build/shaders/kernels.metallib, wherever it is run from.
     namespace fs = std::filesystem;
-    tests::g_metallib_path = (fs::absolute(argv[0]).parent_path().parent_path() / "shaders" / "kernels.metallib").string();
+    tests::g_metallib_path =
+        (fs::absolute(argv[0]).parent_path().parent_path() / "shaders" / "kernels.metallib").string();
 
     const std::string filter = argc > 1 ? argv[1] : "";
 

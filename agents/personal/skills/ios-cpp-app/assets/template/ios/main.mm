@@ -15,10 +15,11 @@
 
 namespace {
 
+
 struct Check {
-        std::string  name;
-        core::Status status;
-        std::string  detail;
+    std::string name;
+    core::Status status;
+    std::string detail;
 };
 
 Check checkCore() {
@@ -28,8 +29,10 @@ Check checkCore() {
     if (nhwc.at(0, 2, 1, 3) != 42.0f) {
         return {"core", core::Status::error("NCHW -> NHWC lost an element"), ""};
     }
+
     return {"core", core::Status::success(), "Tensor " + nhwc.shapeString()};
 }
+
 
 Check checkGpu() {
     gpu::Gpu gpu;
@@ -45,7 +48,7 @@ Check checkGpu() {
     }
 
     gpu::ShaderLibrary library(gpu);
-    core::Status       status = library.loadFromFile(path.UTF8String);
+    core::Status status = library.loadFromFile(path.UTF8String);
     if (!status) {
         return {"metal", status, ""};
     }
@@ -55,27 +58,33 @@ Check checkGpu() {
     if (!status) {
         return {"metal", status, ""};
     }
+
     if (data[3] != 12.0f) {
-        return {"metal", core::Status::error("scale_f32 returned " + std::to_string(data[3]) + ", expected 12"), ""};
+        return {"metal", core::Status::error("scale_f32 returned " + std::to_string(data[3]) + ", expected 12"),
+                ""};
     }
+
     return {"metal", core::Status::success(), gpu.name() + ", scale_f32 ok"};
 }
+
 
 Check checkCoreml() {
     if (!coreml::available()) {
         return {"coreml", core::Status::error("MLModel class not found"), ""};
     }
+
     // Loading a missing model on purpose: getting MLModel's error back proves the
     // framework is linked and callable without shipping a model yet.
     coreml::Model model;
-    core::Status  status = model.load("does/not/exist.mlmodelc");
+    core::Status status = model.load("does/not/exist.mlmodelc");
     if (status) {
         return {"coreml", core::Status::error("loading a missing model succeeded"), ""};
     }
+
     return {"coreml", core::Status::success(), "linked and reachable"};
 }
-
 } // namespace
+
 
 @interface RootViewController : UIViewController
 @end
@@ -104,9 +113,9 @@ Check checkCoreml() {
     ]];
 
     for (const Check& check : {checkCore(), checkGpu(), checkCoreml()}) {
-        const bool   ok = check.status.ok();
-        std::string  text = check.name + ": " + (ok ? check.detail : check.status.message());
-        NSString*    line = [NSString stringWithUTF8String:text.c_str()];
+        const bool ok = check.status.ok();
+        std::string text = check.name + ": " + (ok ? check.detail : check.status.message());
+        NSString* line = [NSString stringWithUTF8String:text.c_str()];
 
         UILabel* label = [[UILabel alloc] init];
         label.text = [NSString stringWithFormat:@"%@ %@", ok ? @"✓" : @"✗", line];
@@ -117,6 +126,7 @@ Check checkCoreml() {
         NSLog(@"__APP_NAME__ check %@: %@", ok ? @"ok" : @"FAILED", line);
     }
 }
+
 
 @end
 
@@ -129,14 +139,18 @@ Check checkCoreml() {
 
 @implementation SceneDelegate
 
-- (void)scene:(UIScene*)scene willConnectToSession:(UISceneSession*)session options:(UISceneConnectionOptions*)options {
+- (void)scene:(UIScene*)scene
+    willConnectToSession:(UISceneSession*)session
+                 options:(UISceneConnectionOptions*)options {
     if (![scene isKindOfClass:[UIWindowScene class]]) {
         return;
     }
+
     self.window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene*)scene];
     self.window.rootViewController = [[RootViewController alloc] init];
     [self.window makeKeyAndVisible];
 }
+
 
 @end
 
@@ -150,6 +164,7 @@ Check checkCoreml() {
     NSLog(@"__APP_NAME__: launched on %@ (%@ %@)", device.model, device.systemName, device.systemVersion);
     return YES;
 }
+
 
 @end
 

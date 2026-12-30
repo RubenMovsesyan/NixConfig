@@ -14,6 +14,7 @@ set -euo pipefail
 
 SKILL_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 TEMPLATE="$SKILL_DIR/assets/template"
+STYLE="$SKILL_DIR/../format-cpp/assets" # the code layout, from the skill next to this one
 
 die() { echo "error: $*" >&2; exit 1; }
 
@@ -47,6 +48,8 @@ xcrun simctl list runtimes | grep -q "^iOS" || die "no iOS simulator runtime -- 
 command -v direnv >/dev/null || die "direnv missing (it comes with the nixconfig)"
 command -v nix >/dev/null || die "nix missing"
 
+[[ -f "$STYLE/format" && -f "$STYLE/clang-format" ]] || die "the format-cpp skill is missing: $STYLE"
+
 # --- destination ---------------------------------------------------------------------
 if [[ -e "$DEST" ]]; then
     [[ -d "$DEST" ]] || die "$DEST exists and is not a directory"
@@ -60,9 +63,12 @@ DEST="$(cd "$DEST" && pwd)"
 
 # --- files ---------------------------------------------------------------------------
 cp -R "$TEMPLATE/." "$DEST/"
+mkdir -p "$DEST/tools"
+cp "$STYLE/clang-format" "$DEST/.clang-format"
+cp "$STYLE/format" "$DEST/tools/format"
 find "$DEST" -type f ! -path '*/.git/*' -print0 | xargs -0 perl -pi -e \
     "s/__BUNDLE_ID__/$BUNDLE_ID/g; s/__APP_NAME__/$APP_NAME/g; s/__APP_SLUG__/$APP_SLUG/g"
-chmod +x "$DEST/ios/run.sh" "$DEST/ios/install-device.sh"
+chmod +x "$DEST/ios/run.sh" "$DEST/ios/install-device.sh" "$DEST/tools/format"
 echo "files:      $DEST"
 
 # --- git + submodules ----------------------------------------------------------------
@@ -89,7 +95,6 @@ if [[ -n "$HF_MODEL" ]]; then
         | python3 -c "import json, sys; print(json.load(sys.stdin)['sha'])")" \
         || die "could not resolve $HF_MODEL on the Hugging Face Hub"
     NAME="${HF_MODEL##*/}"
-    rm -f tools/.gitkeep
     cat > tools/download_model.sh <<EOF
 #!/usr/bin/env bash
 # Download $HF_MODEL into models/. Pinned to a commit so every checkout gets the same

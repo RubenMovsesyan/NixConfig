@@ -2,11 +2,16 @@
 
 namespace core {
 
-Tensor::Tensor(u32 n, u32 c, u32 h, u32 w, Layout layout) : n_(n), c_(c), h_(h), w_(w), layout_(layout), data_(static_cast<usize>(n) * c * h * w) {}
+
+Tensor::Tensor(u32 n, u32 c, u32 h, u32 w, Layout layout)
+    : n_(n), c_(c), h_(h), w_(w), layout_(layout), data_(static_cast<usize>(n) * c * h * w) {
+}
+
 
 Tensor Tensor::zeros(u32 n, u32 c, u32 h, u32 w, Layout layout) {
     return Tensor(n, c, h, w, layout);
 }
+
 
 usize Tensor::offsetOf(u32 n, u32 c, u32 h, u32 w) const {
     switch (layout_) {
@@ -15,16 +20,20 @@ usize Tensor::offsetOf(u32 n, u32 c, u32 h, u32 w) const {
         case Layout::NHWC:
             return ((static_cast<usize>(n) * h_ + h) * w_ + w) * c_ + c;
     }
+
     return 0;
 }
+
 
 f32& Tensor::at(u32 n, u32 c, u32 h, u32 w) {
     return data_[offsetOf(n, c, h, w)];
 }
 
+
 const f32& Tensor::at(u32 n, u32 c, u32 h, u32 w) const {
     return data_[offsetOf(n, c, h, w)];
 }
+
 
 Tensor Tensor::to(Layout target) const {
     Tensor out(n_, c_, h_, w_, target);
@@ -42,12 +51,13 @@ Tensor Tensor::to(Layout target) const {
             }
         }
     }
+
     return out;
 }
 
-std::string Tensor::shapeString() const {
-    return std::to_string(n_) + "x" + std::to_string(c_) + "x" + std::to_string(h_) + "x" + std::to_string(w_)
-         + (layout_ == Layout::NCHW ? " NCHW" : " NHWC");
-}
 
+std::string Tensor::shapeString() const {
+    return std::to_string(n_) + "x" + std::to_string(c_) + "x" + std::to_string(h_) + "x" + std::to_string(w_) +
+           (layout_ == Layout::NCHW ? " NCHW" : " NHWC");
+}
 } // namespace core

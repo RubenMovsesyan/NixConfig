@@ -24,6 +24,22 @@ macOS only (needs full Xcode). Files come from `assets/template/` (placeholders 
 `scripts/` does the mechanical work. Gotchas and why things are the way they are:
 `references/gotchas.md` — read it before changing build.cpp, Info.plist or the scripts.
 
+## Layout
+
+The project follows [cpp-project's conventions](../cpp-project/references/conventions.md): read them before adding
+modules, dependencies or targets, and when changing the template. They decide everything that isn't listed here.
+Different for iOS:
+
+- `ios/`: the app's entry point, Info.plist and the scripts that run and install it. There is no `src/main.cpp`.
+- `src/<module>/`: the same pairs of `.hpp` and `.cpp`, with `.mm` where Apple's frameworks are needed. Shaders are beside
+  the module that uses them.
+- `tests/`: flat, one macOS program with its own small harness (`test.hpp`).
+- `models/`: downloaded or generated weights, ignored by git.
+- One build directory for each target, and Xcode's compiler instead of Nix's (see gotchas).
+
+The code layout is that of the [format-cpp](../format-cpp/SKILL.md) skill. `new-project.sh` copies `.clang-format` and
+`tools/format` from there. Run `direnv exec <dest> tools/format` after changing C++ or Obj-C++.
+
 ## Steps
 
 1. **Ask first** (one batched question): app name (PascalCase, letters/digits),

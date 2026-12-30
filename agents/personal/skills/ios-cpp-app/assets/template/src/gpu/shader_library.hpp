@@ -11,29 +11,29 @@
 // what the whole "prepare once, run many" split exists for.
 namespace gpu {
 
+
 class ShaderLibrary {
-    public:
-        explicit ShaderLibrary(Gpu& gpu);
-        ~ShaderLibrary();
+public:
+    explicit ShaderLibrary(Gpu& gpu);
+    ~ShaderLibrary();
 
-        ShaderLibrary(const ShaderLibrary&) = delete;
-        ShaderLibrary& operator=(const ShaderLibrary&) = delete;
+    ShaderLibrary(const ShaderLibrary&) = delete;
+    ShaderLibrary& operator=(const ShaderLibrary&) = delete;
 
-        // Loads a .metallib built by the `metal`/`metallib` step in build.cpp. Keep the
-        // build's output path and this path in sync -- there is no default library to
-        // fall back on, since a plain clang++ link produces no embedded one.
-        core::Status loadFromFile(const std::string& path);
+    // Loads a .metallib built by the `metal`/`metallib` step in build.cpp. Keep the
+    // build's output path and this path in sync -- there is no default library to
+    // fall back on, since a plain clang++ link produces no embedded one.
+    core::Status loadFromFile(const std::string& path);
 
-        // Builds (and caches) the pipeline state for `kernel_name`. Returns an opaque
-        // id<MTLComputePipelineState> through `out_pipeline`; bridge-cast it on the
-        // Obj-C++ side. Fails if the library has no such kernel.
-        core::Status pipeline(const std::string& kernel_name, void** out_pipeline);
+    // Builds (and caches) the pipeline state for `kernel_name`. Returns an opaque
+    // id<MTLComputePipelineState> through `out_pipeline`; bridge-cast it on the
+    // Obj-C++ side. Fails if the library has no such kernel.
+    core::Status pipeline(const std::string& kernel_name, void** out_pipeline);
 
-        bool loaded() const;
+    bool loaded() const;
 
-    private:
-        class Impl;
-        Impl* impl_;
+private:
+    class Impl;
+    Impl* impl_;
 };
-
 } // namespace gpu
