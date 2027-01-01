@@ -371,11 +371,49 @@ Singleton {
     // ---- Keep awake and idle actions ----
     //
     // Idle times in seconds, 0 = never; separate on battery and plugged in.
-    // Lock starts hyprlock (see lock()). Apps that ask to
-    // keep the screen on (a video playing) pause all of this, and so does
-    // keep awake.
+    // Lock starts hyprlock (see lock()). Three things pause all of this:
+    // - keep awake, the switch in the display popup (saved in power.json,
+    //   so it stays on across logins until switched off);
+    // - apps that ask to stay awake: over Wayland (respectInhibitors), or
+    //   over D-Bus (a browser playing a video, Steam running a game),
+    //   which screensaver-bridge (home/screensaver-bridge.py) turns into
+    //   logind "idle" inhibitors, watched below (awakeApps); also
+    //   `systemd-inhibit --what=idle <command>` from a terminal;
+    // - a fullscreen window (Hyprland's idle_inhibit rule, hypr/windows.lua).
 
-    property bool keepAwake: false
+    property alias keepAwake: store.keepAwake
+    // [{ who, why }] for each logind idle inhibitor; the bar's tooltip
+    // lists them.
+    property var awakeApps: []
+    readonly property bool stayAwake: keepAwake || awakeApps.length > 0
+    function readInhibitors() { inhibitorList.running = true; }
+    Process {
+        id: inhibitorList
+        command: ["busctl", "--system", "--json=short", "call", "org.freedesktop.login1",
+            "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "ListInhibitors"]
+        // each: [what ("idle:sleep:..."), who, why, mode, uid, pid]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    power.awakeApps = JSON.parse(text).data[0]
+                        .filter(i => i[0].split(":").includes("idle") && i[3] === "block")
+                        .map(i => ({ who: i[1], why: i[2] }));
+                } catch (e) { power.awakeApps = []; }
+            }
+        }
+    }
+    // logind announces each change of its inhibitors (BlockInhibited);
+    // read the list again then.
+    Process {
+        id: inhibitorWatch
+        running: true
+        command: ["gdbus", "monitor", "--system", "--dest", "org.freedesktop.login1",
+            "--object-path", "/org/freedesktop/login1"]
+        stdout: SplitParser { onRead: line => { if (line.includes("BlockInhibited")) power.readInhibitors(); } }
+        onStarted: power.readInhibitors()
+        onExited: inhibitorRestart.start()
+    }
+    Timer { id: inhibitorRestart; interval: 5000; onTriggered: inhibitorWatch.running = true }
     // The idle monitors are switched on a moment after start: switched on
     // while they are still being created, they stay off; and they keep
     // their first timeout. So (Quickshell 0.3.2) a new time switches them
@@ -398,7 +436,7 @@ Singleton {
 
     IdleMonitor {
         id: dimIdle
-        enabled: power.idleStarted && !power.keepAwake && power.current("dim") > 0 && power.brightness >= 0
+        enabled: power.idleStarted && !power.stayAwake && power.current("dim") > 0 && power.brightness >= 0
         timeout: Math.max(1, power.current("dim"))
         respectInhibitors: true
         onTimeoutChanged: power.restartIdle()
@@ -409,7 +447,7 @@ Singleton {
     }
     IdleMonitor {
         id: lockIdle
-        enabled: power.idleStarted && !power.keepAwake && power.current("lock") > 0
+        enabled: power.idleStarted && !power.stayAwake && power.current("lock") > 0
         timeout: Math.max(1, power.current("lock"))
         respectInhibitors: true
         onTimeoutChanged: power.restartIdle()
@@ -419,7 +457,7 @@ Singleton {
     }
     IdleMonitor {
         id: offIdle
-        enabled: power.idleStarted && !power.keepAwake && power.current("screenOff") > 0
+        enabled: power.idleStarted && !power.stayAwake && power.current("screenOff") > 0
         timeout: Math.max(1, power.current("screenOff"))
         respectInhibitors: true
         onTimeoutChanged: power.restartIdle()
@@ -428,7 +466,7 @@ Singleton {
     }
     IdleMonitor {
         id: suspendIdle
-        enabled: power.idleStarted && !power.keepAwake && power.current("suspend") > 0
+        enabled: power.idleStarted && !power.stayAwake && power.current("suspend") > 0
         timeout: Math.max(1, power.current("suspend"))
         respectInhibitors: true
         onTimeoutChanged: power.restartIdle()
@@ -491,6 +529,7 @@ Singleton {
             property int screenOffAc: 600
             property int suspendAc: 0
             property string criticalAction: "hibernate"   // at 5%: nothing, suspend, hibernate, poweroff
+            property bool keepAwake: false        // the display popup's switch
         }
     }
     readonly property QtObject settings: store

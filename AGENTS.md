@@ -54,6 +54,8 @@ home/                        Home Manager (my user). default.nix: what every
                              Manager options (NixOS passes its values in)
   theme.nix                  theme settings for every machine
   shell.nix dev.nix git.nix desktop.nix scripts.nix
+  screensaver-bridge.py      apps asking to stay awake (D-Bus) -> logind idle
+                             inhibitors, which the bar's idle timers respect
   theming/                   what Stylix doesn't theme, from the same theme:
                              Quickshell (theme.json), Hyprland's look + lock
                              screen, Walker; the wallpaper (swaybg)

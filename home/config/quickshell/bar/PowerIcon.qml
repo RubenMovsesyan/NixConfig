@@ -71,6 +71,13 @@ BarIcon {
                 Label { visible: Power.keepAwake; text: "󰅶"; color: Theme.accent }
                 Label { visible: Power.keepAwake; text: "Keeping awake" }
 
+                // apps keeping it awake (Power.awakeApps): "Steam: Playing a game"
+                Label { visible: Power.awakeApps.length > 0; text: "\udb80\udd76"; color: Theme.accent }
+                Label {
+                    visible: Power.awakeApps.length > 0
+                    text: Power.awakeApps.map(a => a.who + (a.why ? ": " + a.why : "")).join("\n")
+                }
+
                 Label { visible: Power.fullOnce; text: "󰂅"; color: Theme.accent }
                 Label { visible: Power.fullOnce; text: "Charging to 100% once" }
             }

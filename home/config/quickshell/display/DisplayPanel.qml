@@ -1,8 +1,8 @@
 // The display popup, opened by clicking the bar's screen icon (right of the
 // battery). Top to bottom: which screens are on (and the "Display
 // settings" button: resolution, scale, arrangement in their own popup,
-// DisplaySettings.qml), brightness, night light, keep awake (the same
-// switch as in the power popup), the screen's idle times (dim, screen off),
+// DisplaySettings.qml), brightness, night light, keep awake (Power.keepAwake;
+// saved, so it stays on across logins), the screen's idle times (dim, screen off),
 // and what closing the lid does (with a monitor plugged in, and without
 // one). The window itself is ui/BarPopup.qml's.
 
@@ -78,7 +78,7 @@ BarPopup {
         Toggle { checked: Display.nightLight; onToggled: Display.toggleNightLight() }
     }
 
-    // -- Keep awake (Power.keepAwake: the power popup's switch too) --
+    // -- Keep awake (Power.keepAwake, saved in power.json) --
     RowLayout {
         Layout.fillWidth: true
         spacing: 8

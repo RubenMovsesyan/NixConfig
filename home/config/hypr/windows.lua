@@ -42,3 +42,11 @@ hl.window_rule({
     float  = true,
     center = true,
 })
+
+-- Any fullscreen window keeps the screen awake (games, videos): many games
+-- (through Proton, XWayland) never ask. The bar's idle timers respect it.
+hl.window_rule({
+    name         = "fullscreen_awake",
+    match        = { class = ".*" },
+    idle_inhibit = "fullscreen",
+})

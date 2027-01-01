@@ -2,10 +2,10 @@
 // The window itself, placement and closing are ui/BarPopup.qml's.
 //
 // Top to bottom: status, power profile, battery (graph, details, charge
-// limit, what happens at 5%), keyboard light, keep awake, automatic
+// limit, what happens at 5%), keyboard light, automatic
 // profile (one on battery, one plugged in; saver when low), idle times (lock, suspend), other devices' batteries, session
 // buttons. On a machine without a battery the battery parts are hidden.
-// Screen things (brightness, dim, screen off, the lid) are in the display
+// Screen things (brightness, keep awake, dim, screen off, the lid) are in the display
 // popup (display/DisplayPanel.qml).
 
 import QtQuick
@@ -233,21 +233,6 @@ BarPopup {
                 onClicked: Power.setKbd(index)
             }
         }
-    }
-
-    // -- Keep awake --
-    RowLayout {
-        Layout.fillWidth: true
-        Layout.topMargin: 4
-        spacing: 8
-        Label { text: "󰅶"; color: Power.keepAwake ? Theme.accent : Theme.foreground; Layout.preferredWidth: 16 }
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 0
-            Label { text: "Keep awake" }
-            Label { text: "No dimming, screen off or suspend"; opacity: 0.5; font.pixelSize: Theme.fontSize - 2 }
-        }
-        Toggle { checked: Power.keepAwake; onToggled: on => Power.keepAwake = on }
     }
 
     // -- Automatic profile (laptops) --

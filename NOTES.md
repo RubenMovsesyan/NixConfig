@@ -1010,8 +1010,8 @@ replaces:
 - **built**: after a size change only monitors that now overlap or come
   loose move (to the nearest spot beside the others, lined up); a monitor
   turned back on or unmirrored starts at the right.
-- **built**: a "Keep awake" switch in the display popup too (the same one
-  as the power popup's), so staying awake doesn't need the power settings.
+- **built**: the "Keep awake" switch lives in the display popup only (it
+  was in the power popup too; removed 2026-12-31).
 
 ### Compose key (built 2026-12-21)
 Like Omarchy's: Caps Lock starts a compose sequence.
@@ -1629,3 +1629,27 @@ date, without updating by itself.
   runs `nixconfig-update`, closes when it succeeded, stays open on an
   error. One notification per new set of commits from GitHub (not for
   "not rebuilt"/"unpushed": those follow every commit made here).
+
+### Staying awake (built 2026-12-31)
+The screen dimmed, locked and went off during a Steam game or a YouTube
+video: only the mouse and keyboard reset the idle timers.
+- **found**: Steam ("Playing a game", "User/Controller Activity") and Zen
+  ("Playing video") ask over D-Bus (org.freedesktop.ScreenSaver). hypridle
+  owned that name and counted the requests for its own listeners (we have
+  none); the bar's idle timers (Quickshell IdleMonitor, respectInhibitors)
+  only see Wayland idle inhibitors.
+- **built**: `screensaver-bridge` (home/screensaver-bridge.py, a user
+  service): owns org.freedesktop.ScreenSaver and turns each request into a
+  logind "idle" inhibitor (`systemd-inhibit --list` shows them); an app
+  that quits without letting go loses them. hypridle:
+  `ignore_dbus_inhibit`. Not the nixpkgs `inhibridge`: it never drops the
+  requests of an app that crashed.
+- **built**: power/Power.qml watches logind's inhibitors (`gdbus monitor`
+  on BlockInhibited) and pauses dim, lock, screen off and suspend while any
+  "idle" one is held; the battery icon's tooltip lists them. Also works
+  for `systemd-inhibit --what=idle <command>` from a terminal.
+- **built**: any fullscreen window keeps the screen awake (Hyprland's
+  `idle_inhibit = "fullscreen"` rule, hypr/windows.lua): games through
+  Proton often never ask.
+- **built**: the keep-awake switch is saved (power.json): on stays on across
+  logins until switched off.

@@ -158,6 +158,31 @@ in
       };
     };
   };
+
+  # Apps that ask to stay awake (a video playing, a game running) ask over
+  # D-Bus; this service turns each request into a logind "idle" inhibitor,
+  # which the bar's idle timers respect (home/screensaver-bridge.py).
+  # writers.writePython3Bin makes a program from a Python file, with the
+  # libraries it needs (dbus-next: talks D-Bus) on its own path only, and
+  # checks the file with flake8 when it builds; E501: long lines are fine.
+  systemd.user.services.screensaver-bridge = {
+    Unit = {
+      Description = "Stay-awake requests from apps (org.freedesktop.ScreenSaver)";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = "${pkgs.writers.writePython3Bin "screensaver-bridge" {
+        libraries = [ pkgs.python3Packages.dbus-next ];
+        flakeIgnore = [ "E501" ];
+      } ./screensaver-bridge.py}/bin/screensaver-bridge";
+      # systemd-inhibit, and the `sleep` it runs while holding an inhibitor
+      Environment = "PATH=${lib.makeBinPath [ pkgs.systemd pkgs.coreutils ]}";
+      Restart = "on-failure";
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
+
   # The mouse cursor comes from the theme too (themes/defaults.nix): Stylix
   # sets it for Hyprland, GTK and X11 apps.
 }
