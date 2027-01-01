@@ -1646,10 +1646,12 @@ video: only the mouse and keyboard reset the idle timers.
   requests of an app that crashed.
 - **built**: power/Power.qml watches logind's inhibitors (`gdbus monitor`
   on BlockInhibited) and pauses dim, lock, screen off and suspend while any
-  "idle" one is held; the battery icon's tooltip lists them. Also works
+  "idle" one is held; the display icon's tooltip lists them. Also works
   for `systemd-inhibit --what=idle <command>` from a terminal.
 - **built**: any fullscreen window keeps the screen awake (Hyprland's
   `idle_inhibit = "fullscreen"` rule, hypr/windows.lua): games through
   Proton often never ask.
 - **built**: the keep-awake switch is saved (power.json): on stays on across
   logins until switched off.
+- **built**: the cup mark is on the display icon (with the switch), not
+  the battery; the display icon's tooltip says what keeps it awake.

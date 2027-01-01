@@ -382,7 +382,7 @@ Singleton {
     // - a fullscreen window (Hyprland's idle_inhibit rule, hypr/windows.lua).
 
     property alias keepAwake: store.keepAwake
-    // [{ who, why }] for each logind idle inhibitor; the bar's tooltip
+    // [{ who, why }] for each logind idle inhibitor; the display icon's tooltip
     // lists them.
     property var awakeApps: []
     readonly property bool stayAwake: keepAwake || awakeApps.length > 0

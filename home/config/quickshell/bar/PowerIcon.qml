@@ -1,6 +1,6 @@
 // Battery (or, on a machine without one, a power icon): level icons while
 // discharging, charging icons while charging, 󰂅 when full. Warm below 20%,
-// red below 10%; a small mark when power saver or keep awake is on.
+// red below 10%; a small leaf when power saver is on.
 // Click: the power popup (power/PowerPanel.qml). Hover: a summary card.
 
 import QtQuick
@@ -17,10 +17,10 @@ BarIcon {
     color: Power.critical ? Theme.red : Power.low ? Theme.warm : Theme.foreground
     onClicked: panel.toggle()
 
-    // power saver (leaf) or keep awake (cup), as a small mark
+    // power saver, as a small leaf
     Label {
-        visible: Power.keepAwake || Power.profile === PowerProfile.PowerSaver
-        text: Power.keepAwake ? "󰅶" : "󰌪"
+        visible: Power.profile === PowerProfile.PowerSaver
+        text: "󰌪"
         font.pixelSize: Theme.fontSize - 2
         color: Theme.accent
         anchors.right: parent.right
@@ -67,16 +67,6 @@ BarIcon {
 
                 Label { text: "󰾅"; color: Theme.accent }
                 Label { text: Power.profileName(Power.profile) + (Power.autoSwitched ? " (automatic)" : "") }
-
-                Label { visible: Power.keepAwake; text: "󰅶"; color: Theme.accent }
-                Label { visible: Power.keepAwake; text: "Keeping awake" }
-
-                // apps keeping it awake (Power.awakeApps): "Steam: Playing a game"
-                Label { visible: Power.awakeApps.length > 0; text: "\udb80\udd76"; color: Theme.accent }
-                Label {
-                    visible: Power.awakeApps.length > 0
-                    text: Power.awakeApps.map(a => a.who + (a.why ? ": " + a.why : "")).join("\n")
-                }
 
                 Label { visible: Power.fullOnce; text: "󰂅"; color: Theme.accent }
                 Label { visible: Power.fullOnce; text: "Charging to 100% once" }
